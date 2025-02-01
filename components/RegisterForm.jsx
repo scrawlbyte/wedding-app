@@ -1,104 +1,3 @@
-// "use client";
-
-// import Link from "next/link";
-// import { useState } from "react";
-// import { useRouter } from "next/navigation";
-
-// export default function RegisterForm() {
-//   const [name, setName] = useState("");
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-//   const [error, setError] = useState("");
-
-//   const router = useRouter();
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-
-//     if (!name || !email || !password) {
-//       setError("All fields are necessary.");
-//       return;
-//     }
-
-//     try {
-//       const resUserExists = await fetch("api/userExists", {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({ email }),
-//       });
-
-//       const { user } = await resUserExists.json();
-
-//       if (user) {
-//         setError("User already exists.");
-//         return;
-//       }
-
-//       const res = await fetch("api/register", {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({
-//           name,
-//           email,
-//           password,
-//         }),
-//       });
-
-//       if (res.ok) {
-//         const form = e.target;
-//         form.reset();
-//         router.push("/");
-//       } else {
-//         console.log("User registration failed.");
-//       }
-//     } catch (error) {
-//       console.log("Error during registration: ", error);
-//     }
-//   };
-
-//   return (
-//     <div className="grid place-items-center h-screen">
-//       <div className="shadow-lg p-5 rounded-lg border-t-4 border-green-400">
-//         <h1 className="text-xl font-bold my-4">Register</h1>
-
-//         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-//           <input
-//             onChange={(e) => setName(e.target.value)}
-//             type="text"
-//             placeholder="Full Name"
-//           />
-//           <input
-//             onChange={(e) => setEmail(e.target.value)}
-//             type="text"
-//             placeholder="Email"
-//           />
-//           <input
-//             onChange={(e) => setPassword(e.target.value)}
-//             type="password"
-//             placeholder="Password"
-//           />
-//           <button className="bg-green-600 text-white font-bold cursor-pointer px-6 py-2">
-//             Register
-//           </button>
-
-//           {error && (
-//             <div className="bg-red-500 text-white w-fit text-sm py-1 px-3 rounded-md mt-2">
-//               {error}
-//             </div>
-//           )}
-
-//           <Link className="text-sm mt-3 text-right" href={"/"}>
-//             Already have an account? <span className="underline">Login</span>
-//           </Link>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// }
 "use client";
 
 import Link from "next/link";
@@ -110,7 +9,7 @@ export default function RegisterForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
   } = useForm();
 
@@ -139,6 +38,8 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
+      console.log("registerrr res",res)
+
       if (res.ok) {
         reset();
         router.push("/");
@@ -151,16 +52,16 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="grid place-items-center h-screen">
-      <div className="shadow-lg p-5 rounded-lg border-t-4 border-green-400">
-        <h1 className="text-xl font-bold my-4">Register</h1>
+    <div className="flex flex-col items-center justify-center h-screen bg-gray-10">
+      <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
+        <h1 className="text-2xl font-bold mb-6">Register</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <input
             {...register("name", { required: "Full Name is required" })}
             type="text"
             placeholder="Full Name"
-            className="border p-2 rounded"
+            className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
 
@@ -174,7 +75,7 @@ export default function RegisterForm() {
             })}
             type="email"
             placeholder="Email"
-            className="border p-2 rounded"
+            className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
 
@@ -185,12 +86,16 @@ export default function RegisterForm() {
             })}
             type="password"
             placeholder="Password"
-            className="border p-2 rounded"
+            className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
 
-          <button type="submit" className="bg-green-600 text-white font-bold cursor-pointer px-6 py-2">
-            Register
+          <button
+            type="submit"
+            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Registering..." : "Register"}
           </button>
 
           {serverError && (
