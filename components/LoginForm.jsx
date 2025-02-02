@@ -13,22 +13,19 @@ export default function LoginForm() {
     formState: { errors },
   } = useForm();
 
-
   const router = useRouter();
 
   const onSubmit = async (data) => {
     try {
-      setError("")
+      setError(""); 
       const res = await signIn("credentials", {
         email: data.email,
         password: data.password,
         redirect: false,
       });
-      console.log("resss",res);
 
       if (res.error) {
-        // alert("Invalid Credentials")
-        setError("Invalid Credentials")
+        setError("Invalid Credentials");
         throw new Error("Invalid Credentials");
       }
 
@@ -38,16 +35,16 @@ export default function LoginForm() {
     }
   };
 
+  // Function to clear the error when user types
+  const handleInputChange = () => {
+    setError("");
+  };
+
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
         <h1 className="text-2xl font-bold mb-6">Login</h1>
-        {/* Error Message */}
-        {error && (
-          <div className="bg-red-500 text-white text-sm py-2 px-3 rounded-md mb-3 text-center">
-            {error}
-          </div>
-        )}
+        
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           {/* Email Field */}
           <input
@@ -55,6 +52,7 @@ export default function LoginForm() {
             type="email"
             placeholder="Email"
             className="border border-black rounded-full py-2 text-sm font-semibold"
+            onChange={handleInputChange}
           />
           {errors.email && (
             <p className="text-red-500 text-sm">{errors.email.message}</p>
@@ -66,12 +64,24 @@ export default function LoginForm() {
             type="password"
             placeholder="Password"
             className="border border-black rounded-full py-2 text-sm font-semibold"
+            onChange={handleInputChange} 
           />
           {errors.password && (
             <p className="text-red-500 text-sm">{errors.password.message}</p>
           )}
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-500 text-white text-sm py-2 px-3 rounded-md mb-3 text-center">
+              {error}
+            </div>
+          )}
 
-          {/* <p className="text-sm text-gray-600 mt-3">Forget Password</p> */}
+          <p
+            className="text-sm text-gray-600  cursor-pointer text-left"
+            onClick={() => router.push("/forgetPassword")}
+          >
+            Forget Password
+          </p>
 
           {/* Login Button */}
           <button className="bg-gray-500 text-white font-bold py-2 rounded mb-4">
@@ -87,6 +97,3 @@ export default function LoginForm() {
     </div>
   );
 }
-
-
-

@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 
 export async function POST(req) {
   try {
+    // console.log("************************************")
     const { name, email, password } = await req.json();
     const hashedPassword = await bcrypt.hash(password, 10);
     await connectMongoDB();
