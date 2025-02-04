@@ -1,0 +1,48 @@
+name: Deploy to Server
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js 20 and install dependencies
+        uses: actions/setup-node@v3
+        with:
+          node-version: "20" # Set to Node.js version 20
+
+      - name: Install dependencies and build
+        run: |
+          # Install dependencies and build in GitHub Actions
+          npm install --legacy-peer-deps
+          npm run build  # This will create the `.next` folder
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          echo "StrictHostKeyChecking=no" > ~/.ssh/config
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Sync build and dependencies to the server
+        run: |
+          # Sync the built project files to the server, excluding unnecessary files
+          rsync -avz --delete --exclude=node_modules --exclude=.next . root@147.93.40.21:/root/projects/wedding-app/
+          rsync -avz --delete node_modules/ root@147.93.40.21:/root/projects/wedding-app/node_modules/
+          rsync -avz --delete .next/ root@147.93.40.21:/root/projects/wedding-app/.next/
+
+      - name: Restart the application on the server
+        run: |
+          ssh root@147.93.40.21 "
+            cd /root/projects/wedding-app && \
+            pm2 restart "ashish-wedding-app"
+          "
