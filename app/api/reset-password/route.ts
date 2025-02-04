@@ -7,8 +7,6 @@ export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
     const { email, password } = await req.json();
-    // console.log("///->>>>>>>>>>////", email, password);
-
     const user = await User.findOne({ email });
 
     if (!user) {

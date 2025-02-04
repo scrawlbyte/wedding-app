@@ -157,6 +157,21 @@ export default function ForgotPasswordForm() {
               })}
             />
             {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
+            <input
+              type="password"
+              placeholder="Enter confirm password"
+              className="border border-black rounded-full py-2 text-sm font-semibold w-full px-4 mb-3"
+              {...register("confirmPassword", {
+                required: "Confirm password is required",
+        validate: (value) => {
+          if (value !== watch("password")) {
+            return "Passwords do not match";
+          }
+        },
+              })}
+            />
+            {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword.message as any}</p>}
+           
             <button
               className="bg-gray-500 text-white font-bold py-2 rounded w-full"
               type="submit"
@@ -166,6 +181,7 @@ export default function ForgotPasswordForm() {
             </button>
           </form>
         )}
+        
       </div>
     </div>
   );

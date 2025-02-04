@@ -38,9 +38,7 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
-      console.log("registerrr res", res);
-
-      if (res.ok) {
+       if (res.ok) {
         reset();
         router.push("/");
       } else {
@@ -66,7 +64,7 @@ export default function RegisterForm() {
           {errors.firstname && <p className="text-red-500 text-sm">{errors.firstname.message as any}</p>}
 
           <input
-            {...register("lasttname", { required: "Last Name is required" })}
+            {...register("lastname", { required: "Last Name is required" })}
             type="text"
             placeholder="Last Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"

@@ -21,10 +21,9 @@ export async function POST(req:Request) {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    console.log("Generated OTP:", otp);
-
+ 
     const response = await sendEmail(email,otp);
-    console.log("email send then response ",response)
+    console.log("email send then response ",response?.status)
     return NextResponse.json({ message: "OTP sent successfully",otp:otp }, { status: 200 });
   } catch (error) {
     console.error("Error sending email:", error);
