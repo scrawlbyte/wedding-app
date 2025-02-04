@@ -15,16 +15,16 @@ export default function LoginForm() {
 
   const router = useRouter();
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: any) => {
     try {
-      setError(""); 
+      setError("");
       const res = await signIn("credentials", {
         email: data.email,
         password: data.password,
         redirect: false,
       });
 
-      if (res.error) {
+      if (res?.error) {
         setError("Invalid Credentials");
         throw new Error("Invalid Credentials");
       }
@@ -44,7 +44,7 @@ export default function LoginForm() {
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
         <h1 className="text-2xl font-bold mb-6">Login</h1>
-        
+
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           {/* Email Field */}
           <input
@@ -55,7 +55,9 @@ export default function LoginForm() {
             onChange={handleInputChange}
           />
           {errors.email && (
-            <p className="text-red-500 text-sm">{errors.email.message}</p>
+            <p className="text-red-500 text-sm">
+              {(errors as any).email.message}
+            </p>
           )}
 
           {/* Password Field */}
@@ -64,10 +66,12 @@ export default function LoginForm() {
             type="password"
             placeholder="Password"
             className="border border-black rounded-full py-2 text-sm font-semibold"
-            onChange={handleInputChange} 
+            onChange={handleInputChange}
           />
           {errors.password && (
-            <p className="text-red-500 text-sm">{errors.password.message}</p>
+            <p className="text-red-500 text-sm">
+              {(errors as any).password.message}
+            </p>
           )}
           {/* Error Message */}
           {error && (
@@ -90,7 +94,8 @@ export default function LoginForm() {
 
           {/* Register Link */}
           <Link className="text-sm mt-3 text-right" href="/register">
-            Don&apos;t have an account? <span className="underline">Register</span>
+            Don&apos;t have an account?{" "}
+            <span className="underline">Register</span>
           </Link>
         </form>
       </div>

@@ -16,7 +16,7 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState("");
   const router = useRouter();
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: any) => {
     try {
       // Check if user already exists
       const resUserExists = await fetch("/api/userExists", {
@@ -38,7 +38,7 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
-      console.log("registerrr res",res)
+      console.log("registerrr res", res);
 
       if (res.ok) {
         reset();
@@ -63,7 +63,11 @@ export default function RegisterForm() {
             placeholder="Full Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="text-red-500 text-sm">
+              {(errors as any).name.message}
+            </p>
+          )}
 
           <input
             {...register("email", {
@@ -77,22 +81,35 @@ export default function RegisterForm() {
             placeholder="Email"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+          {errors.email && (
+            <p className="text-red-500 text-sm">
+              {(errors as any).email.message}
+            </p>
+          )}
 
           <input
             {...register("password", {
               required: "Password is required",
-              minLength: { value: 6, message: "Password must be at least 6 characters long" },
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters long",
+              },
             })}
             type="password"
             placeholder="Password"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
+          {errors.password && (
+            <p className="text-red-500 text-sm">
+              {(errors as any).password.message}
+            </p>
+          )}
 
           <button
             type="submit"
-            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${
+              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+            }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Registering..." : "Register"}
@@ -112,4 +129,3 @@ export default function RegisterForm() {
     </div>
   );
 }
-

@@ -1,10 +1,9 @@
 import nodemailer from "nodemailer";
-import { connectMongoDB } from "@/lib/mongodb";
-import { NextResponse } from "next/server";
-import User from "@/models/user";
+import { NextRequest, NextResponse } from "next/server";
+import { connectMongoDB } from "../../../lib/mongodb";
+import User from "../../../models/User";
 
-
-export async function POST(req) {
+export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
     const { email } = await req.json();
@@ -28,8 +27,8 @@ export async function POST(req) {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER, 
-        pass: process.env.EMAIL_PASS, 
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
       },
     });
 
@@ -42,7 +41,10 @@ export async function POST(req) {
 
     await transporter.sendMail(mailOptions);
 
-    return NextResponse.json({ message: "OTP sent successfully",otp:otp }, { status: 200 });
+    return NextResponse.json(
+      { message: "OTP sent successfully", otp: otp },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("Error sending email:", error);
     return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 });
