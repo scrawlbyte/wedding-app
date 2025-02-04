@@ -16,7 +16,7 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState("");
   const router = useRouter();
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data:any) => {
     try {
       // Check if user already exists
       const resUserExists = await fetch("/api/userExists", {
@@ -58,12 +58,20 @@ export default function RegisterForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <input
-            {...register("name", { required: "Full Name is required" })}
+            {...register("firstname", { required: "First Name is required" })}
             type="text"
-            placeholder="Full Name"
+            placeholder="First Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+          {errors.firstname && <p className="text-red-500 text-sm">{errors.firstname.message as any}</p>}
+
+          <input
+            {...register("lasttname", { required: "Last Name is required" })}
+            type="text"
+            placeholder="Last Name"
+            className="border border-black rounded-full py-2 text-sm font-semibold"
+          />
+          {errors.lastname && <p className="text-red-500 text-sm">{errors.lastname.message as any}</p>}
 
           <input
             {...register("email", {
@@ -77,7 +85,7 @@ export default function RegisterForm() {
             placeholder="Email"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+          {errors.email && <p className="text-red-500 text-sm">{errors.email.message as any}</p>}
 
           <input
             {...register("password", {
@@ -88,7 +96,7 @@ export default function RegisterForm() {
             placeholder="Password"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
+          {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
 
           <button
             type="submit"

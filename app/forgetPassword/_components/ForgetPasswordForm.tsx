@@ -18,7 +18,7 @@ export default function ForgotPasswordForm() {
     formState: { errors },
   } = useForm();
 
-  const onSubmitEmail = async (data) => {
+  const onSubmitEmail = async (data:any) => {
     setLoading(true);
     setServerMessage("");
 
@@ -44,7 +44,7 @@ export default function ForgotPasswordForm() {
     }
   };
 
-  const onSubmitOTP = (data) => {
+  const onSubmitOTP = (data:any) => {
     if (data.otp === otp) {
       setServerMessage("Please Enter your new password.");
       setStep(3);
@@ -53,7 +53,7 @@ export default function ForgotPasswordForm() {
     }
   };
 
-  const onSubmitPassword = async (data) => {
+  const onSubmitPassword = async (data:any) => {
     setLoading(true);
     setServerMessage("");
 
@@ -99,7 +99,7 @@ export default function ForgotPasswordForm() {
               className="border border-black rounded-full py-2 text-sm font-semibold w-full px-4 mb-3"
               {...register("email", { required: "Email is required" })}
             />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-500 text-sm">{errors.email.message as any}</p>}
             <button
               className="bg-gray-500 text-white font-bold py-2 rounded w-full"
               type="submit"
@@ -119,7 +119,7 @@ export default function ForgotPasswordForm() {
               className="border border-black rounded-full py-2 text-sm font-semibold w-full px-4 mb-3"
               {...register("otp", { required: "OTP is required" })}
             />
-            {errors.otp && <p className="text-red-500 text-sm">{errors.otp.message}</p>}
+            {errors.otp && <p className="text-red-500 text-sm">{errors.otp.message as any}</p>}
             <button
               className="bg-gray-500 text-white font-bold py-2 rounded w-full"
               type="submit"
@@ -142,7 +142,7 @@ export default function ForgotPasswordForm() {
                   minLength: { value: 6, message: "Password must be at least 6 characters long" },
                 })}
             />
-            {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
+            {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
             <button
               className="bg-gray-500 text-white font-bold py-2 rounded w-full"
               type="submit"

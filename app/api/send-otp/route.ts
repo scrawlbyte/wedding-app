@@ -1,10 +1,9 @@
-import nodemailer from "nodemailer";
-import { connectMongoDB } from "@/lib/mongodb";
-import { NextResponse } from "next/server";
-import User from "@/models/user";
-
-
-export async function POST(req) {
+  import { NextResponse } from "next/server";
+ import User from "../../../models/User";
+import { connectMongoDB } from "../../../lib/mongodb";
+import nodemailer from 'nodemailer';
+import { sendEmail } from './sendEmail.mjs'
+export async function POST(req:Request) {
   try {
     await connectMongoDB();
     const { email } = await req.json();
@@ -24,27 +23,14 @@ export async function POST(req) {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     console.log("Generated OTP:", otp);
 
-    // Nodemailer setup
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER, 
-        pass: process.env.EMAIL_PASS, 
-      },
-    });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Your OTP for Password Reset",
-      text: `Your OTP is: ${otp}. It will expire in 5 minutes.`,
-    };
-
-    await transporter.sendMail(mailOptions);
-
+    const response = await sendEmail(email,otp);
+    console.log("email send then response ",response)
     return NextResponse.json({ message: "OTP sent successfully",otp:otp }, { status: 200 });
   } catch (error) {
     console.error("Error sending email:", error);
     return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 });
   }
 }
+
+
+

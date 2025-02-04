@@ -1,15 +1,15 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import User from "@/models/user";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import User from "../../../models/User";
+import { connectMongoDB } from "../../../lib/mongodb";
 
-export async function POST(req) {
+export async function POST(req:Request) {
   try {
     // console.log("************************************")
-    const { name, email, password } = await req.json();
+    const { firstname,lastname, email, password } = await req.json();
     const hashedPassword = await bcrypt.hash(password, 10);
     await connectMongoDB();
-    await User.create({ name, email, password: hashedPassword });
+    await User.create({ firstname,lastname, email, password: hashedPassword });
 
     return NextResponse.json({ message: "User registered." }, { status: 201 });
   } catch (error) {

@@ -1,8 +1,7 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import User from "@/models/user";
+import { connectMongoDB } from './../../../lib/mongodb';
 import { NextResponse } from "next/server";
-
-export async function POST(req) {
+import User from '../../../models/User';
+export async function POST(req:Request) {
   try {
     await connectMongoDB();
     const { email } = await req.json();
