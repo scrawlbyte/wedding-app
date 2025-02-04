@@ -38,8 +38,6 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
-      console.log("registerrr res", res);
-
       if (res.ok) {
         reset();
         router.push("/");
@@ -58,16 +56,20 @@ export default function RegisterForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <input
-            {...register("name", { required: "Full Name is required" })}
+            {...register("firstName", { required: "First Name is required" })}
             type="text"
-            placeholder="Full Name"
+            placeholder="First Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.name && (
-            <p className="text-red-500 text-sm">
-              {(errors as any).name.message}
-            </p>
-          )}
+          {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName.message as any}</p>}
+
+          <input
+            {...register("lastName", { required: "Last Name is required" })}
+            type="text"
+            placeholder="Last Name"
+            className="border border-black rounded-full py-2 text-sm font-semibold"
+          />
+          {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName.message as any}</p>}
 
           <input
             {...register("email", {
@@ -81,11 +83,7 @@ export default function RegisterForm() {
             placeholder="Email"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.email && (
-            <p className="text-red-500 text-sm">
-              {(errors as any).email.message}
-            </p>
-          )}
+          {errors.email && <p className="text-red-500 text-sm">{errors.email.message as any}</p>}
 
           <input
             {...register("password", {
@@ -99,17 +97,12 @@ export default function RegisterForm() {
             placeholder="Password"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.password && (
-            <p className="text-red-500 text-sm">
-              {(errors as any).password.message}
-            </p>
-          )}
+          {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
 
           <button
             type="submit"
-            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${
-              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+              }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Registering..." : "Register"}
