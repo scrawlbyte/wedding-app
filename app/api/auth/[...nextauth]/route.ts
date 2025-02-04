@@ -1,8 +1,8 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import User from "@/models/user";
 import NextAuth from "next-auth/next";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { connectMongoDB } from "../../../../lib/mongodb";
+import User from "../../../../models/User";
 
 export const authOptions = {
   providers: [
@@ -11,7 +11,7 @@ export const authOptions = {
       credentials: {},
 
       async authorize(credentials) {
-        const { email, password } = credentials;
+        const { email, password } = credentials as any;
 
         try {
           await connectMongoDB();
@@ -43,6 +43,6 @@ export const authOptions = {
   },
 };
 
-const handler = NextAuth(authOptions);
+const handler = NextAuth(authOptions as any);
 
 export { handler as GET, handler as POST };
