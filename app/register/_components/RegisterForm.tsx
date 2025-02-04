@@ -16,7 +16,7 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState("");
   const router = useRouter();
 
-  const onSubmit = async (data:any) => {
+  const onSubmit = async (data: any) => {
     try {
       // Check if user already exists
       const resUserExists = await fetch("/api/userExists", {
@@ -38,7 +38,7 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
-       if (res.ok) {
+      if (res.ok) {
         reset();
         router.push("/");
       } else {
@@ -56,20 +56,20 @@ export default function RegisterForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           <input
-            {...register("firstname", { required: "First Name is required" })}
+            {...register("firstName", { required: "First Name is required" })}
             type="text"
             placeholder="First Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.firstname && <p className="text-red-500 text-sm">{errors.firstname.message as any}</p>}
+          {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName.message as any}</p>}
 
           <input
-            {...register("lastname", { required: "Last Name is required" })}
+            {...register("lastName", { required: "Last Name is required" })}
             type="text"
             placeholder="Last Name"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
-          {errors.lastname && <p className="text-red-500 text-sm">{errors.lastname.message as any}</p>}
+          {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName.message as any}</p>}
 
           <input
             {...register("email", {
@@ -101,9 +101,8 @@ export default function RegisterForm() {
 
           <button
             type="submit"
-            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${
-              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+              }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Registering..." : "Register"}
