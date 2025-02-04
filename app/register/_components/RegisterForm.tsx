@@ -38,7 +38,7 @@ export default function RegisterForm() {
         body: JSON.stringify(data),
       });
 
-      console.log("registerrr res",res)
+      console.log("registerrr res", res);
 
       if (res.ok) {
         reset();
@@ -90,7 +90,10 @@ export default function RegisterForm() {
           <input
             {...register("password", {
               required: "Password is required",
-              minLength: { value: 6, message: "Password must be at least 6 characters long" },
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters long",
+              },
             })}
             type="password"
             placeholder="Password"
@@ -100,7 +103,9 @@ export default function RegisterForm() {
 
           <button
             type="submit"
-            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${
+              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+            }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Registering..." : "Register"}
@@ -120,4 +125,3 @@ export default function RegisterForm() {
     </div>
   );
 }
-

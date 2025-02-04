@@ -61,7 +61,10 @@ export default function ForgotPasswordForm() {
       const response = await fetch("/api/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: watch("email"), password: data.password }),
+        body: JSON.stringify({
+          email: watch("email"),
+          password: data.password,
+        }),
       });
 
       const result = await response.json();
@@ -85,10 +88,18 @@ export default function ForgotPasswordForm() {
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center w-80">
         <h1 className="text-2xl font-bold mb-6">
-          {step === 1 ? "Forgot Password" : step === 2 ? "Verify OTP" : "Reset Password"}
+          {step === 1
+            ? "Forgot Password"
+            : step === 2
+            ? "Verify OTP"
+            : "Reset Password"}
         </h1>
 
-        {serverMessage && <p className=" text-sm mb-3" style={{ color: "#372c2" }}>{serverMessage}</p>}
+        {serverMessage && (
+          <p className=" text-sm mb-3" style={{ color: "#372c2" }}>
+            {serverMessage}
+          </p>
+        )}
 
         {/* Enter Email */}
         {step === 1 && (
@@ -137,10 +148,13 @@ export default function ForgotPasswordForm() {
               type="password"
               placeholder="Enter new password"
               className="border border-black rounded-full py-2 text-sm font-semibold w-full px-4 mb-3"
-              {...register("password",
-                { required: "Password is required",
-                  minLength: { value: 6, message: "Password must be at least 6 characters long" },
-                })}
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 6,
+                  message: "Password must be at least 6 characters long",
+                },
+              })}
             />
             {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
             <button

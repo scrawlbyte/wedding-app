@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import User from "../../../models/User";
 import { connectMongoDB } from "../../../lib/mongodb";
+import User from "../../../models/User";
 
-export async function POST(req:Request) {
+export async function POST(req: NextRequest) {
   try {
     // console.log("************************************")
     const { firstname,lastname, email, password } = await req.json();
