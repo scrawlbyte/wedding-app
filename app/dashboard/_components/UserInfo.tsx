@@ -1,10 +1,12 @@
 "use client";
-import { useRouter } from "next/navigation"; // ✅ Import Router
+import { useRouter } from "next/navigation"; 
 import { FaRegCircleUser } from "react-icons/fa6";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
 
 const slides = [
   { src: "/home_1.jpg", title: "Your Wedding Video", subtitle: "Beginne jetzt mit deinem Architektur" },
@@ -15,20 +17,28 @@ const slides = [
 ];
 
 export default function WeddingCarousel() {
-  const router = useRouter(); // ✅ Router for navigation
-
+  const { data: session, status } = useSession();
+   const router = useRouter();
+  
+   useEffect(() => {
+    if (status !== "loading" && !session) {
+      router.push("/login");
+    }
+  }, [session, status, router]); 
+  
+   if (status === "loading") return <p>Loading...</p>;
+  
+   if (!session) return null;
   return (
     <div className="relative w-full h-screen">
-      {/* 🔹 User Icon (Click to Navigate to Profile Page) */}
-      <div
-        className="absolute top-4 right-4 z-50 cursor-pointer text-3xl text-white"
-        onClick={() => router.push("/profile")} // ✅ Navigate to Profile Page
+       <div
+        className="absolute top-4 right-4 z-50 cursor-pointer text-3xl text-gray-700"
+        onClick={() => router.push("/profile")}  
       >
         <FaRegCircleUser />
       </div>
 
-      {/* 🔹 Swiper Carousel */}
-      <Swiper modules={[Pagination, Autoplay]} pagination={{ clickable: true }} autoplay={{ delay: 3000 }} loop className="w-full h-full">
+       <Swiper modules={[Pagination, Autoplay]} pagination={{ clickable: true }} autoplay={{ delay: 3000 }} loop className="w-full h-full">
         {slides.map((slide, index) => (
           <SwiperSlide key={index} className="relative w-full h-full">
             <div className="absolute inset-0 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${slide.src})` }}></div>
