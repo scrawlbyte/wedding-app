@@ -15,8 +15,7 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Update password in database
-    await User.findOneAndUpdate(
+     await User.findOneAndUpdate(
       { email },
       { password: hashedPassword },
       { new: true } // Return updated document

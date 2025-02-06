@@ -18,8 +18,7 @@ export default function RegisterForm() {
 
   const onSubmit = async (data: any) => {
     try {
-      // Check if user already exists
-      const resUserExists = await fetch("/api/userExists", {
+      const resUserExists = await fetch("/api/user-exists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email }),
@@ -31,7 +30,6 @@ export default function RegisterForm() {
         return;
       }
 
-      // Register user
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -40,7 +38,7 @@ export default function RegisterForm() {
 
       if (res.ok) {
         reset();
-        router.push("/");
+        router.push("/login");
       } else {
         setServerError("User registration failed.");
       }

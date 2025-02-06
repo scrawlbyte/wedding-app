@@ -82,7 +82,7 @@ export default function LoginForm() {
 
           <p
             className="text-sm text-gray-600  cursor-pointer text-left"
-            onClick={() => router.push("/forgetPassword")}
+            onClick={() => router.push("/forget-password")}
           >
             Forget Password
           </p>
