@@ -1,0 +1,159 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { FaCircle } from "react-icons/fa";
+import { FaGreaterThan } from "react-icons/fa6";
+import { signOut } from "next-auth/react";
+import Image from "next/image";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
+import axios from 'axios';
+import { HiArrowLeft } from "react-icons/hi";
+
+export default function Profile() {
+  const [popupVisible, setPopupVisible] = useState(false);
+
+  const [user, setUser] = useState({} as any);
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  useEffect(() => {
+    if (status !== "loading" && !session) {
+      router.push("/login");
+    }
+  }, [session, status, router]);
+  useEffect(() => {
+    if (session) {
+      getUser();
+    }
+  }, [session]);
+  if (status === "loading") return <p>Loading...</p>;
+
+  if (!session) return null;
+  const userExist = async () => {
+
+    const resUserExists = await axios.post("/api/user-exists", {
+      email: session.user?.email
+    });
+     return (resUserExists)
+  }
+  const getUser = async () => {
+    const userData = await userExist();
+    setUser(userData.data.user)
+  };
+  console.log("user object in ", user?.firstName);
+  const deleteUser = async () => {
+    try {
+      const resUserDelete = await axios.delete(`/api/delete-user`, {
+        data: { email: user.email }, 
+      });
+      if (resUserDelete.status === 200) {
+        await signOut({ redirect: false }); 
+        router.push("/"); 
+      }
+       setPopupVisible(false);
+       router.push("/");
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      alert("Failed to delete user");
+    }
+  };
+  
+  return (
+    <>
+    <div className="mt-10 ms-7 text-gray-400">
+          
+          <p onClick={() => {
+                router.push("/dashboard")}} className="inline-block">
+          <HiArrowLeft className="text-xl" />
+          </p>
+          </div>
+      {popupVisible && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-md">
+          <div className="bg-gray-500 text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+            <p className="text-l font-semibold">Are you sure delete your account ?</p>
+            <div className="mt-5 flex justify-center align-baseline m-auto">
+              
+              <button onClick={()=>setPopupVisible(false)
+} className="m-auto rounded-2xl bg-green-500 text-white font-bold px-6 py-2" type="button">Cancel</button>
+              
+              <button onClick={()=>deleteUser()
+} type="button" className="m-auto  rounded-2xl bg-red-500 text-white font-bold px-6 py-2 ">Delete</button>
+</div>
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
+        <div className="flex relative">
+          <div className="relative w-24 h-24 ">
+            <Image
+              className="rounded-full border-2 object-cover border-gray-600"
+              src="/salman.jpeg"
+              alt="User Profile"
+              fill
+
+            />
+          </div>
+        </div>
+        <h5 className="font-bold mt-2">{user?.firstName} {user?.lastName} </h5>
+        <p className="text-md my-2  text-gray-400 ">Lorem ipsum {user?.email}</p>
+
+        <div className="">
+          <div className="border-1 rounded-md shadow-lg">
+            <div onClick={() => {
+              router.push("/update-profile")
+            }} className="p-3 mx-3 flex justify-center align-baseline">
+              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-10"><p>Account verwalten</p>
+                <p className="text-xs  text-gray-400 ">Lorem, ipsum dolor</p>
+              </div>
+              <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
+            </div>
+            <div onClick={()=> setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline">
+              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-11"> <p> Account Loschen </p>
+                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              </div>
+              <div  className="m-auto mx-2  text-gray-400 "><FaGreaterThan /></div>
+            </div> 
+            
+             <div onClick={() => {
+              router.push("/privacy-policy")
+            }} className="p-3 mx-3 flex justify-center align-baseline ">
+              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-11 "><p>Lorem,Lor ipsums</p>
+                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              </div>
+              <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
+            </div>
+          </div>
+          <div className="justify-start my-2 ">
+            <span className="text-left   text-xs font-light">More</span>
+          </div>
+          <div className="mt-2 border-1 rounded-md shadow-lg">
+            <div onClick={() => {
+              router.push("/data-protection")
+            }} className="p-3 mx-3 flex justify-center  align-baseline">
+              <div className=" m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-12"><p> Datenschutz </p>
+                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              </div>
+              <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
+            </div>
+            <div className="p-3 mx-3 flex justify-center align-baseline">
+              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-12"><p> Impressum </p>
+                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              </div>
+              <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
+            </div>      </div>
+          <div className="flex justify-center">
+            <button
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className=" rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 "
+            >
+              Log Out
+            </button>
+          </div>
+        </div>
+      </div> </>
+  );
+}

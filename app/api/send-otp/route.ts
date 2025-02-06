@@ -14,9 +14,7 @@ export async function POST(req:Request) {
     }
 
     const user = await User.findOne({ email }).select("_id");
-    // console.log("userrrrrrrrrrrrrrrr!!!!!!!!!!!!!",user)
-
-    if (!user) {
+     if (!user) {
       return NextResponse.json({ error: "Email not found" }, { status: 404 });
     }
 
