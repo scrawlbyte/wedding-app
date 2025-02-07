@@ -7,6 +7,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
+import Loader from "../../loader/page";
 
 const slides = [
   { src: "/home_1.jpg", title: "Your Wedding Video", subtitle: "Beginne jetzt mit deinem Architektur" },
@@ -26,8 +27,9 @@ export default function WeddingCarousel() {
     }
   }, [session, status, router]); 
   
-   if (status === "loading") return <p>Loading...</p>;
-  
+  if (status === "loading") return (<>
+    <Loader/>
+    </>);
    if (!session) return null;
   return (
     <div className="relative w-full h-screen">

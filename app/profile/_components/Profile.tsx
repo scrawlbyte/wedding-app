@@ -8,10 +8,10 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import axios from 'axios';
 import { HiArrowLeft } from "react-icons/hi";
-
+import Loader from "../../loader/page";
 export default function Profile() {
   const [popupVisible, setPopupVisible] = useState(false);
-
+  const [loader,setLoader] = useState(false);
   const [user, setUser] = useState({} as any);
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -25,7 +25,10 @@ export default function Profile() {
       getUser();
     }
   }, [session]);
-  if (status === "loading") return <p>Loading...</p>;
+  
+  if (status === "loading") return (<>
+  <Loader/>
+  </>);
 
   if (!session) return null;
   const userExist = async () => {
@@ -56,7 +59,7 @@ export default function Profile() {
       alert("Failed to delete user");
     }
   };
-  
+  console.log(user?.profile)
   return (
     <>
     <div className="mt-10 ms-7 text-gray-400">
@@ -86,14 +89,14 @@ export default function Profile() {
           <div className="relative w-24 h-24 ">
             <Image
               className="rounded-full border-2 object-cover border-gray-600"
-              src="/salman.jpeg"
+              src={user?.profile || "/user-picture.png"}
               alt="User Profile"
               fill
 
             />
-          </div>
+           </div>
         </div>
-        <h5 className="font-bold mt-2">{user?.firstName} {user?.lastName} </h5>
+        <h5 className="font-bold mt-2">{user?.firstName} {user?.lastName}</h5>
         <p className="text-md my-2  text-gray-400 ">Lorem ipsum {user?.email}</p>
 
         <div className="">

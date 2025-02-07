@@ -6,6 +6,8 @@ import axios from "axios";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { CiCamera } from "react-icons/ci";
+import Loader from "../loader/page";
+
 export default function UserProfile() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -14,6 +16,7 @@ export default function UserProfile() {
     firstName: "",
     lastName: "",
     email: "",
+    profile: ""
   });
 
   const inputRef = useRef<any>(null);
@@ -22,8 +25,8 @@ export default function UserProfile() {
   const router = useRouter();
 
   useEffect(() => {
-    if (status !== "unauthenticated" && !session) {
-      router.push("/login");
+    if (status !== "authenticated" && session) {
+      router.push("/update-profile");
     }
   }, [session, status, router]);
 
@@ -32,6 +35,9 @@ export default function UserProfile() {
       getUser();
     }
   }, [session]);
+if (status === "loading") return (<>
+  <Loader/>
+  </>);
 
   const userExist = async () => {
     const resUserExists = await axios.post("/api/user-exists", {
@@ -51,20 +57,23 @@ export default function UserProfile() {
     setUser({ ...user, [name]: value });
   };
 
-  const handleSubmit = async (e: any) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
-     
-      console.log("user form file ",file);
-
-      const res = await axios.put("/api/update-user", {user,
-        file
-      }, {
+      const formData = new FormData();
+      formData.append("firstName", user.firstName);
+      formData.append("lastName", user.lastName);
+      formData.append("email", user.email);
+      if (file) {
+        formData.append("file", file);
+      }
+  
+      const res = await axios.put("/api/update-user", formData, {
         headers: {
-          "Content-Type": "multipart/form-data", 
+          "Content-Type": "multipart/form-data",
         },
       });
+  
       if (res.data.success) {
         alert("User profile updated successfully!");
       } else {
@@ -75,7 +84,7 @@ export default function UserProfile() {
       alert("Error updating user profile.");
     }
   };
-
+  
   if (!session || loading) return <div>Loading...</div>; 
   console.log(user)
 
@@ -111,7 +120,7 @@ export default function UserProfile() {
             {preview ? <Image src={ preview } alt="Preview" fill className="rounded-full border-2 object-cover border-gray-600"/> : 
              <Image
               className="rounded-full border-2 object-cover border-gray-600"
-              src="/salman.jpeg"
+              src={user?.profile || "/user-picture.png"}
               alt="User Profile"
               fill
             />}
