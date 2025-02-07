@@ -105,17 +105,17 @@ export default function Profile() {
               router.push("/update-profile")
             }} className="p-3 mx-3 flex justify-center align-baseline">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-10"><p>Account verwalten</p>
-                <p className="text-xs  text-gray-400 ">Lorem, ipsum dolor</p>
+              <div className="m-auto mx-13"> <p> Update Profile </p>
+                <p className="text-xs  text-gray-400 ">Update Name & picture</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
 
 
-            <div onClick={()=> router.push("/change-password")} className="p-3 mx-3 flex justify-center align-baseline">
+            <div onClick={() => router.push("/change-password")} className="p-3 mx-3 flex justify-center align-baseline">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-12"><p> Impressum </p>
-                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              <div className="m-auto mx-12"><p>Change password</p>
+                <p className="text-xs  text-gray-400">Change your password.</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
@@ -130,8 +130,8 @@ export default function Profile() {
               router.push("/data-protection")
             }} className="p-3 mx-3 flex justify-center  align-baseline">
               <div className=" m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-12"><p> Datenschutz </p>
-                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              <div className="m-auto mx-12"><p> Data Protection </p>
+                <p className="text-xs  text-gray-400">Data protection rules</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
@@ -139,15 +139,15 @@ export default function Profile() {
               router.push("/privacy-policy")
             }} className="p-3 mx-3 flex justify-center align-baseline ">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-11 "><p>Lorem,Lor ipsums</p>
-                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              <div className="m-auto mx-11 "><p>Privacy Policy</p>
+                <p className="text-xs  text-gray-400">Please carefully read</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
             <div onClick={() => setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-11"> <p> Account Loschen </p>
-                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              <div className="m-auto mx-11"> <p> Delete Account </p>
+                <p className="text-xs  text-gray-400">Account delete</p>
               </div>
               <div className="m-auto mx-2  text-gray-400 "><FaGreaterThan /></div>
             </div>
@@ -155,10 +155,12 @@ export default function Profile() {
           <div className="flex justify-center">
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
-              className={`rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 transition-all duration-300`}
+              className="rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 
+             hover:bg-gray-700 hover:scale-105 transition-all duration-300"
             >
               Log Out
             </button>
+
           </div>
         </div>
       </div> </>

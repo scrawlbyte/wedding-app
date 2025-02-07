@@ -88,9 +88,13 @@ export default function LoginForm() {
           </p>
 
           {/* Login Button */}
-          <button className="bg-gray-500 text-white font-bold py-2 rounded mb-4">
+          <button
+            className="bg-gray-500 text-white font-bold py-2 rounded mb-4 
+             hover:bg-gray-700 hover:scale-105 transition-all duration-300"
+          >
             Login
           </button>
+
 
           {/* Register Link */}
           <Link className="text-sm mt-3 text-right" href="/register">
