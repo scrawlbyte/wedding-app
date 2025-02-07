@@ -11,7 +11,7 @@ import { HiArrowLeft } from "react-icons/hi";
 import Loader from "../../loader/page";
 export default function Profile() {
   const [popupVisible, setPopupVisible] = useState(false);
-  const [loader,setLoader] = useState(false);
+  const [loader, setLoader] = useState(false);
   const [user, setUser] = useState({} as any);
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -25,9 +25,9 @@ export default function Profile() {
       getUser();
     }
   }, [session]);
-  
+
   if (status === "loading") return (<>
-  <Loader/>
+    <Loader />
   </>);
 
   if (!session) return null;
@@ -36,7 +36,7 @@ export default function Profile() {
     const resUserExists = await axios.post("/api/user-exists", {
       email: session.user?.email
     });
-     return (resUserExists)
+    return (resUserExists)
   }
   const getUser = async () => {
     const userData = await userExist();
@@ -46,14 +46,14 @@ export default function Profile() {
   const deleteUser = async () => {
     try {
       const resUserDelete = await axios.delete(`/api/delete-user`, {
-        data: { email: user.email }, 
+        data: { email: user.email },
       });
       if (resUserDelete.status === 200) {
-        await signOut({ redirect: false }); 
-        router.push("/"); 
+        await signOut({ redirect: false });
+        router.push("/");
       }
-       setPopupVisible(false);
-       router.push("/");
+      setPopupVisible(false);
+      router.push("/");
     } catch (error) {
       console.error("Error deleting user:", error);
       alert("Failed to delete user");
@@ -62,25 +62,26 @@ export default function Profile() {
   console.log(user?.profile)
   return (
     <>
-    <div className="mt-10 ms-7 text-gray-400">
-          
-          <p onClick={() => {
-                router.push("/dashboard")}} className="inline-block">
+      <div className="mt-10 ms-7 text-gray-400">
+
+        <p onClick={() => {
+          router.push("/dashboard")
+        }} className="inline-block">
           <HiArrowLeft className="text-xl" />
-          </p>
-          </div>
+        </p>
+      </div>
       {popupVisible && (
         <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-md">
           <div className="bg-gray-500 text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
             <p className="text-l font-semibold">Are you sure delete your account ?</p>
             <div className="mt-5 flex justify-center align-baseline m-auto">
-              
-              <button onClick={()=>setPopupVisible(false)
-} className="m-auto rounded-2xl bg-green-500 text-white font-bold px-6 py-2" type="button">Cancel</button>
-              
-              <button onClick={()=>deleteUser()
-} type="button" className="m-auto  rounded-2xl bg-red-500 text-white font-bold px-6 py-2 ">Delete</button>
-</div>
+
+              <button onClick={() => setPopupVisible(false)
+              } className="m-auto rounded-2xl bg-green-500 text-white font-bold px-6 py-2" type="button">Cancel</button>
+
+              <button onClick={() => deleteUser()
+              } type="button" className="m-auto  rounded-2xl bg-red-500 text-white font-bold px-6 py-2 ">Delete</button>
+            </div>
           </div>
         </div>
       )}
@@ -92,12 +93,11 @@ export default function Profile() {
               src={user?.profile || "/user-picture.png"}
               alt="User Profile"
               fill
-
             />
-           </div>
+          </div>
         </div>
         <h5 className="font-bold mt-2">{user?.firstName} {user?.lastName}</h5>
-        <p className="text-md my-2  text-gray-400 ">Lorem ipsum {user?.email}</p>
+        <p className="text-md my-2  text-gray-400 "> {user?.email}</p>
 
         <div className="">
           <div className="border-1 rounded-md shadow-lg">
@@ -110,23 +110,17 @@ export default function Profile() {
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
-            <div onClick={()=> setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline">
+
+
+            <div onClick={()=> router.push("/change-password")} className="p-3 mx-3 flex justify-center align-baseline">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-11"> <p> Account Loschen </p>
-                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
-              </div>
-              <div  className="m-auto mx-2  text-gray-400 "><FaGreaterThan /></div>
-            </div> 
-            
-             <div onClick={() => {
-              router.push("/privacy-policy")
-            }} className="p-3 mx-3 flex justify-center align-baseline ">
-              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-11 "><p>Lorem,Lor ipsums</p>
+              <div className="m-auto mx-12"><p> Impressum </p>
                 <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
+
+
           </div>
           <div className="justify-start my-2 ">
             <span className="text-left   text-xs font-light">More</span>
@@ -141,17 +135,27 @@ export default function Profile() {
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
-            <div className="p-3 mx-3 flex justify-center align-baseline">
+            <div onClick={() => {
+              router.push("/privacy-policy")
+            }} className="p-3 mx-3 flex justify-center align-baseline ">
               <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-12"><p> Impressum </p>
+              <div className="m-auto mx-11 "><p>Lorem,Lor ipsums</p>
                 <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
-            </div>      </div>
+            </div>
+            <div onClick={() => setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline">
+              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+              <div className="m-auto mx-11"> <p> Account Loschen </p>
+                <p className="text-xs  text-gray-400">Lorem, ipsum dolor.</p>
+              </div>
+              <div className="m-auto mx-2  text-gray-400 "><FaGreaterThan /></div>
+            </div>
+          </div>
           <div className="flex justify-center">
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
-              className=" rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 "
+              className={`rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 transition-all duration-300`}
             >
               Log Out
             </button>

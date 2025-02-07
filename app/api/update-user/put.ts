@@ -25,7 +25,7 @@ export  async function PUT(request: NextRequest) {
       const byteData = await file.arrayBuffer();
       const buffer = new Uint8Array(byteData); 
       const uniqueFileName = `${Date.now()}-${file.name}`;
-      filePath = `/public/uploads/${uniqueFileName}`;
+      filePath = `/uploads/${uniqueFileName}`;
       const fullPath = join(uploadDir, uniqueFileName);
       await writeFile(fullPath, buffer);
     }

@@ -1,0 +1,39 @@
+import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { connectMongoDB } from "../../../lib/mongodb";
+import User from "../../../models/User";
+
+export async function POST(req: NextRequest) {
+  try {
+     await connectMongoDB();
+
+    const { email, oldPassword, newPassword } = await req.json();
+    
+    // ✅ User exists check
+    const user = await User.findOne({ email });
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // ✅ Verify old password
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      return NextResponse.json({ error: "Incorrect old password" }, { status: 400 });
+    }
+
+    // ✅ Hash new password
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+    // ✅ Update password in DB
+    await User.findOneAndUpdate(
+      { email },
+      { password: hashedNewPassword },
+      { new: true }
+    );
+     return NextResponse.json({ message: "Password changed successfully",success: true }, { status: 200 });
+
+  } catch (error) {
+    console.error("❌ Error changing password:", error);
+    return NextResponse.json({ error: "Failed to change password" }, { status: 500 });
+  }
+}

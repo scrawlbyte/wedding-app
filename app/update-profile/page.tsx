@@ -75,8 +75,7 @@ if (status === "loading") return (<>
       });
   
       if (res.data.success) {
-        alert("User profile updated successfully!");
-      } else {
+       } else {
         alert("Error updating user profile.");
       }
     } catch (error) {
@@ -89,8 +88,7 @@ if (status === "loading") return (<>
   console.log(user)
 
   function uploadProfilePicture(e: React.FormEvent) {
-    alert("click on profile")
-    const selectedFile = e.target.files?.[0];
+     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));  
