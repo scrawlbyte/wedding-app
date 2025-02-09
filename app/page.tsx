@@ -22,9 +22,13 @@ export default async function Home() {
             consectetur adipiscin adipiscing elit.
           </div>
           <Link href="/login">
-            <button className="bg-gray-500 text-white font-bold mt-5 py-3 mb-6 w-[15vw] rounded-full">
+            <button
+              className="bg-gray-500 text-white font-bold mt-5 py-3 mb-6 w-[15vw] rounded-full 
+             hover:bg-gray-700 hover:scale-105 transition-all duration-300"
+            >
               Start
             </button>
+
           </Link>
         </div>
       </div>

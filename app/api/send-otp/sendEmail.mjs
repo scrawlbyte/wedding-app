@@ -2,7 +2,7 @@ const axios = require("axios");
 
 export async function sendEmail(email,otp) {
   const url = "https://api.brevo.com/v3/smtp/email"; // Brevo SMTP API endpoint
- 
+ console.log(otp)
   const headers = {
     accept: "application/json",
     "api-key":
@@ -31,6 +31,7 @@ export async function sendEmail(email,otp) {
 
   try {
     const response = await axios.post(url, emailData, { headers });
+    console.log(response);
      return response;
   } catch (error) {
     console.error(

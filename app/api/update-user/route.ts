@@ -1,71 +1,58 @@
- import { connectMongoDB } from '../../../lib/mongodb';
-import User from '../../../models/User';
-import fs from 'fs';
-import path from 'path';
-import { IncomingForm, Fields, Files, File } from 'formidable';
-import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { PUT } from "./put";
 
-
-export async function PUT(req: NextRequest) {
-  try {
-    // Parse form data using the utility function
-
-    const data = await req.formData();
- // Single file ke liye
-  console.log("data of reqest",data);
-const singleFile = data.get("file");
-
-if (singleFile && singleFile instanceof File) {
-  // Ab tumhare paas ek single file object hai
-  console.log(singleFile);
-} else {
-  console.log("No file found or the file is not valid");
-}
-const uploadDir = join(process.cwd(), "public", "uploads");
-await mkdir(uploadDir, { recursive: true });
+ 
+export { PUT as PUT };
 
 
 
-    let imagePath: string | null = null;
 
-    // Handle file upload
-    if (singleFile) {
-      const uploadedFile = singleFile;
-      const ext = path.extname(uploadedFile.originalFilename as string).toLowerCase();
-
-      // Validate file extension
-      if (!['.jpg', '.jpeg', '.png'].includes(ext)) {
-        return NextResponse.json({ error: 'Only JPG, JPEG, and PNG files are allowed' }, { status: 400 });
-      }
-
-      const fileName = `${emailString.replace(/[@.]/g, '_')}_${Date.now()}${ext}`;
-      const newFilePath = path.join('public/uploads', fileName);
-
-      // Move the uploaded file to the desired location
-      fs.renameSync(uploadedFile.filepath, newFilePath);
-      imagePath = `/uploads/${fileName}`;
-    }
-
-    // Connect to MongoDB
-    await connectMongoDB();
-
-    // Update user in the database
-    // const user = await User.findOneAndUpdate(
-    //   { email: emailString },
-    //   { firstName, lastName, profilePic: imagePath },
-    //   { new: true }
-    // );
-
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
-
-    // Return success response
-    return NextResponse.json({ success: true, user }, { status: 200 });
-  } catch (error) {
-    console.error('❌ Error in updateUser API:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
-}
+// import { writeFile, mkdir } from "fs/promises";
+// import { NextRequest, NextResponse } from "next/server";
+// import { join } from "path";
+// // import User from "@/models/User";
+// // import connectMongo from "@/lib/mongodb";
+// export  async function PUT(request: NextRequest) {
+//   try {
+//     // await connectMongo();
+//     // const userId = request.headers.get("X-User-Id");
+//     // if (!userId) {
+//     //   return NextResponse.json({message:"userId not found"})
+//     // }
+//     const data = await request.formData();
+//     // Extract companyName
+//     const companyName = data.get("companyName");
+//     if (!companyName) {
+//       return NextResponse.json({ message: "Company name is required", success: false }, { status: 400 });
+//     }
+//     // Extract and process companyImage
+//     const file = data.get("companyImage");
+//     let filePath = null;
+//     if (file && file instanceof File) {
+//       const uploadDir = join(process.cwd(), "public", "uploads");
+//       await mkdir(uploadDir, { recursive: true });
+//       const byteData = await file.arrayBuffer();
+//       const buffer = new Uint8Array(byteData);
+//       const uniqueFileName = `${Date.now()}-${file.name}`;
+//       filePath = `/uploads/${uniqueFileName}`;
+//       const fullPath = join(uploadDir, uniqueFileName);
+//       await writeFile(fullPath, buffer);
+//     }
+//     // Update user document
+//     // const updatedUser = await User.findByIdAndUpdate(
+//     //   userId,
+//     //   { companyName, ...(filePath && { companyImage: filePath }) },
+//     //   { new: true, runValidators: true }
+//     // );
+//     // if (!updatedUser) {
+//     //   return NextResponse.json({ message: "User not found", success: false }, { status: 404 });
+//     // }
+//     return NextResponse.json({
+//       message: "Company details updated successfully",
+//       success: true,
+//       user: "updatedUser",
+//     });
+//   } catch (error) {
+//     console.error("Error updating company details:", error);
+//     return NextResponse.json({ message: "Internal Server Error", success: false }, { status: 500 });
+//   }
+// }

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const connectMongoDB = async () => {
+  export const connectMongoDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI as string);
     console.log("Connected to MongoDB");
@@ -8,3 +8,5 @@ export const connectMongoDB = async () => {
     console.log("Error connecting to MongoDB: ", error);
   }
 };
+
+  
