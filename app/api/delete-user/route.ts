@@ -1,9 +1,18 @@
 import { connectMongoDB } from '../../../lib/mongodb';
 import { NextRequest, NextResponse } from "next/server";
 import User from '../../../models/User';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/authOptions';
 
 export async function DELETE(req: NextRequest) {
   try {
+      // ✅ Authentication Check
+      const session = await getServerSession(authOptions);
+    
+      if (!session) {
+        return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
+      }
+    console.log("your session data",session);
     await connectMongoDB();
     const { email } = await req.json();
     if (!email) {
