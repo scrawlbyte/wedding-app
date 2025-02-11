@@ -28,6 +28,8 @@ export default function LoginForm() {
         setError("Invalid Credentials");
         throw new Error("Invalid Credentials");
       }
+      console.log("*******")
+      localStorage.setItem("userEmail", data.email);
 
       router.replace("dashboard");
     } catch (error) {

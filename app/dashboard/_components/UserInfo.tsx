@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { FaRegCircleUser } from "react-icons/fa6";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
+import Home from "../../../components/Home"
 import "swiper/css";
 import "swiper/css/pagination";
 import { useSession } from "next-auth/react";
@@ -33,6 +34,7 @@ export default function WeddingCarousel() {
    if (!session) return null;
   return (
     <div className="relative w-full h-screen">
+      <Home></Home>
        <div
         className="absolute top-4 right-4 z-50 cursor-pointer text-3xl text-gray-700"
         onClick={() => router.push("/profile")}  
@@ -58,6 +60,8 @@ export default function WeddingCarousel() {
           </SwiperSlide>
         ))}
       </Swiper>
+
+      
     </div>
   );
 }
