@@ -43,7 +43,7 @@ export default function Dashboard_1() {
       return;
     }
 
-    const response = await fetch("/api/invite", {
+    const response = await fetch("/api/invite-link-genrate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ albumName }),
