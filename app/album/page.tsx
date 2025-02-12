@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import Loader from "../loader/page";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { HiArrowLeft } from "react-icons/hi";
  
 export default function AlbumGallery() {
   const router = useRouter();
@@ -44,9 +45,16 @@ export default function AlbumGallery() {
   <>
     
     <div
-    className=" w-full h-screen  bg-cover bg-center  justify-center items-center text-center sm:px-8 "
+    className=" w-full h-screen  bg-cover bg-center  justify-center items-center  sm:px-8 "
     style={{ backgroundImage: "url('/home_3.png')" }}
   >
+ 
+<p onClick={() => {
+  router.push("/dashboard")
+}} className="inline-block pt-4 text-gray-500">
+  <HiArrowLeft className="text-xl" />
+</p>
+ 
     <div className="container mx-auto p-4">
       <h2 className="text-2xl font-bold text-center">Wedding Albums</h2>
       {albums.length === 0 ? (
