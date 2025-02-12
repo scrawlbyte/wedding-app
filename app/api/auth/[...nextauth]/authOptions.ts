@@ -25,7 +25,6 @@ export const authOptions = {
           if (!passwordsMatch) {
             return null;
           }
-          console.log("this is user in auth ",user);
           return user;
         } catch (error) {
           console.log("Error: ", error);

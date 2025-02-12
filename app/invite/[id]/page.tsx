@@ -1,19 +1,23 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useParams } from "next/navigation";
 import Loader from "../../loader/page";
 import { useSession } from "next-auth/react";
 
 export default function InviteUpload() {
   const router = useRouter();
-  const { inviteId } = useParams();
   const [isValid, setIsValid] = useState(false);
   const [error, setError] = useState("");
-  const [files, setFiles] = useState<File[]>([]); // ✅ Multiple files support
+  const [files, setFiles] = useState<File[]>([]);
   const { data: session, status } = useSession();
+  const [isInviteId, setInviteId] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null); 
+  const [user, setUser] = useState<{ firstName?: string; lastName?: string }>({});
 
   useEffect(() => {
+    const link = window.location.href;
+    localStorage.setItem("redirectInviteLink",link);
+
     if (!session && status !== "loading") {
       router.push("/login");
     }
@@ -22,10 +26,11 @@ export default function InviteUpload() {
   useEffect(() => {
     const checkInvite = async () => {
       const link = window.location.href;
-      const inviteId = link.split("invite/")[1]; // "c4b84931b86"
+      const inviteId = link.split("invite/")[1];
+      setInviteId(inviteId);
       const res = await fetch(`/api/invite-id-exist/${inviteId}`);
       const data = await res.json();
-
+      setUser(data);
       if (data.success) {
         setIsValid(true);
       } else {
@@ -33,14 +38,24 @@ export default function InviteUpload() {
       }
     };
     checkInvite();
-  }, [inviteId]);
+  }, [isInviteId]);
 
   if (status === "loading") return <Loader />;
   if (!session) return null;
 
-  // ✅ Handle multiple file selection
+  // ✅ Handle file selection
   const handleFileChange = (event: any) => {
-    setFiles(Array.from(event.target.files)); // ✅ Convert FileList to Array
+    setFiles([...files, ...Array.from(event.target.files)]);
+  };
+
+  // ✅ Open file picker
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
+
+  // ✅ Remove individual file
+  const removeFile = (index: number) => {
+    setFiles(files.filter((_, i) => i !== index));
   };
 
   // ✅ Upload multiple files
@@ -49,10 +64,10 @@ export default function InviteUpload() {
       alert("Please select files to upload.");
       return;
     }
-
     const formData = new FormData();
-    files.forEach((file) => formData.append("files", file)); // ✅ Multiple files
-    formData.append("inviteId", inviteId as string);
+    files.forEach((file) => formData.append("files", file));
+    formData.append("inviteId", isInviteId as string);
+    formData.append("email", session?.user?.email as any);
 
     const res = await fetch("/api/upload", {
       method: "POST",
@@ -72,25 +87,59 @@ export default function InviteUpload() {
 
   return isValid ? (
     <div className="flex flex-col items-center justify-center min-h-screen">
-      <h2 className="text-xl font-bold">Upload Your Wedding Photos</h2>
+      <div>
+        <h2>You are Invited by {user.firstName + " " + user?.lastName} </h2>
+        <h2 className="text-xl font-bold">Upload Wedding Photos</h2>
+      </div>
 
-      {/* ✅ Multiple File Input */}
-      <input type="file" multiple onChange={handleFileChange} className="mt-4" />
+      {/* ✅ Hidden File Input */}
+      <input
+        type="file"
+        multiple
+        accept="image/*,video/*"
+        onChange={handleFileChange}
+        ref={fileInputRef}
+        className="hidden"
+      />
 
-      {/* ✅ File Preview */}
-      <div className="mt-2">
+      {/* ✅ Button to open file picker */}
+      <button
+        onClick={openFilePicker}
+        className="bg-gray-200 text-black px-4 py-2 mt-4 rounded cursor-pointer"
+      >
+        Select Files
+      </button>
+
+      {/* ✅ File Preview with Remove Option */}
+      <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {files.map((file, index) => (
-          <p key={index} className="text-sm text-gray-600">{file.name}</p>
+          <div key={index} className="relative">
+            {file.type.startsWith("image/") ? (
+              <img src={URL.createObjectURL(file)} alt="Preview" className="w-32 h-32 object-cover rounded" />
+            ) : (
+              <video controls className="w-32 h-32 rounded">
+                <source src={URL.createObjectURL(file)} type={file.type} />
+              </video>
+            )}
+            <button
+              onClick={() => removeFile(index)}
+              className="absolute top-1 right-1 bg-red-400 bg-opacity-60 text-white rounded-full px-1 py-1 text-xs"
+            >
+              ❌
+            </button>
+          </div>
         ))}
       </div>
 
       {/* ✅ Upload Button */}
-      <button
-        onClick={uploadFiles}
-        className="bg-blue-500 text-white px-4 py-2 mt-2 rounded"
-      >
-        Upload Files
-      </button>
+      {files.length > 0 && (
+        <button
+          onClick={uploadFiles}
+          className="bg-blue-500 text-white px-4 py-2 mt-4 rounded"
+        >
+          Upload Files
+        </button>
+      )}
     </div>
   ) : (
     <Loader />

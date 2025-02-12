@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function LoginForm() {
+
   const [error, setError] = useState("");
   const {
     register,
@@ -30,8 +31,13 @@ export default function LoginForm() {
       }
       console.log("*******")
       localStorage.setItem("userEmail", data.email);
+      const redirectInviteLink = localStorage.getItem("redirectInviteLink");
+      if (redirectInviteLink) {
+        router.replace(redirectInviteLink);
+      } else {
+        router.replace("dashboard");
+      }
 
-      router.replace("dashboard");
     } catch (error) {
       console.error(error);
     }

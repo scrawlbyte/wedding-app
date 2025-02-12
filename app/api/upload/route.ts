@@ -1,35 +1,51 @@
 import { writeFile, mkdir } from "fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import { join } from "path";
-import User from "../../../models/User";
 import { connectMongoDB } from "../../../lib/mongodb";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../auth/[...nextauth]/authOptions";
+import Upload from "../../../models/Upload";
+import Invite from "../../../models/Invite";
+import User from "../../../models/User";
 
 export async function POST(request: NextRequest) {
   try {
     await connectMongoDB();
-    const data = await request.formData();
-    
-    // Extract email
-    const email = data.get("email");
-    if (!email) {
-      return NextResponse.json({ message: "Email is required", success: false }, { status: 400 });
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
     }
 
-    // Extract and process multiple images
-    const files = data.getAll("file"); // Get all files from the form
-    const uploadedFilePaths = [];
+    const email = session?.user?.email;
+    const data = await request.formData();
+    const files = data.getAll("files");
+    const inviteId = data.get("inviteId");
 
-    console.log("files", files)
+    if (!email || !inviteId) {
+      return NextResponse.json({ message: "Email and inviteId are required", success: false }, { status: 400 });
+    }
 
+    // ✅ Fetch inviterUserId using inviteId
+    const invite = await Invite.findOne({ inviteId }).select("inviterUserId");
+    if (!invite) {
+      return NextResponse.json({ message: "Invalid inviteId", success: false }, { status: 400 });
+    }
+    const inviterUserId = invite.inviterUserId; // ✅ Store inviterUserId
+
+    // ✅ Check if files are present
     if (files.length === 0) {
       return NextResponse.json({ message: "No files uploaded", success: false }, { status: 400 });
     }
 
+    // ✅ Set up file saving directory
     const uploadDir = join(process.cwd(), "public", "uploads");
     await mkdir(uploadDir, { recursive: true });
 
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/jpg"];
+
+    const uploadedFilePaths = [];
+    const uploadedDocs = [];
 
     for (const file of files) {
       if (file instanceof File) {
@@ -46,96 +62,38 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Generate unique filename and save
+        // ✅ Generate unique filename
         const uniqueFileName = `${Date.now()}-${file.name}`;
         const filePath = `/uploads/${uniqueFileName}`;
         const fullPath = join(uploadDir, uniqueFileName);
-        
+
         const byteData = await file.arrayBuffer();
         const buffer = new Uint8Array(byteData);
         await writeFile(fullPath, buffer);
 
         uploadedFilePaths.push(filePath);
+        const uploadedByUserId = await User.findOne({ email }).select("_id")
+        // ✅ Store file details in Upload schema
+        uploadedDocs.push({
+          inviterUserId: inviterUserId,
+          inviteId: invite._id, // ✅ Store invite reference
+          uploadedByUserId, // ✅ Current user
+          fileName: file.name,
+          fileURL: filePath,
+        });
       }
     }
 
-    // Update user document with multiple image URLs
-    const updatedUser = await User.findOneAndUpdate(
-      { email },
-      { $push: { imageUrls: { $each: uploadedFilePaths } } }, // Append new images to array
-      { new: true, runValidators: true }
-    );
+    // ✅ Insert all uploaded files in the database
+    await Upload.insertMany(uploadedDocs);
 
     return NextResponse.json({
-      message: "Profile details updated successfully",
+      message: "Files uploaded successfully",
       success: true,
-      user: updatedUser,
       uploadedFiles: uploadedFilePaths,
     });
   } catch (error) {
-    console.error("Error updating profile details:", error);
+    console.error("Error in upload API:", error);
     return NextResponse.json({ message: `Internal Server Error`, success: false }, { status: 500 });
   }
 }
-
-
-
-// import { writeFile, mkdir } from "fs/promises";
-// import { NextRequest, NextResponse } from "next/server";
-// import { join } from "path";
-// import User from "../../../models/User";
-// import {connectMongoDB }from "../../../lib/mongodb";
-
-// export async function POST(request: NextRequest) {
-//   try {
-//     await connectMongoDB();
-//     const data = await request.formData();
-//     // Extract email
-//     const email = data.get("email");
-
-//     console.log("emaill===>>",email);
-//     if (!email) {
-//       return NextResponse.json({ message: "Email is required", success: false }, { status: 400 });
-//     }
-//     // Extract and process profileImage
-//     const file = data.get("file");
-//     let filePath = null;
-//     if (file && file instanceof File) {
-//       const maxSize = 5 * 1024 * 1024; // 5MB
-//       const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
-      
-//       if (!allowedTypes.includes(file.type)) {
-//         return NextResponse.json({ message: `Invalid file type: ${file.type}. Only JPG, PNG, and GIF allowed`, success: false }, { status: 400 });
-//       }
-//       if (file.size > maxSize) {
-//         return NextResponse.json({ message: `File size exceeds 5MB limit. Uploaded file size: ${(file.size / 1024 / 1024).toFixed(2)}MB`, success: false }, { status: 400 });
-//       }
-      
-//       const uploadDir = join(process.cwd(), "public", "uploads");
-//       await mkdir(uploadDir, { recursive: true });
-//       const byteData = await file.arrayBuffer();
-//       const buffer = new Uint8Array(byteData);
-//       const uniqueFileName = `${Date.now()}-${file.name}`;
-//       filePath = `/uploads/${uniqueFileName}`;
-//       const fullPath = join(uploadDir, uniqueFileName);
-//       await writeFile(fullPath, buffer);
-//     }
-//     // Update user document
-//     const updatedUser = await User.findOneAndUpdate(
-//       { email },
-//       {
-//         ...(filePath && { imageUrl: filePath })
-//       },
-//       { new: true, runValidators: true }
-//     );
-
-//     return NextResponse.json({
-//       message: "Profile details updated successfully",
-//       success: true,
-//       user: updatedUser,
-//     });
-//   } catch (error:any) {
-//     console.error("Error updating profile details:", error);
-//     return NextResponse.json({ message: `Internal Server Error: ${error.message}`, success: false }, { status: 500 });
-//   }
-// }
