@@ -25,7 +25,6 @@ export const authOptions = {
           if (!passwordsMatch) {
             return null;
           }
-          console.log("this is user in auth ",user);
           return user;
         } catch (error) {
           console.log("Error: ", error);
@@ -34,7 +33,7 @@ export const authOptions = {
     }),
   ],
   session: {
-    strategy: "jwt",
+    strategy: "jwt" as "jwt",
   },
   secret: process.env.NEXTAUTH_SECRET,
   pages: {

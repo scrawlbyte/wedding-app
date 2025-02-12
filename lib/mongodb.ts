@@ -8,5 +8,3 @@ import mongoose from "mongoose";
     console.log("Error connecting to MongoDB: ", error);
   }
 };
-
-  

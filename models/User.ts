@@ -23,6 +23,10 @@ const userSchema = new Schema(
       type: String,
      
     },
+    imageUrls: { 
+      type: String,
+      required: false,
+    },
   },
   { timestamps: true }
 );

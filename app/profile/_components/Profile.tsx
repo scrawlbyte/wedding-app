@@ -76,11 +76,18 @@ export default function Profile() {
             <p className="text-l font-semibold">Are you sure delete your account ?</p>
             <div className="mt-5 flex justify-center align-baseline m-auto">
 
-              <button onClick={() => setPopupVisible(false)
-              } className="m-auto rounded-2xl bg-green-500 text-white font-bold px-6 py-2" type="button">Cancel</button>
+              <button
+                onClick={() => setPopupVisible(false)}
+                className="m-auto rounded-2xl bg-green-500 text-white font-bold px-6 py-2 hover:bg-green-600 transition"
+                type="button"
+              >
+                Cancel
+              </button>
+
 
               <button onClick={() => deleteUser()
-              } type="button" className="m-auto  rounded-2xl bg-red-500 text-white font-bold px-6 py-2 ">Delete</button>
+              } type="button" className="m-auto  rounded-2xl bg-red-500 text-white font-bold px-6 py-2
+              hover:bg-red-600 transition ">Delete</button>
             </div>
           </div>
         </div>
@@ -103,17 +110,18 @@ export default function Profile() {
           <div className="border-1 rounded-md shadow-lg">
             <div onClick={() => {
               router.push("/update-profile")
-            }} className="p-3 mx-3 flex justify-center align-baseline">
-              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
-              <div className="m-auto mx-13"> <p> Update Profile </p>
+            }} className="p-3 mx-3 flex justify-center align-baseline cursor-pointer">
+              <div className="m-auto mx-2 text-gray-300 text-2xl flex justify-center align-baseline"><FaCircle /></div>
+              <div className="m-auto mx-13"> 
+                <p> Update Profile </p>
                 <p className="text-xs  text-gray-400 ">Update Name & picture</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
 
 
-            <div onClick={() => router.push("/change-password")} className="p-3 mx-3 flex justify-center align-baseline">
-              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+            <div onClick={() => router.push("/change-password")} className="p-3 mx-3 flex justify-center align-baseline cursor-pointer">
+              <div className="m-auto mx-2 text-gray-300 text-2xl  flex justify-center align-baseline"><FaCircle /></div>
               <div className="m-auto mx-12"><p>Change password</p>
                 <p className="text-xs  text-gray-400">Change your password.</p>
               </div>
@@ -128,8 +136,8 @@ export default function Profile() {
           <div className="mt-2 border-1 rounded-md shadow-lg">
             <div onClick={() => {
               router.push("/data-protection")
-            }} className="p-3 mx-3 flex justify-center  align-baseline">
-              <div className=" m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+            }} className="p-3 mx-3 flex justify-center  align-baseline cursor-pointer">
+              <div className=" m-auto mx-2 text-gray-300 text-2xl  flex justify-center align-baseline"><FaCircle /></div>
               <div className="m-auto mx-12"><p> Data Protection </p>
                 <p className="text-xs  text-gray-400">Data protection rules</p>
               </div>
@@ -137,15 +145,15 @@ export default function Profile() {
             </div>
             <div onClick={() => {
               router.push("/privacy-policy")
-            }} className="p-3 mx-3 flex justify-center align-baseline ">
-              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+            }} className="p-3 mx-3 flex justify-center align-baseline cursor-pointer">
+              <div className="m-auto mx-2 mr-3 text-gray-300 text-2xl  flex justify-center align-baseline"><FaCircle /></div>
               <div className="m-auto mx-11 "><p>Privacy Policy</p>
                 <p className="text-xs  text-gray-400">Please carefully read</p>
               </div>
               <div className="m-auto mx-2  text-gray-400"><FaGreaterThan /></div>
             </div>
-            <div onClick={() => setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline">
-              <div className="m-auto mx-2 text-gray-300 text-2xl"><FaCircle /></div>
+            <div onClick={() => setPopupVisible(true)} className="p-3 mx-3 flex justify-center align-baseline cursor-pointer">
+              <div className="m-auto mx-2  mr-3 text-gray-300 text-2xl  flex justify-center align-baseline"><FaCircle /></div>
               <div className="m-auto mx-11"> <p> Delete Account </p>
                 <p className="text-xs  text-gray-400">Account delete</p>
               </div>
