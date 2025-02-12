@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "../../loader/page";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
+import { HiArrowLeft } from "react-icons/hi";
 
 export default function InviteUpload() {
   const router = useRouter();
@@ -45,7 +47,7 @@ export default function InviteUpload() {
 
   // ✅ Handle file selection
   const handleFileChange = (event: any) => {
-    setFiles([...files, ...Array.from(event.target.files)]);
+    setFiles([...files as any, ...Array.from(event.target.files)]);
   };
 
   // ✅ Open file picker
@@ -86,7 +88,15 @@ export default function InviteUpload() {
   if (error) return <h2 className="text-red-500">{error}</h2>;
 
   return isValid ? (
-    <div className="flex flex-col items-center justify-center min-h-screen">
+   <> 
+         <div
+className="relative w-full h-screen max-h-screen overflow-hidden bg-cover bg-center  flex-col justify-center items-center text-center px-4 sm:px-8"
+style={{ backgroundImage: "url('/home_4.png')" }}
+>
+<div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.push("/dashboard")}>
+           <HiArrowLeft className="text-2xl" />
+         </div>
+<div className="flex flex-col items-center justify-center min-h-screen">
       <div>
         <h2>You are Invited by {user.firstName + " " + user?.lastName} </h2>
         <h2 className="text-xl font-bold">Upload Wedding Photos</h2>
@@ -115,7 +125,14 @@ export default function InviteUpload() {
         {files.map((file, index) => (
           <div key={index} className="relative">
             {file.type.startsWith("image/") ? (
-              <img src={URL.createObjectURL(file)} alt="Preview" className="w-32 h-32 object-cover rounded" />
+             <Image
+             src={URL.createObjectURL(file)}
+             alt="Preview"
+             width={128} // 32 * 4 (Tailwind's w-32)
+             height={128} // 32 * 4 (Tailwind's h-32)
+             className="w-32 h-32 object-cover rounded"
+             unoptimized
+           />
             ) : (
               <video controls className="w-32 h-32 rounded">
                 <source src={URL.createObjectURL(file)} type={file.type} />
@@ -141,6 +158,10 @@ export default function InviteUpload() {
         </button>
       )}
     </div>
+</div>
+         </>
+
+
   ) : (
     <Loader />
   );
