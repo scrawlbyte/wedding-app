@@ -4,12 +4,13 @@ import Invite from "../../../../models/Invite";
 import User from "../../../../models/User";
 
 export async function GET(req: NextRequest, context:any) {
-  await connectMongoDB();  
-  const  inviteId  = context.params.inviteId;  
-    console.log("Checking inviteId:", inviteId);
-
+  
   try {
-    const invite = await Invite.findOne({ inviteId }); // ✅ Find invite by inviteId
+    await connectMongoDB();  
+  const  inviteId  =await context.params.inviteId;  
+    console.log("Checking inviteId:=================", inviteId);
+
+    const invite = await Invite.findOne({ inviteId }); 
     const user = await User.findOne({ _id: invite.inviterUserId }).select("firstName lastName");
     if (!invite) {
       return NextResponse.json({ success: false, error: "Invite not found!" }, { status: 404 });
