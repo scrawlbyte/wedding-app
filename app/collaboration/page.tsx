@@ -1,6 +1,6 @@
+"use client";
 import { useState, useEffect } from "react";
 import Loader from "../loader/page";
-
 export default function UserAlbums() {
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);
