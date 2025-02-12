@@ -1,14 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../../lib/mongodb";
 import Invite from "../../../../models/Invite";
 import User from "../../../../models/User";
 
-export async function GET(req: Request, context: { params: { inviteId: string } }) {
-  await connectMongoDB(); // ✅ Ensure database is connected
+export async function GET(req: NextRequest, context:any) {
+  await connectMongoDB();  
+  const  inviteId  = context.params.inviteId;  
+    console.log("Checking inviteId:", inviteId);
 
-  const { inviteId } =await context.params; // ✅ Correct way to get dynamic route params
-  console.log("Checking inviteId:", inviteId);
- 
   try {
     const invite = await Invite.findOne({ inviteId }); // ✅ Find invite by inviteId
     const user = await User.findOne({ _id: invite.inviterUserId }).select("firstName lastName");
