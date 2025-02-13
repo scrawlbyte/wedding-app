@@ -22,10 +22,10 @@ export default function DashboardPage() {
   if (!session) return <p>Please log in</p>;
 
   return (
-    <div className="flex h-screen" onClick={() => router.push("/dashboard")}> 
+    <div className="flex h-screen" onClick={() => router.push("/home")}>
       {/* Sidebar - Responsive Width */}
-      <div 
-        className="bg-gray-900 text-white p-6 flex flex-col justify-between md:w-1/5 w-full h-screen" 
+      <div
+        className="bg-gray-900 text-white p-6 flex flex-col justify-between md:w-1/5 w-full h-screen"
         onClick={(e) => e.stopPropagation()}
       >
         {/* User Info */}

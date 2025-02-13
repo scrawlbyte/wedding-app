@@ -60,7 +60,7 @@ export default function PrivacyPolicy() {
 
       {/* Agreement Button */}
       <div className="text-center mt-8">
-        <button className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition" onClick={() => router.push("/dashboard")}>
+        <button className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition" onClick={() => router.push("/home")}>
           I Agree
         </button>
       </div>

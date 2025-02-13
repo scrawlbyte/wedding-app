@@ -5,7 +5,6 @@ import Loader from "../../loader/page";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { HiArrowLeft } from "react-icons/hi";
-
 export default function InviteUpload() {
   const router = useRouter();
   const [isValid, setIsValid] = useState(false);
@@ -15,36 +14,47 @@ export default function InviteUpload() {
   const [isInviteId, setInviteId] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null); 
   const [user, setUser] = useState<{ firstName?: string; lastName?: string }>({});
-
   useEffect(() => {
     const link = window.location.href;
-    localStorage.setItem("redirectInviteLink",link);
-
-    if (!session && status !== "loading") {
+    localStorage.setItem("redirectInviteLink", link);
+  
+    if (status === "loading") return;
+    if (!session) {
       router.push("/login");
     }
   }, [session, status, router]);
-
+  
   useEffect(() => {
-    const checkInvite = async () => {
+    if (!isInviteId) {
       const link = window.location.href;
       const inviteId = link.split("invite/")[1];
       setInviteId(inviteId);
-      const res = await fetch(`/api/invite-id-exist/${inviteId}`);
-      const data = await res.json();
-      setUser(data);
-      if (data.success) {
-        setIsValid(true);
-      } else {
-        setError("Invalid or Expired Invite");
-      }
-    };
-    checkInvite();
+    }
+  
+    if (isInviteId) {
+      const checkInvite = async () => {
+        try {
+          const res = await fetch(`/api/invite-id-exist/${isInviteId}`);
+          const data = await res.json();
+          setUser(data);
+  
+          if (data.success) {
+            setIsValid(true);
+          } else {
+            setError("Invalid or Expired Invite");
+          }
+        } catch (err) {
+          console.error("Error checking invite:", err);
+          setError("Something went wrong!");
+        }
+      };
+      checkInvite();
+    }
   }, [isInviteId]);
+  
 
-  if (status === "loading") return <Loader />;
-  if (!session) return null;
 
+  
   // ✅ Handle file selection
   const handleFileChange = (event: any) => {
     setFiles([...files as any, ...Array.from(event.target.files)]);
@@ -93,7 +103,7 @@ export default function InviteUpload() {
 className="relative w-full h-screen max-h-screen overflow-hidden bg-cover bg-center  flex-col justify-center items-center text-center px-4 sm:px-8"
 style={{ backgroundImage: "url('/home_4.png')" }}
 >
-<div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.push("/dashboard")}>
+<div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.push("/home")}>
            <HiArrowLeft className="text-2xl" />
          </div>
 <div className="flex flex-col items-center justify-center min-h-screen">

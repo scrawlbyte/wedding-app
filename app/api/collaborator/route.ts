@@ -20,17 +20,17 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
-
     // ✅ Fetch all albums where user has uploaded at least one file
-    const userUploads = await Upload.find({ uploadedByUserId: user._id }).select("inviteId");
+    const userUploads = await Upload.find({ uploadedByUserId: user._id }).select("inviteId fileURL");
 
+    const imagePath =  [...new Set(userUploads.map(upload => upload.fileURL.toString()))];
     // ✅ Extract unique inviteIds (albums)
     const albumIds = [...new Set(userUploads.map(upload => upload.inviteId.toString()))];
 
     // ✅ Fetch album details
     const albums = await Invite.find({ _id: { $in: albumIds } }).select("_id albumName inviteLink");
 
-    return NextResponse.json({ success: true, albums });
+    return NextResponse.json({ success: true, albums,imagePath });
   } catch (error) {
     console.error("Error fetching user albums:", error);
     return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });

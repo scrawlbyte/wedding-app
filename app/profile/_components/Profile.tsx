@@ -65,7 +65,7 @@ export default function Profile() {
       <div className="mt-10 ms-7 text-gray-400">
 
         <p onClick={() => {
-          router.push("/dashboard")
+          router.push("/home")
         }} className="inline-block">
           <HiArrowLeft className="text-xl" />
         </p>
@@ -112,7 +112,7 @@ export default function Profile() {
               router.push("/update-profile")
             }} className="p-3 mx-3 flex justify-center align-baseline cursor-pointer">
               <div className="m-auto mx-2 text-gray-300 text-2xl flex justify-center align-baseline"><FaCircle /></div>
-              <div className="m-auto mx-13"> 
+              <div className="m-auto mx-13">
                 <p> Update Profile </p>
                 <p className="text-xs  text-gray-400 ">Update Name & picture</p>
               </div>

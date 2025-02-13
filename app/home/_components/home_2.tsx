@@ -1,5 +1,5 @@
 
-export default function Dashboard_2() {
+export default function Home_2() {
   return (
     <div
       className=" w-full h-screen  bg-cover bg-center  flex-col justify-center items-center text-center px-4 sm:px-8"

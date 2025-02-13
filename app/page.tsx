@@ -6,7 +6,7 @@ import { authOptions } from "./api/auth/[...nextauth]/authOptions";
 export default async function Home() {
   const session = await getServerSession(authOptions as any);
 
-  if (session) redirect("/dashboard");
+  if (session) redirect("/home");
 
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">

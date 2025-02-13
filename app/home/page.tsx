@@ -1,11 +1,9 @@
 "use client";
 import { useState } from "react";
 import Loader from "../loader/page";
- 
-// Direct Imports
-import Dashboard_1 from "./_components/Dashboard_1";
+import Home_1 from "./_components/home_1";
 import Dashboard_2 from "../album/page";
-import Dashboard_3 from "./_components/Dashboard_4";
+import Home_2 from "./_components/home_2";
 import UserAlbums from "../collaboration/page";
 import Navbar from "../../components/Navbar";
 
@@ -16,11 +14,11 @@ export default function DashboardPage() {
   const renderDashboard = () => {
     switch (activeDashboard) {
       case 1:
-        return <Dashboard_1 />;
+        return <Home_1 />;
       case 2:
         return <Dashboard_2 />;
       case 3:
-        return <Dashboard_3 />;
+        return <Home_2 />;
       case 4:
         return <UserAlbums />;
       default:
@@ -29,7 +27,8 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="w-full h-screen flex flex-col justify-center items-center text-center relative">
+    <div className="relative w-full h-screen max-h-screen bg-cover bg-center flex flex-col justify-center items-center text-center"
+    style={{ backgroundImage: "url('/home_1.png')" }}>
       {/* Render Active Dashboard */}
       <div className="w-full h-full flex justify-center items-center">
         {renderDashboard()}

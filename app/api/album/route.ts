@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
 
    const fullInvites = invites.map(invite => ({
     ...invite.toObject(),
-    inviteLink: `${process.env.NEXTAUTH_URL}${invite.inviteLink}` 
+    inviteLink: `${process.env.NODE_ENV === 'production' ? process.env.NEXTAUTH_URL : process.env.NEXTAUTH_URL_LOCAL}${invite.inviteLink}` 
   }));
 
   return NextResponse.json({ success: true, albums: fullInvites });
