@@ -1,61 +1,3 @@
-// "use client";
-// import { useState, useEffect } from "react";
-
-// export default function Home() {
-//   const [image, setImage] = useState(null);
-//   const [message, setMessage] = useState("");
-//   const [userEmail, setUserEmail] = useState("");
-
-//   useEffect(() => {
-//     // Assuming the email is stored in localStorage after login
-//     const storedEmail = localStorage.getItem("userEmail");
-//     if (storedEmail) {
-//       setUserEmail(storedEmail);
-//     }
-//   }, []);
-
-//   const handleFileChange = (e) => {
-//     setImage(e.target.files[0]);
-//   };
-
-//   const handleUpload = async () => {
-//     if (!image) {
-//       setMessage("Please select an image.");
-//       return;
-//     }
-//     if (!userEmail) {
-//       setMessage("User email not found. Please log in again.");
-//       return;
-//     }
-
-//     const formData = new FormData();
-//     formData.append("file", image);
-//     formData.append("email", userEmail); // Send user's email
-//     console.log("apiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii")
-//     const response = await fetch("/api/upload", {
-//       method: "POST",
-//       body: formData,
-//     });
-
-//     const data = await response.json();
-//     console.log("dataaaaa upload", data)
-//     if (response.ok) {
-//       setMessage("Image uploaded successfully!");
-//     } else {
-//       setMessage(`Error: ${data.error}`);
-//     }
-//   };
-
-//   return (
-//     <div className="p-5">
-//       <input type="file" accept="image/*" multiple onChange={handleFileChange} />
-//       <button onClick={handleUpload} className="bg-blue-500 text-white p-2 rounded">
-//         Upload Image
-//       </button>
-//       {message && <p>{message}</p>}
-//     </div>
-//   );
-// }
 
 "use client";
 import { useState, useEffect } from "react";
@@ -90,16 +32,13 @@ export default function Home() {
     }
     const formData = new FormData();
     images.forEach((image, index) => {
-      // console.log(`Appending file`, image);
-      formData.append(`file`, image);
+       formData.append(`file`, image);
     });
     
     formData.append("email", userEmail);
     
-    console.log("FormData entries:");
-    for (let pair of formData.entries()) {
-      console.log("pairrr",pair);
-    }
+     for (let pair of formData.entries()) {
+     }
 
     const response = await fetch("/api/upload", {
       method: "POST",
@@ -107,8 +46,6 @@ export default function Home() {
     });
 
     const data = await response.json();
-    console.log("Upload response:", data);
-
     if (response.ok) {
       setMessage("Images uploaded successfully!");
       setImages([]);

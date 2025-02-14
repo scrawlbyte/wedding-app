@@ -68,8 +68,7 @@ export default function ChangePassword() {
         oldPassword: passwords.oldPassword,
         newPassword: passwords.newPassword,
       });
-      console.log("Response is success ",res.data)
-      if (res.data.success) {
+       if (res.data.success) {
         setPopupVisible(true);
         setTimeout(() => {
           setPopupVisible(false);

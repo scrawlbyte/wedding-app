@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="max-w-3xl mx-auto p-6">
       {/* Back Button */}
-      <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.push("/profile")}>
+      <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
         <HiArrowLeft className="text-2xl" />
       </div>
 
@@ -60,7 +60,7 @@ export default function PrivacyPolicy() {
 
       {/* Agreement Button */}
       <div className="text-center mt-8">
-        <button className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition" onClick={() => router.push("/home")}>
+        <button className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition" onClick={() => router.back()}>
           I Agree
         </button>
       </div>

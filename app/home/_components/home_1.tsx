@@ -19,8 +19,7 @@ export default function Home_1() {
     if (!session && status !== "loading") {
       router.push("/login");
     } else if (session) {
-      console.log("this is session user", session.user)
-
+ 
       fetchAlbums();
     }
   }, [session, status, router]);
@@ -33,8 +32,7 @@ export default function Home_1() {
     const data = await res.json();
     if (data.success) {
       setAlbums(data.albums);
-      console.log("data fetched form api albums ", data)
-    }
+     }
   };
 
   // ✅ Invite Generate Function
@@ -61,8 +59,7 @@ export default function Home_1() {
       setError(data.error || "Something went wrong!");
     }
   };
-  console.log("albums is here ", albums)
-  // ✅ Copy to Clipboard Function
+   // ✅ Copy to Clipboard Function
   const copyToClipboard = async (link: string, index: number) => {
     try {
       await navigator.clipboard.writeText(link);

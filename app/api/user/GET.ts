@@ -11,11 +11,9 @@ export async function GET(req:Request) {
           return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
         }
     const email = session?.user?.email;
-    console.log("get api is called");
-    await connectMongoDB();
+     await connectMongoDB();
      const user = await User.findOne({ email }).select("_id firstName lastName email password profile createdAt");
-     console.log("this is user object in get api",user);
-     return NextResponse.json({ user });
+      return NextResponse.json({ user });
   } catch (error) {
     console.log(error);
   }

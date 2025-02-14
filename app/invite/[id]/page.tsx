@@ -103,7 +103,7 @@ export default function InviteUpload() {
 className="relative w-full h-screen max-h-screen overflow-hidden bg-cover bg-center  flex-col justify-center items-center text-center px-4 sm:px-8"
 style={{ backgroundImage: "url('/home_4.png')" }}
 >
-<div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.push("/home")}>
+<div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.back()}>
            <HiArrowLeft className="text-2xl" />
          </div>
 <div className="flex flex-col items-center justify-center min-h-screen">

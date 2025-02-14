@@ -12,14 +12,12 @@ export async function DELETE(req: NextRequest) {
       if (!session) {
         return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
       }
-    console.log("your session data",session);
-    await connectMongoDB();
+     await connectMongoDB();
     const { email } = await req.json();
     if (!email) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
-    console.log("email is ",email);
-    const deletedUser = await User.findOneAndDelete({ email });
+     const deletedUser = await User.findOneAndDelete({ email });
     if (!deletedUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }

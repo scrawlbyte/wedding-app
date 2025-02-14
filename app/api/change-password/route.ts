@@ -13,8 +13,7 @@ export async function POST(req: NextRequest) {
       if (!session) {
         return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
       }
-    console.log("your session data",session);
-     await connectMongoDB();
+      await connectMongoDB();
 
     const { email, oldPassword, newPassword } = await req.json();
     

@@ -23,26 +23,40 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-screen" onClick={() => router.push("/home")}>
-      {/* Sidebar - Responsive Width */}
-      <div
-        className="bg-gray-900 text-white p-6 flex flex-col justify-between md:w-1/5 w-full h-screen"
-        onClick={(e) => e.stopPropagation()}
+  {/* Sidebar - Responsive Width */}
+  <div
+    className="bg-gray-900 text-white p-6 flex flex-col justify-between md:w-1/5 w-full h-screen relative"
+    onClick={(e) => e.stopPropagation()}
+  >
+    {/* ❌ Close Button (Inside Sidebar) */}
+    <div className="flex justify-between items-center">
+      <h2 className="text-2xl font-bold">User Info</h2>
+      <button
+        className="bg-red-500 bg-opacity-40 text-white px-2 rounded-full shadow-lg hover:bg-red-700 transition-all"
+        onClick={(e) => {
+          e.stopPropagation();
+          router.back(); // Pichle page pe jane ke liye
+        }}
       >
-        {/* User Info */}
-        <div>
-          <h2 className="text-2xl font-bold">User Info</h2>
-          {userData ? (
-            <>
-              <p>👤 {userData.firstName + " " + userData.lastName}</p>
-              <p>📧 {userData.email}</p>
-              <p>📅 Joined: {new Date(userData.createdAt).toLocaleDateString()}</p>
-              <p>APP version: v1.0</p>
-            </>
-          ) : (
-            <p>Fetching user data...</p>
-          )}
-        </div>
-      </div>
+        X
+      </button>
     </div>
+
+    {/* User Info */}
+    <div>
+      {userData ? (
+        <>
+          <p>👤 {userData.firstName + " " + userData.lastName}</p>
+          <p>📧 {userData.email}</p>
+          <p>📅 Joined: {new Date(userData.createdAt).toLocaleDateString()}</p>
+          <p>APP version: v1.0</p>
+        </>
+      ) : (
+        <p>Fetching user data...</p>
+      )}
+    </div>
+  </div>
+</div>
+
   );
 }

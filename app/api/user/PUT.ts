@@ -14,16 +14,14 @@ export async function PUT(request: NextRequest) {
       if (!session) {
         return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
       }
-    console.log("your session data",session);
-    await connectMongoDB();
+     await connectMongoDB();
     const data = await request.formData();
     // Extract email
     const email = data.get("email");
     const firstName = data.get("firstName");
     const lastName = data.get("lastName");
 
-    console.log(email, firstName, lastName);
-    if (!email) {
+     if (!email) {
       return NextResponse.json({ message: "Email is required", success: false }, { status: 400 });
     }
     // Extract and process profileImage

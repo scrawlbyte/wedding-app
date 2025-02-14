@@ -7,7 +7,7 @@ export default function DataProtection() {
   return (
     <>
     <div className="mt-10 ms-7 text-gray-400"><p onClick={() => {
-            router.push("/profile")}} className="inline-block">
+            router.back()}} className="inline-block">
       <HiArrowLeft className="text-xl" />
       </p></div>
       <div className="p-9 text-gray-400">
