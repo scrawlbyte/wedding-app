@@ -9,59 +9,57 @@ import { useEffect, useState } from "react";
 import axios from 'axios';
 import { HiArrowLeft } from "react-icons/hi";
 import Loader from "../../loader/page";
+
 export default function Profile() {
   const [popupVisible, setPopupVisible] = useState(false);
   const [loader, setLoader] = useState(false);
   const [user, setUser] = useState({} as any);
   const { data: session, status } = useSession();
   const router = useRouter();
+  
   useEffect(() => {
-    if (status !== "loading" && !session) {
-      router.push("/login");
-    }
-  }, [session, status, router]);
-  useEffect(() => {
-    if (session) {
-      getUser();
-    }
-  }, [session]);
-
-  if (status === "loading") return (<>
-    <Loader />
-  </>);
-
-  if (!session) return null;
-  const userExist = async () => {
-
-    const resUserExists = await axios.post("/api/user-exists", {
-      email: session.user?.email
-    });
-    return (resUserExists)
-  }
-  const getUser = async () => {
-    const userData = await userExist();
-    setUser(userData.data.user)
-  };
-  console.log("user object in ", user?.firstName);
-  const deleteUser = async () => {
-    try {
-      const resUserDelete = await axios.delete(`/api/delete-user`, {
-        data: { email: user.email },
-      });
-      if (resUserDelete.status === 200) {
-        await signOut({ redirect: false });
-        router.push("/");
+      if (status !== "loading" && !session) {
+          router.push("/login");
       }
-      setPopupVisible(false);
-      router.push("/");
-    } catch (error) {
-      console.error("Error deleting user:", error);
-      alert("Failed to delete user");
-    }
+  }, [session, status, router]);
+  
+  useEffect(() => {
+      const fetchUser = async () => {
+          try {
+              const response = await axios.get("/api/user");
+              setUser(response.data.user);
+           } catch (error) {
+              console.error("Error fetching user:", error);
+          }
+      };
+  
+      
+          fetchUser(); // Ensuring the promise is handled properly
+     
+  }, []);
+  
+   const deleteUser = async () => {
+      try {
+          const resUserDelete = await axios.delete("/api/user", {
+              data: { email: user.email },
+          });
+  
+          if (resUserDelete.status === 200) {
+              await signOut({ redirect: false });
+              router.push("/");
+          }
+          setPopupVisible(false);
+      } catch (error) {
+          console.error("Error deleting user:", error);
+          alert("Failed to delete user");
+      }
   };
-  console.log(user?.profile)
-  return (
-    <>
+  
+  if (status === "loading") return <Loader />;
+  if (!session) return null;
+  
+    return (
+      <>
       <div className="mt-10 ms-7 text-gray-400">
 
         <p onClick={() => {
@@ -162,7 +160,7 @@ export default function Profile() {
           </div>
           <div className="flex justify-center">
             <button
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOut({ callbackUrl: "/login" })}
               className="rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 
              hover:bg-gray-700 hover:scale-105 transition-all duration-300"
             >
@@ -173,4 +171,5 @@ export default function Profile() {
         </div>
       </div> </>
   );
+    
 }

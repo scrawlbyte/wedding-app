@@ -29,13 +29,12 @@ export default function LoginForm() {
         setError("Invalid Credentials");
         throw new Error("Invalid Credentials");
       }
-      console.log("*******")
       localStorage.setItem("userEmail", data.email);
       const redirectInviteLink = localStorage.getItem("redirectInviteLink");
       if (redirectInviteLink) {
         router.replace(redirectInviteLink);
       } else {
-        router.replace("dashboard");
+        router.replace("home");
       }
 
     } catch (error) {

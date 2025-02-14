@@ -34,7 +34,7 @@ export default function InviteUpload() {
     if (isInviteId) {
       const checkInvite = async () => {
         try {
-          const res = await fetch(`/api/invite-id-exist/${isInviteId}`);
+          const res = await fetch(`/api/invite/${isInviteId}`);
           const data = await res.json();
           setUser(data);
   

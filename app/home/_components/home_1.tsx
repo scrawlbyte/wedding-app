@@ -19,19 +19,21 @@ export default function Home_1() {
     if (!session && status !== "loading") {
       router.push("/login");
     } else if (session) {
+      console.log("this is session user",session.user)
+
       fetchAlbums();
     }
   }, [session, status, router]);
 
   if (status === "loading") return <Loader />;
   if (!session) return null;
-
   // ✅ Fetch user's albums
   const fetchAlbums = async () => {
     const res = await fetch("/api/album");
     const data = await res.json();
     if (data.success) {
       setAlbums(data.albums);
+      console.log("data fetched form api albums ",data)
     }
   };
 
@@ -43,7 +45,7 @@ export default function Home_1() {
       return;
     }
 
-    const response = await fetch("/api/invite-link-genrate", {
+    const response = await fetch("/api/invite", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ albumName }),
@@ -59,7 +61,7 @@ export default function Home_1() {
       setError(data.error || "Something went wrong!");
     }
   };
-
+console.log("albums is here ",albums)
   // ✅ Copy to Clipboard Function
   const copyToClipboard = async (link: string, index: number) => {
     try {
@@ -94,24 +96,25 @@ export default function Home_1() {
       <p className="text-black mt-2 text-sm sm:text-base">Beginner just to become Architecturator</p>
   
       {/* Album Input */}
-      <div className="mt-6 sm:mt-8 w-full max-w-lg mx-auto">
-        <input
-          type="text"
-          placeholder="Enter album name"
-          value={albumName}
-          onChange={(e) => setAlbumName(e.target.value)}
-          className="p-3 sm:p-4 border rounded-md w-full"
-        />
-        {error && <p className="text-red-500 mt-2">{error}</p>}
-  
-        {/* Invite Button */}
-        <button
-          className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 lg:p-5 rounded-lg hover:bg-opacity-50 transition w-full mt-3 text-lg"
-          onClick={generateInvite}
-        >
-          Create Album & Invite
-        </button>
-      </div>
+      <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
+    <input
+        type="text"
+        placeholder="Enter album name"
+        value={albumName}
+        onChange={(e) => setAlbumName(e.target.value)}
+        className="p-3 sm:p-4 w-full border rounded-md text-center "
+    />
+    {error && <p className="text-red-500">{error}</p>}
+
+    {/* Invite Button */}
+    <button
+        className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 w-full rounded-md hover:bg-opacity-50 transition text-lgv "
+        onClick={generateInvite}
+    >
+        Create Album & Invite
+    </button>
+</div>
+
   
       {/* Album List Table */}
       <div className="mt-6 w-full max-w-lg mx-auto">

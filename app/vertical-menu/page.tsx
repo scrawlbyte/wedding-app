@@ -12,7 +12,7 @@ export default function DashboardPage() {
   useEffect(() => {
     // Fetch User Data
     if (session?.user?.email) {
-      axios.post("/api/user-exists", { email: session.user.email })
+      axios.get("/api/user")
         .then((res) => setUserData(res.data.user))
         .catch((err) => console.error("Error fetching user data:", err));
     }
@@ -36,7 +36,7 @@ export default function DashboardPage() {
               <p>👤 {userData.firstName + " " + userData.lastName}</p>
               <p>📧 {userData.email}</p>
               <p>📅 Joined: {new Date(userData.createdAt).toLocaleDateString()}</p>
-              <p>APP version: 1.0</p>
+              <p>APP version: v1.0</p>
             </>
           ) : (
             <p>Fetching user data...</p>

@@ -40,8 +40,7 @@ export default function UserProfile() {
   if (status === "loading") return <Loader />;
 
   const userExist = async () => {
-    const resUserExists = await axios.post("/api/user-exists", {
-      email: session?.user?.email,
+    const resUserExists = await axios.get("/api/user", {
     });
     return resUserExists;
   };
@@ -70,7 +69,7 @@ export default function UserProfile() {
         formData.append("file", file);
       }
 
-      const res = await axios.put("/api/update-user", formData, {
+      const res = await axios.put("/api/user", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },

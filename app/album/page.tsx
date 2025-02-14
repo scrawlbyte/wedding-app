@@ -19,7 +19,7 @@ export default function AlbumGallery() {
 
     const fetchAlbums = async () => {
       try {
-        const res = await fetch("/api/get-albums");
+        const res = await fetch("/api/album");
         const data = await res.json();
 
         if (res.ok && data.success) {

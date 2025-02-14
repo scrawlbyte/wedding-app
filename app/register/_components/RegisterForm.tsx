@@ -18,7 +18,7 @@ export default function RegisterForm() {
 
   const onSubmit = async (data: any) => {
     try {
-      const resUserExists = await fetch("/api/user-exists", {
+      const resUserExists = await fetch("/api/user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email }),

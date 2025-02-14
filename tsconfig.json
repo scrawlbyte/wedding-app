@@ -1,13 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-   
     "lib": [
       "dom",
       "dom.iterable",
       "esnext"
     ],
     "allowJs": true,
+    "jsxImportSource": "react",
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
