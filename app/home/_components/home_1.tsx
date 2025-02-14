@@ -19,7 +19,7 @@ export default function Home_1() {
     if (!session && status !== "loading") {
       router.push("/login");
     } else if (session) {
-      console.log("this is session user",session.user)
+      console.log("this is session user", session.user)
 
       fetchAlbums();
     }
@@ -33,7 +33,7 @@ export default function Home_1() {
     const data = await res.json();
     if (data.success) {
       setAlbums(data.albums);
-      console.log("data fetched form api albums ",data)
+      console.log("data fetched form api albums ", data)
     }
   };
 
@@ -61,7 +61,7 @@ export default function Home_1() {
       setError(data.error || "Something went wrong!");
     }
   };
-console.log("albums is here ",albums)
+  console.log("albums is here ", albums)
   // ✅ Copy to Clipboard Function
   const copyToClipboard = async (link: string, index: number) => {
     try {
@@ -74,54 +74,43 @@ console.log("albums is here ",albums)
   };
 
   return (
-    <div
-    className="w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8"
+    <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
     style={{ backgroundImage: "url('/home_3.png')" }}
   >
-    {/* Header */}
-    <header className="fixed top-0 left-0 w-full  flex justify-between items-center p-4 z-50">
-      <MdOutlineSegment
-        className="text-3xl sm:text-4xl cursor-pointer text-gray-700"
-        onClick={() => router.push("/vertical-menu")}
-      />
-      <FaRegCircleUser
-        className="text-2xl sm:text-3xl text-gray-700 cursor-pointer"
-        onClick={() => router.push("/profile")}
-      />
+    {/* Fixed Header */}
+    <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50 ">
+      <MdOutlineSegment className="text-3xl sm:text-4xl cursor-pointer text-gray-700" onClick={() => router.push("/vertical-menu")} />
+      <FaRegCircleUser className="text-2xl sm:text-3xl text-gray-700 cursor-pointer" onClick={() => router.push("/profile")} />
     </header>
   
     {/* Main Content */}
-    <div className="mt-20 w-full max-w-4xl text-center">
+    <div className="mt-24 w-full max-w-4xl text-center">
       <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Your Wedding Video</h2>
       <p className="text-black mt-2 text-sm sm:text-base">Beginner just to become Architecturator</p>
-  
-      {/* Album Input */}
-      <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
-    <input
-        type="text"
-        placeholder="Enter album name"
-        value={albumName}
-        onChange={(e) => setAlbumName(e.target.value)}
-        className="p-3 sm:p-4 w-full border rounded-md text-center "
-    />
-    {error && <p className="text-red-500">{error}</p>}
+    {/* Album Input */}
+    <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
+          <input
+            type="text"
+            placeholder="Enter album name"
+            value={albumName}
+            onChange={(e) => setAlbumName(e.target.value)}
+            className="p-3 sm:p-4 w-full border rounded-md text-center "
+          />
+          {error && <p className="text-red-500">{error}</p>}
 
-    {/* Invite Button */}
-    <button
-        className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 w-full rounded-md hover:bg-opacity-50 transition text-lgv "
-        onClick={generateInvite}
-    >
-        Create Album & Invite
-    </button>
-</div>
-
+          {/* Invite Button */}
+          <button
+            className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 w-full rounded-md hover:bg-opacity-50 transition text-lgv "
+            onClick={generateInvite}
+          >
+            Create Album & Invite
+          </button>
+        </div>
+      {/* Scrollable Albums List */}
+      <div className="mt-6 w-full max-w-lg mx-auto overflow-y-auto max-h-[calc(75vh-200px)]">
+        <h3 className="text-lg font-semibold mb-2">Your Albums</h3>
   
-      {/* Album List Table */}
-      <div className="mt-6 w-full max-w-lg mx-auto">
-        <h3 className="text-lg font-semibold mb-2  ">Your Albums</h3>
-  
-        {/* 📌 Table Scrollable on Small Screens */}
-        <div className="overflow-x-auto bg-white bg-opacity-60 rounded-lg p-4">
+        <div className="overflow-x-auto  rounded-lg p-4">
           <table className="w-full border-collapse border border-gray-400">
             <thead>
               <tr className="bg-gray-200 text-sm sm:text-base">
@@ -135,15 +124,11 @@ console.log("albums is here ",albums)
                 <tr key={index} className="bg-white text-sm sm:text-base">
                   <td className="border border-gray-400 p-2">{album.albumName}</td>
                   <td className="border border-gray-400 p-2">
-                    <a href={album.inviteLink} className="text-blue-600 underline break-all">
-                      {album.inviteLink}
-                    </a>
+                    <a href={album.inviteLink} className="text-blue-600 underline break-all">{album.inviteLink}</a>
                   </td>
                   <td className="border border-gray-400 p-2 text-center">
-                    <button
-                      onClick={() => copyToClipboard(album.inviteLink, index)}
-                      className="bg-gray-400 text-white px-2 py-1 rounded"
-                    >
+                    <button onClick={() => copyToClipboard(album.inviteLink, index)}
+                      className="bg-gray-400 text-white px-2 py-1 rounded">
                       {copiedIndex === index ? "✔ Copied!" : "📋 Copy"}
                     </button>
                   </td>
@@ -161,6 +146,6 @@ console.log("albums is here ",albums)
     </div>
   </div>
   
-  
+
   );
 }

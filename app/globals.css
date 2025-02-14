@@ -10,3 +10,12 @@ input {
   scrollbar-width: 0px;
 }
 
+/* Global CSS me (styles/globals.css ya app/globals.css) */
+::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  scrollbar-width: none; /* Firefox ke liye */
+  -ms-overflow-style: none; /* Edge/IE ke liye */
+}

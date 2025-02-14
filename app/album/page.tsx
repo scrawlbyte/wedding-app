@@ -63,7 +63,7 @@ export default function AlbumGallery() {
               {albums.map((album: any) => (
                 <div
                   key={album._id}
-                  className="bg-white shadow-lg rounded-lg overflow-hidden cursor-pointer hover:shadow-xl transition-shadow"
+                  className="bg-white shadow-lg rounded-lg overflow-hidden cursor-pointer hover:shadow-xl transition-transform duration-300 hover:scale-105"
                   onClick={() => setSelectedAlbum(album)}
                 >
                   {/* ✅ Album Thumbnail */}
