@@ -5,12 +5,13 @@ import { MdOutlineSegment } from "react-icons/md";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Loader from "../../loader/page";
-
+import Navbar from "../../../components/vertical-navbar"
 export default function Home_1() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [albumName, setAlbumName] = useState("");
   const [inviteLink, setInviteLink] = useState("");
+  const [showNavbar, setShowNavbar] = useState(false);  
   const [albums, setAlbums] = useState<{ albumName: string; inviteLink: string }[]>([]);
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null); // ✅ Clipboard Copy State
@@ -75,11 +76,20 @@ export default function Home_1() {
     style={{ backgroundImage: "url('/home_3.png')" }}
   >
     {/* Fixed Header */}
-    <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50 ">
-      <MdOutlineSegment className="text-3xl sm:text-4xl cursor-pointer text-gray-700" onClick={() => router.push("/vertical-menu")} />
-      <FaRegCircleUser className="text-2xl sm:text-3xl text-gray-700 cursor-pointer" onClick={() => router.push("/profile")} />
-    </header>
-  
+    <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50">
+        {/* Toggle Button */}
+        <MdOutlineSegment
+          className="text-3xl sm:text-4xl cursor-pointer text-gray-700"
+          onClick={() => setShowNavbar(true)} // ✅ Navbar open karega
+        />
+        <FaRegCircleUser
+          className="text-2xl sm:text-3xl text-gray-700 cursor-pointer"
+          onClick={() => router.push("/profile")}
+        />
+      </header>
+
+      {/* ✅ Navbar with Close Function */}
+      <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
     {/* Main Content */}
     <div className="mt-24 w-full max-w-4xl text-center">
       <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Your Wedding Video</h2>
