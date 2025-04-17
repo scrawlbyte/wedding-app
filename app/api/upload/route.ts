@@ -13,7 +13,10 @@ export async function POST(request: NextRequest) {
     await connectMongoDB();
     const session = await getServerSession(authOptions);
     if (!session) {
-      return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
+      return NextResponse.json(
+        { success: false, error: "Not authenticated" },
+        { status: 401 }
+      );
     }
 
     const email = session?.user?.email;
@@ -22,19 +25,28 @@ export async function POST(request: NextRequest) {
     const inviteId = data.get("inviteId");
 
     if (!email || !inviteId) {
-      return NextResponse.json({ message: "Email and inviteId are required", success: false }, { status: 400 });
+      return NextResponse.json(
+        { message: "Email and inviteId are required", success: false },
+        { status: 400 }
+      );
     }
 
     // ✅ Fetch inviterUserId using inviteId
     const invite = await Invite.findOne({ inviteId }).select("inviterUserId");
     if (!invite) {
-      return NextResponse.json({ message: "Invalid inviteId", success: false }, { status: 400 });
+      return NextResponse.json(
+        { message: "Invalid inviteId", success: false },
+        { status: 400 }
+      );
     }
     const inviterUserId = invite.inviterUserId; // ✅ Store inviterUserId
 
     // ✅ Check if files are present
     if (files.length === 0) {
-      return NextResponse.json({ message: "No files uploaded", success: false }, { status: 400 });
+      return NextResponse.json(
+        { message: "No files uploaded", success: false },
+        { status: 400 }
+      );
     }
 
     // ✅ Set up file saving directory
@@ -51,19 +63,32 @@ export async function POST(request: NextRequest) {
       if (file instanceof File) {
         if (!allowedTypes.includes(file.type)) {
           return NextResponse.json(
-            { message: `Invalid file type: ${file.type}. Only JPG, PNG, and GIF allowed`, success: false },
+            {
+              message: `Invalid file type: ${file.type}. Only JPG, PNG, and GIF allowed`,
+              success: false,
+            },
             { status: 400 }
           );
         }
         if (file.size > maxSize) {
           return NextResponse.json(
-            { message: `File size exceeds 5MB limit: ${(file.size / 1024 / 1024).toFixed(2)}MB`, success: false },
+            {
+              message: `File size exceeds 5MB limit: ${(
+                file.size /
+                1024 /
+                1024
+              ).toFixed(2)}MB`,
+              success: false,
+            },
             { status: 400 }
           );
         }
 
-        // ✅ Generate unique filename
-        const uniqueFileName = `${Date.now()}-${file.name}`;
+        const sanitizeFileName = (name: string) =>
+          name.replace(/\s+/g, "-").replace(/[^a-zA-Z0-9._-]/g, "");
+
+        const sanitizedFileName = sanitizeFileName(file.name);
+        const uniqueFileName = `${Date.now()}-${sanitizedFileName}`;
         const filePath = `/uploads/${uniqueFileName}`;
         const fullPath = join(uploadDir, uniqueFileName);
 
@@ -72,7 +97,7 @@ export async function POST(request: NextRequest) {
         await writeFile(fullPath, buffer);
 
         uploadedFilePaths.push(filePath);
-        const uploadedByUserId = await User.findOne({ email }).select("_id")
+        const uploadedByUserId = await User.findOne({ email }).select("_id");
         // ✅ Store file details in Upload schema
         uploadedDocs.push({
           inviterUserId: inviterUserId,
@@ -94,6 +119,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error in upload API:", error);
-    return NextResponse.json({ message: `Internal Server Error`, success: false }, { status: 500 });
+    return NextResponse.json(
+      { message: `Internal Server Error`, success: false },
+      { status: 500 }
+    );
   }
 }
