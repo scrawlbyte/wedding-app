@@ -21,7 +21,7 @@ export default function UserAlbums() {
       setLoading(false);
     };
     fetchUserAlbums();
-  }, []);
+  }, [router]);
 
   return (
     <div

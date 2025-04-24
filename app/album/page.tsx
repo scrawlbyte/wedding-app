@@ -36,7 +36,7 @@ export default function AlbumGallery() {
     };
 
     fetchAlbums();
-  }, [session, status]);
+  }, [session, status, router]);
 
   if (loading) return <Loader />;
   if (error) return <p className="text-red-500">{error}</p>;
