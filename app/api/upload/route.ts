@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
           inviterUserId: inviterUserId,
           inviteId: invite._id, // ✅ Store invite reference
           uploadedByUserId, // ✅ Current user
-          fileName: file.name,
+          fileName: uniqueFileName,
           fileURL: filePath,
         });
       }

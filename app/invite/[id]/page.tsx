@@ -5,6 +5,9 @@ import Loader from "../../loader/page";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { HiArrowLeft } from "react-icons/hi";
+import path from "path";
+
+
 export default function InviteUpload() {
   const router = useRouter();
   const [isValid, setIsValid] = useState(false);
@@ -16,7 +19,6 @@ export default function InviteUpload() {
   const [user, setUser] = useState<{ firstName?: string; lastName?: string }>({});
   const [isRendering, setIsRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
-
 
   useEffect(() => {
     const link = window.location.href;
@@ -80,55 +82,52 @@ export default function InviteUpload() {
       alert("Please select files to upload.");
       return;
     }
+  
     const formData = new FormData();
     files.forEach((file) => formData.append("files", file));
     formData.append("inviteId", isInviteId as string);
     formData.append("email", session?.user?.email as any);
-
+  
     const res = await fetch("/api/upload", {
       method: "POST",
       body: formData,
     });
-
+  
     const data = await res.json();
     if (data.success) {
       alert("Files uploaded successfully");
       setIsRendering(true);
-
+  
       const getUploadedFiles = await fetch("/api/get-files");
       const resFiles = await getUploadedFiles.json();
       console.log(resFiles, "Uploaded files");
-
-      // Send files to shotstack after fetching it from backend
+  
       if (resFiles.success) {
         alert("Sending files to Shotstack");
-
-        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
+  
         const renderFiles = await fetch("/api/render-video", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            // files: resFiles.files.map((file: { fileURL: string }) => `${baseUrl}/${file.fileURL}`),
-            files: resFiles.files.map((file: { fileURL: string }) => {
-              const correctedPath = file.fileURL.startsWith("uploads/")
-                ? file.fileURL
-                : `uploads/${file.fileURL.replace("uploads", "")}`;
-              return `${baseUrl}/${correctedPath}`;
-            }),
-
+            // files: resFiles.files.map((file: { fileURL: string }) => {
+            //   // full path to static file
+            //   return `http://147.93.40.21:4300/${file.fileURL}`;
+            // }),
+            files: resFiles.files.map((file: { fileURL: string }) =>
+              `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`
+            ),
+            
           }),
         });
-
+  
         const renderRes = await renderFiles.json();
         console.log(renderRes, "Shotstack response");
-
-        // SEND ID recevied by shotstack, to get the url
+  
         if (renderRes.success) {
           alert("Video rendering started!");
-          pollForVideo(renderRes.data.response.id)
+          pollForVideo(renderRes.data.response.id);
         } else {
           alert("Error while rendering video.");
         }
@@ -136,8 +135,8 @@ export default function InviteUpload() {
     } else {
       alert("Upload failed");
     }
-
   };
+  
 
 
 

@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
-console.log("📨 Got ID in backend:", id);
 
+  console.log("📨 Got ID in backend:", id);
 
   if (!id) {
     return NextResponse.json({ success: false, message: "Missing render ID" }, { status: 400 });
@@ -32,7 +32,6 @@ console.log("📨 Got ID in backend:", id);
     const data = await shotstackRes.json();
     console.log("🧾 Full Shotstack response:", data);
 
-
     const status = data?.response?.status;
     const videoUrl = data?.response?.url;
 
@@ -49,6 +48,10 @@ console.log("📨 Got ID in backend:", id);
 
   } catch (err) {
     console.error("🔥 Catch error:", err);
-    return NextResponse.json({ success: false, message: "Failed to check status", error: err instanceof Error ? err.message : err }, { status: 500 });
+    return NextResponse.json({
+      success: false,
+      message: "Failed to check status",
+      error: err instanceof Error ? err.message : err
+    }, { status: 500 });
   }
 }
