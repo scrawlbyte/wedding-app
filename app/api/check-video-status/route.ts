@@ -34,24 +34,28 @@ export async function GET(req: NextRequest) {
 
     const status = data?.response?.status;
     const videoUrl = data?.response?.url;
+    const renderError = data?.response?.error;
 
     console.log("📦 Render status:", status);
     console.log("🔗 Video URL:", videoUrl);
+    if (renderError) console.log("⚠️ Render Error:", renderError);
 
     if (status === "done" && videoUrl) {
+      // ✅ Render complete and video URL exists
       return NextResponse.json({ success: true, url: videoUrl });
     } else if (status === "failed") {
-      return NextResponse.json({ success: false, message: "Render failed." }, { status: 500 });
+      // ❌ Render failed
+      return NextResponse.json({ success: false, message: `Render failed: ${renderError || "Unknown error"}` }, { status: 500 });
     } else {
+      // ⏳ Render still processing
       return NextResponse.json({ success: false, message: `Render is still ${status}.` }, { status: 202 });
     }
 
   } catch (err) {
     console.error("🔥 Catch error:", err);
-    return NextResponse.json({
-      success: false,
-      message: "Failed to check status",
-      error: err instanceof Error ? err.message : err
-    }, { status: 500 });
+    return NextResponse.json(
+      { success: false, message: "Failed to check status", error: err instanceof Error ? err.message : err },
+      { status: 500 }
+    );
   }
 }

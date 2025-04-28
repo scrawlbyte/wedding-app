@@ -137,10 +137,6 @@ export default function InviteUpload() {
     }
   };
   
-
-
-
-
   const pollForVideo = async (id: string) => {
     console.log("🔁 Starting to poll for render ID:", id);
 

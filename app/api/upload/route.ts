@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ✅ Set up file saving directory
-    const uploadDir = join(process.cwd(), "public", "uploads");
+    const uploadDir = join(process.cwd(), "uploads");
     await mkdir(uploadDir, { recursive: true });
 
     const maxSize = 5 * 1024 * 1024; // 5MB
