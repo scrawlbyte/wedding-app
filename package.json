@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "nodemon server.js",
+    "express": "node server.js",
+    "next": "next dev",
     "build": "next build",
-    "start": "PORT=4300 next start",
+    "start": "NODE_ENV=production next start",
     "lint": "next lint"
   },
   "dependencies": {
