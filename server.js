@@ -11,7 +11,7 @@ app.prepare().then(() => {
   const server = express();
 
   // ✅ Serve uploads folder statically
-  server.use("/uploads", express.static(path.join(__dirname, "uploads")));
+  server.use("/uploads", express.static("uploads"));
 
   // Handle all other Next.js routes
   server.all("*", (req, res) => {
