@@ -10,6 +10,11 @@ const port = process.env.PORT || 4300;
 app.prepare().then(() => {
   const server = express();
 
+  // Test API Route
+  server.get("/ping", (req, res) => {
+    res.send("Server is working 🚀");
+  });
+
   // ✅ Serve uploads folder statically
   server.use("/uploads", express.static("uploads"));
 
