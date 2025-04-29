@@ -77,6 +77,66 @@ export default function InviteUpload() {
   };
 
   // ✅ Upload multiple files
+  // const uploadFiles = async () => {
+  //   if (files.length === 0) {
+  //     alert("Please select files to upload.");
+  //     return;
+  //   }
+  
+  //   const formData = new FormData();
+  //   files.forEach((file) => formData.append("files", file));
+  //   formData.append("inviteId", isInviteId as string);
+  //   formData.append("email", session?.user?.email as any);
+  
+  //   const res = await fetch("/api/upload", {
+  //     method: "POST",
+  //     body: formData,
+  //   });
+  
+  //   const data = await res.json();
+  //   if (data.success) {
+  //     alert("Files uploaded successfully");
+  //     setIsRendering(true);
+  
+  //     const getUploadedFiles = await fetch("/api/get-files");
+  //     const resFiles = await getUploadedFiles.json();
+  //     console.log(resFiles, "Uploaded files");
+  
+  //     if (resFiles.success) {
+  //       alert("Sending files to Shotstack");
+  
+  //       const renderFiles = await fetch("/api/render-video", {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify({
+  //           // files: resFiles.files.map((file: { fileURL: string }) => {
+  //           //   // full path to static file
+  //           //   return `http://147.93.40.21:4300/${file.fileURL}`;
+  //           // }),
+  //           files: resFiles.files.map((file: { fileURL: string }) =>
+  //             `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`
+  //           ),
+            
+  //         }),
+  //       });
+  
+  //       const renderRes = await renderFiles.json();
+  //       console.log(renderRes, "Shotstack response");
+  
+  //       if (renderRes.success) {
+  //         alert("Video rendering started!");
+  //         pollForVideo(renderRes.data.response.id);
+  //       } else {
+  //         alert("Error while rendering video.");
+  //       }
+  //     }
+  //   } else {
+  //     alert("Upload failed");
+  //   }
+  // };
+
   const uploadFiles = async () => {
     if (files.length === 0) {
       alert("Please select files to upload.");
@@ -111,14 +171,7 @@ export default function InviteUpload() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            // files: resFiles.files.map((file: { fileURL: string }) => {
-            //   // full path to static file
-            //   return `http://147.93.40.21:4300/${file.fileURL}`;
-            // }),
-            files: resFiles.files.map((file: { fileURL: string }) =>
-              `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`
-            ),
-            
+            files: resFiles.files.map((file) => `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`),
           }),
         });
   
@@ -136,6 +189,7 @@ export default function InviteUpload() {
       alert("Upload failed");
     }
   };
+  
   
   const pollForVideo = async (id: string) => {
     console.log("🔁 Starting to poll for render ID:", id);
