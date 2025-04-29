@@ -5,7 +5,7 @@ const path = require("path");
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
 const handle = app.getRequestHandler();
-const port = process.env.PORT || 4300;
+const port = 4300;
 
 app.prepare().then(() => {
   const server = express();
