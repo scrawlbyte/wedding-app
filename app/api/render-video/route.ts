@@ -12,6 +12,7 @@ export async function POST(req: Request) {
       );
 
     const { files } = await req.json();
+    // console.log(files)
 
     if (!files || !Array.isArray(files) || files.length === 0) {
       return NextResponse.json(
@@ -67,6 +68,7 @@ export async function POST(req: Request) {
     );
 
     const shotstackData = await shotstackRes.json();
+    // console.log("shotstack res data in render-video", shotstackData)
     return NextResponse.json({ success: true, data: shotstackData });
   } catch (err) {
     console.error("Shotstack render error:", err);

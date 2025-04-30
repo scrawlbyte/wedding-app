@@ -58,9 +58,6 @@ export default function InviteUpload() {
     }
   }, [isInviteId]);
 
-
-
-
   // ✅ Handle file selection
   const handleFileChange = (event: any) => {
     setFiles([...files as any, ...Array.from(event.target.files)]);
@@ -77,120 +74,71 @@ export default function InviteUpload() {
   };
 
   // ✅ Upload multiple files
-  // const uploadFiles = async () => {
-  //   if (files.length === 0) {
-  //     alert("Please select files to upload.");
-  //     return;
-  //   }
-  
-  //   const formData = new FormData();
-  //   files.forEach((file) => formData.append("files", file));
-  //   formData.append("inviteId", isInviteId as string);
-  //   formData.append("email", session?.user?.email as any);
-  
-  //   const res = await fetch("/api/upload", {
-  //     method: "POST",
-  //     body: formData,
-  //   });
-  
-  //   const data = await res.json();
-  //   if (data.success) {
-  //     alert("Files uploaded successfully");
-  //     setIsRendering(true);
-  
-  //     const getUploadedFiles = await fetch("/api/get-files");
-  //     const resFiles = await getUploadedFiles.json();
-  //     console.log(resFiles, "Uploaded files");
-  
-  //     if (resFiles.success) {
-  //       alert("Sending files to Shotstack");
-  
-  //       const renderFiles = await fetch("/api/render-video", {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify({
-  //           // files: resFiles.files.map((file: { fileURL: string }) => {
-  //           //   // full path to static file
-  //           //   return `http://147.93.40.21:4300/${file.fileURL}`;
-  //           // }),
-  //           files: resFiles.files.map((file: { fileURL: string }) =>
-  //             `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`
-  //           ),
-            
-  //         }),
-  //       });
-  
-  //       const renderRes = await renderFiles.json();
-  //       console.log(renderRes, "Shotstack response");
-  
-  //       if (renderRes.success) {
-  //         alert("Video rendering started!");
-  //         pollForVideo(renderRes.data.response.id);
-  //       } else {
-  //         alert("Error while rendering video.");
-  //       }
-  //     }
-  //   } else {
-  //     alert("Upload failed");
-  //   }
-  // };
-
   const uploadFiles = async () => {
     if (files.length === 0) {
       alert("Please select files to upload.");
       return;
     }
-  
+
     const formData = new FormData();
     files.forEach((file) => formData.append("files", file));
     formData.append("inviteId", isInviteId as string);
     formData.append("email", session?.user?.email as any);
-  
+
     const res = await fetch("/api/upload", {
       method: "POST",
       body: formData,
     });
-  
+
     const data = await res.json();
     if (data.success) {
       alert("Files uploaded successfully");
       setIsRendering(true);
-  
+
       const getUploadedFiles = await fetch("/api/get-files");
       const resFiles = await getUploadedFiles.json();
       console.log(resFiles, "Uploaded files");
-  
-      if (resFiles.success) {
+
+      if (resFiles.success && resFiles.files) {
         alert("Sending files to Shotstack");
-  
-        const renderFiles = await fetch("/api/render-video", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            files: resFiles.files.map((file) => `http://147.93.40.21:4300${file.fileURL.replace(/^\/+/, "/")}`),
-          }),
-        });
-  
-        const renderRes = await renderFiles.json();
-        console.log(renderRes, "Shotstack response");
-  
-        if (renderRes.success) {
-          alert("Video rendering started!");
-          pollForVideo(renderRes.data.response.id);
+
+        // Filter files that have cloudinaryUrl
+        const filesWithCloudinaryUrl = resFiles.files.filter((file: { cloudinaryUrl: string }) => file.cloudinaryUrl);
+
+        if (filesWithCloudinaryUrl.length > 0) {
+          const renderFiles = await fetch("/api/render-video", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              files: filesWithCloudinaryUrl.map((file: { cloudinaryUrl: string }) =>
+                file.cloudinaryUrl.replace(/^\/+/, "/")
+              ),
+
+            }),
+          });
+
+          const renderRes = await renderFiles.json();
+          console.log(renderRes, "Shotstack response");
+
+          if (renderRes.success) {
+            alert("Video rendering started!");
+            pollForVideo(renderRes.data.response.id);
+          } else {
+            alert("Error while rendering video.");
+          }
         } else {
-          alert("Error while rendering video.");
+          alert("No files with Cloudinary URLs to send.");
         }
       }
+
+
     } else {
       alert("Upload failed");
     }
   };
-  
-  
+
   const pollForVideo = async (id: string) => {
     console.log("🔁 Starting to poll for render ID:", id);
 
@@ -220,15 +168,19 @@ export default function InviteUpload() {
   return isValid ? (
     <>
       <div
-        className="relative w-full h-screen max-h-screen overflow-hidden bg-cover bg-center  flex-col justify-center items-center text-center px-4 sm:px-8"
-        style={{ backgroundImage: "url('/home_4.png')" }}
+        className="relative w-full overflow-hidden bg-cover bg-center flex-col justify-center items-center text-center px-4 sm:px-8"
+        // style={{ backgroundImage: "url('/home_4.png')" }}
       >
-        <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.back()}>
+        {/* Background Image Container */}
+        <div className="absolute inset-0 bg-cover bg-center z-0"></div> {/* Added z-0 to make sure it's at the bottom */}
+
+        <div className="relative z-10 mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.back()}>
           <HiArrowLeft className="text-2xl" />
         </div>
-        <div className="flex flex-col items-center justify-center min-h-screen">
+
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen">
           <div>
-            <h2>You are Invited by {user.firstName + " " + user?.lastName} </h2>
+            <h2>You are Invited by {user.firstName + " " + user?.lastName}</h2>
             <h2 className="text-xl font-bold">Upload Wedding Photos</h2>
           </div>
 
@@ -288,12 +240,16 @@ export default function InviteUpload() {
             </button>
           )}
         </div>
+
+        {/* ✅ Loading Indicator */}
         {isRendering && (
-          <div className="mt-4 text-yellow-500 font-semibold">Rendering video... please wait</div>
+          <div className="mt-4 text-5xl text-yellow-500 font-semibold animate-pulse z-10">Rendering video... please wait</div>
         )}
+
+        {/* ✅ Video URL */}
         {videoUrl && (
-          <div className="mt-6">
-            <h3 className="text-green-500 font-semibold mb-2">Your video is ready! 🎉</h3>
+          <div className="mt-6 z-10">
+            <h3 className="text-green-500 text-4xl font-semibold mb-2">Your video is ready! 🎉</h3>
             <video controls className="w-full max-w-md mx-auto rounded">
               <source src={videoUrl} type="video/mp4" />
             </video>
@@ -301,6 +257,7 @@ export default function InviteUpload() {
         )}
       </div>
     </>
+
 
 
   ) : (

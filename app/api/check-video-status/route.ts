@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const apiKey = process.env.SHOTSTACK_API_KEY || "";
 
     console.log("🔍 Fetching from:", apiUrl);
-    console.log("🔑 Using API key:", apiKey ? "[PROVIDED]" : "[MISSING]");
+    console.log("🔑 Using API key:", apiKey ?  apiKey : "[MISSING]");
 
     const shotstackRes = await fetch(apiUrl, {
       headers: {
