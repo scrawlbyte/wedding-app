@@ -6,7 +6,8 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { HiArrowLeft } from "react-icons/hi";
 import path from "path";
-
+import VideosGallery from "../../videos/page";
+import TemplatePicker from "../../videos/components/TemplatePicker";
 
 export default function InviteUpload() {
   const router = useRouter();
@@ -19,7 +20,10 @@ export default function InviteUpload() {
   const [user, setUser] = useState<{ firstName?: string; lastName?: string }>({});
   const [isRendering, setIsRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
-  const [isUploading, setIsUploading] = useState(false)
+  const [isUploading, setIsUploading] = useState(false);
+  const [isUploaded, setIsUploaded] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+
 
   useEffect(() => {
     const link = window.location.href;
@@ -59,6 +63,18 @@ export default function InviteUpload() {
     }
   }, [isInviteId]);
 
+  const RedirectToGallery = ({ videoUrl }: { videoUrl: string }) => {
+    const router = useRouter();
+  
+    useEffect(() => {
+      if (videoUrl) {
+        router.push(`/video-preview?url=${encodeURIComponent(videoUrl)}`);
+      }
+    }, [videoUrl]);
+  
+    return null; // Optional: show loading spinner here
+  };
+
   // ✅ Handle file selection
   const handleFileChange = (event: any) => {
     setFiles([...files as any, ...Array.from(event.target.files)]);
@@ -95,53 +111,65 @@ export default function InviteUpload() {
 
     const data = await res.json();
     if (data.success) {
-      alert("Files uploaded successfully");
+      // alert("Files uploaded successfully");
       setIsUploading(false);
-      setIsRendering(true);
-
-      const getUploadedFiles = await fetch("/api/get-files");
-      const resFiles = await getUploadedFiles.json();
-      console.log(resFiles, "Uploaded files");
-
-      if (resFiles.success && resFiles.files) {
-        alert("Sending files to Shotstack");
-
-        // Filter files that have cloudinaryUrl
-        const filesWithCloudinaryUrl = resFiles.files.filter((file: { cloudinaryUrl: string }) => file.cloudinaryUrl);
-
-        if (filesWithCloudinaryUrl.length > 0) {
-          const renderFiles = await fetch("/api/render-video", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              files: filesWithCloudinaryUrl.map((file: { cloudinaryUrl: string }) =>
-                file.cloudinaryUrl.replace(/^\/+/, "/")
-              ),
-
-            }),
-          });
-
-          const renderRes = await renderFiles.json();
-          console.log(renderRes, "Shotstack response");
-
-          if (renderRes.success) {
-            alert("Video rendering started!");
-            pollForVideo(renderRes.data.response.id);
-          } else {
-            alert("Error while rendering video.");
-          }
-        } else {
-          alert("No files with Cloudinary URLs to send.");
-        }
-      }
-
-
+      setIsUploaded(true)
+      setFiles([])
     } else {
       alert("Upload failed");
     }
   };
+
+  // Make Video 
+  const makeVideo = async () => {
+    setIsRendering(true);
+    const getUploadedFiles = await fetch("/api/get-files");
+    const resFiles = await getUploadedFiles.json();
+    console.log(resFiles, "Uploaded files");
+
+    if (!selectedTemplate) {
+      alert("Please select a video template.");
+      setIsRendering(false)
+      return;
+    }
+    
+
+    if (resFiles.success && resFiles.files) {
+      alert("Sending files to Shotstack");
+
+      // Filter files that have cloudinaryUrl
+      const filesWithCloudinaryUrl = resFiles.files.filter((file: { cloudinaryUrl: string }) => file.cloudinaryUrl);
+
+      if (filesWithCloudinaryUrl.length > 0) {
+        const renderFiles = await fetch("/api/render-video", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            files: filesWithCloudinaryUrl.map((file: { cloudinaryUrl: string }) =>
+              file.cloudinaryUrl.replace(/^\/+/, "/")
+            ),
+            templateId: selectedTemplate, 
+
+          }),
+        });
+
+        const renderRes = await renderFiles.json();
+        console.log(renderRes, "Shotstack response");
+
+        if (renderRes.success) {
+          alert("Video rendering started!");
+          pollForVideo(renderRes.data.response.id);
+        } else {
+          alert("Error while rendering video.");
+        }
+      } else {
+        alert("No files with Cloudinary URLs to send.");
+      }
+    }
+
+  }
 
   const pollForVideo = async (id: string) => {
     console.log("🔁 Starting to poll for render ID:", id);
@@ -156,7 +184,7 @@ export default function InviteUpload() {
         clearInterval(interval);
         setVideoUrl(data.url);
         setIsRendering(false);
-        alert("🎉 Video is ready!");
+        // alert("🎉 Video is ready!");
         window.open(data.url, "_blank");
       } else if (data.message?.includes("failed")) {
         clearInterval(interval);
@@ -238,14 +266,38 @@ export default function InviteUpload() {
           )}
 
           {/* ✅ Upload Button */}
-          {files.length > 0 && !isRendering && (
+
+          {files.length > 0 && !isRendering && !isUploaded && (
             <button
               onClick={uploadFiles}
-              className="bg-blue-500 text-white px-6 py-3 mt-6 rounded-full text-lg font-semibold shadow-lg transform transition duration-200 ease-in-out hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+              className="bg-blue-500 text-white px-5 py-2 mt-6 rounded-full text-lg font-semibold shadow-lg transform transition duration-200 ease-in-out hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
             >
               Upload Files
             </button>
           )}
+
+          {/* Make Video Button */}
+          {isUploaded && !isRendering && !videoUrl &&
+          <div className="mt-8 p-6 bg-white rounded-xl shadow-md border border-gray-200 space-y-4 text-center">
+            <p className="text-gray-700 text-lg font-medium">
+              ✅ Files Uploaded! Ready to create your video?
+            </p>
+
+            <button
+              onClick={makeVideo}
+              disabled={!isUploaded}
+              className={`px-6 py-3 rounded-full text-lg font-semibold transform transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-opacity-50
+      ${isUploaded
+                  ? "bg-red-500 text-white hover:scale-105 hover:shadow-xl focus:ring-red-500"
+                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                }`}
+            >
+              🎬 Make Video
+            </button>
+            <TemplatePicker onSelect={setSelectedTemplate} />
+
+          </div>}
+
 
           {/* ✅ Loading Indicator for Uploading */}
           {isUploading && (
@@ -269,12 +321,16 @@ export default function InviteUpload() {
           {/* ✅ Video URL */}
           {videoUrl && (
             <div className="mt-6 z-10">
-              <h3 className="text-green-700 text-xl font-semibold mb-2">Your video is ready! 🎉</h3>
+              <h3 className="text-green-700 text-xl font-semibold mb-2">
+                Your video is ready! 🎉
+              </h3>
               <video controls className="w-full max-w-md mx-auto rounded">
                 <source src={videoUrl} type="video/mp4" />
               </video>
+              {/* <RedirectToGallery videoUrl={videoUrl}/> */}
             </div>
           )}
+
         </div>
       </div>
     </>

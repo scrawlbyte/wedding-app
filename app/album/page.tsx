@@ -88,44 +88,44 @@ export default function AlbumGallery() {
 
       {/* ✅ Album Modal (Iframe Style) */}
       {selectedAlbum && (
-  <div className="fixed inset-0 bg-black bg-opacity-60 flex overflow-auto justify-center items-center p-4 z-50">
-    <div className="bg-white p-6 rounded-lg shadow-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto relative">
-      {/* ❌ Close Button */}
-      <button
-        className="absolute top-2 font-bold right-3 text-gray-500 hover:text-gray-700"
-        onClick={() => setSelectedAlbum(null)}
-      >
-        X
-      </button>
-
-      <h2 className="text-xl font-bold mb-4">{selectedAlbum.albumName}</h2>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {selectedAlbum.photos.map((photo: any) => (
-          <div key={photo._id} className="relative group">
-            {/* ✅ Image */}
-            <Image
-              src={photo.fileURL}
-              alt={photo.fileName}
-              width={200}
-              height={200}
-              className="w-full h-32 object-cover rounded-lg"
-            />
-
-            {/* ✅ Hover par Download Button Show */}
-            <a
-              href={photo.fileURL}
-              download={photo.fileName}
-              className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex overflow-auto justify-center items-center p-4 z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto relative">
+            {/* ❌ Close Button */}
+            <button
+              className="absolute top-2 font-bold right-3 text-gray-500 hover:text-gray-700"
+              onClick={() => setSelectedAlbum(null)}
             >
-              Download
-            </a>
+              X
+            </button>
+
+            <h2 className="text-xl font-bold mb-4">{selectedAlbum.albumName}</h2>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {selectedAlbum.photos.map((photo: any) => (
+                <div key={photo._id} className="relative group">
+                  {/* ✅ Image */}
+                  <Image
+                    src={photo.fileURL}
+                    alt={photo.fileName}
+                    width={200}
+                    height={200}
+                    className="w-full h-32 object-cover rounded-lg"
+                  />
+
+                  {/* ✅ Hover par Download Button Show */}
+                  <a
+                    href={photo.fileURL}
+                    download={photo.fileName}
+                    className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    Download
+                  </a>
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
-  </div>
-)}
+        </div>
+      )}
 
     </>
   );

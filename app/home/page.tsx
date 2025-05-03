@@ -6,6 +6,7 @@ import Dashboard_2 from "../album/page";
 import Home_2 from "./_components/home_2";
 import UserAlbums from "../collaboration/page";
 import Navbar from "../../components/Navbar";
+import VideosGallery from "../videos/page";
 
 export default function DashboardPage() {
   const [activeDashboard, setActiveDashboard] = useState<number>(1);
@@ -18,7 +19,7 @@ export default function DashboardPage() {
       case 2:
         return <Dashboard_2 />;
       case 3:
-        return <Home_2 />;
+        return <VideosGallery />;
       case 4:
         return <UserAlbums />;
       default:
