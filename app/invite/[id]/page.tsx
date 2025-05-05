@@ -63,18 +63,6 @@ export default function InviteUpload() {
     }
   }, [isInviteId]);
 
-  const RedirectToGallery = ({ videoUrl }: { videoUrl: string }) => {
-    const router = useRouter();
-  
-    useEffect(() => {
-      if (videoUrl) {
-        router.push(`/video-preview?url=${encodeURIComponent(videoUrl)}`);
-      }
-    }, [videoUrl]);
-  
-    return null; // Optional: show loading spinner here
-  };
-
   // ✅ Handle file selection
   const handleFileChange = (event: any) => {
     setFiles([...files as any, ...Array.from(event.target.files)]);
@@ -184,6 +172,7 @@ export default function InviteUpload() {
         clearInterval(interval);
         setVideoUrl(data.url);
         setIsRendering(false);
+        uploadVideo(data.url);
         // alert("🎉 Video is ready!");
         window.open(data.url, "_blank");
       } else if (data.message?.includes("failed")) {
@@ -194,6 +183,29 @@ export default function InviteUpload() {
       }
     }, 5000);
   };
+
+  // Upload Video
+  const uploadVideo = async (url:string) => {
+    try {
+      const res = await fetch("/api/video-upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ file: url, inviteId: isInviteId }),
+      });
+  
+      const data = await res.json();
+      if (res.ok) {
+        console.log(data.message);
+      } else {
+        console.log(data.message || "Upload failed");
+      }
+    } catch (error) {
+      console.log("An error occurred during upload");
+    }
+  };
+  
 
 
   if (error) return <h2 className="text-red-500">{error}</h2>;
@@ -327,13 +339,13 @@ export default function InviteUpload() {
               <video controls className="w-full max-w-md mx-auto rounded">
                 <source src={videoUrl} type="video/mp4" />
               </video>
-              {/* <RedirectToGallery videoUrl={videoUrl}/> */}
             </div>
           )}
 
         </div>
       </div>
     </>
+
 
 
 

@@ -1,16 +1,40 @@
 "use client";
-import React from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import {  useRouter } from "next/navigation";
 import { HiArrowLeft } from "react-icons/hi";
 
-const VideosGallery = () => {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const videoUrl = searchParams.get("url");
+interface VideoData {
+  _id: string;
+  videoURL: string;
+  fileName: string;
+  uploadedByUserId: { email: string };
+  createdAt: string;
+}
 
-  if (!videoUrl) {
-    return <p className="text-center mt-10">No video URL found 😢</p>;
-  }
+const VideosGallery = () => {
+  const [videos, setVideos] = useState<VideoData[]>([]);
+    const router = useRouter();
+  
+
+  useEffect(() => {
+    const fetchVideos = async () => {
+      try {
+        const res = await fetch("/api/get-videos");
+        const data = await res.json();
+        // console.log(data)
+
+        if (data.success) {
+          setVideos(data.videos);
+        } else {
+          console.log("Failed to fetch videos");
+        }
+      } catch (err) {
+        console.error("Error fetching videos:", err);
+      }
+    };
+
+    fetchVideos();
+  }, []);
 
   return (
     <div
@@ -27,19 +51,15 @@ const VideosGallery = () => {
       <div className="container mx-auto p-4">
         <h2 className="text-2xl font-bold text-center">Video Gallery</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition duration-300">
-            <video controls className="w-full h-64 object-cover">
-              <source src={videoUrl} type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-            <div className="p-4">
-              <h2 className="text-lg font-semibold text-gray-700 break-all">
-                {videoUrl}
-              </h2>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      {videos.map((video) => (
+        <div key={video._id} className="bg-white p-4 shadow rounded">
+          <h3 className="text-lg font-semibold">{video.fileName}</h3>
+          <p className="text-sm text-gray-600">Uploaded by: {video.uploadedByUserId?.email}</p>
+          <video src={video.fileURL} controls className="w-full mt-2 rounded" />
         </div>
+      ))}
+    </div>
       </div>
     </div>
   );
