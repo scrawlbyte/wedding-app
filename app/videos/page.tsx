@@ -5,7 +5,7 @@ import { HiArrowLeft } from "react-icons/hi";
 
 interface VideoData {
   _id: string;
-  videoURL: string;
+  fileURL: string;
   fileName: string;
   uploadedByUserId: { email: string };
   createdAt: string;

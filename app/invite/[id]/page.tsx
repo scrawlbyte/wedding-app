@@ -23,6 +23,26 @@ export default function InviteUpload() {
   const [isUploading, setIsUploading] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [showFullMsg, setShowFullMsg] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleTimeUpdate = () => {
+      if (video.currentTime >= 10) {
+        video.pause();
+        setShowFullMsg(true);
+      }
+    };
+
+    video.addEventListener("timeupdate", handleTimeUpdate);
+
+    return () => {
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+    };
+  }, [videoUrl]);
 
 
   useEffect(() => {
@@ -331,7 +351,7 @@ export default function InviteUpload() {
 
 
           {/* ✅ Video URL */}
-          {videoUrl && (
+          {/* {videoUrl && (
             <div className="mt-6 z-10">
               <h3 className="text-green-700 text-xl font-semibold mb-2">
                 Your video is ready! 🎉
@@ -340,7 +360,40 @@ export default function InviteUpload() {
                 <source src={videoUrl} type="video/mp4" />
               </video>
             </div>
-          )}
+          )} */}
+          {
+            videoUrl && (
+              <div className="mt-6 z-10">
+                <h3 className="text-green-700 text-xl font-semibold mb-2">
+                  Your video is ready! 🎉
+                </h3>
+        
+                <video
+                  ref={videoRef}
+                  controls
+                  className="w-full max-w-md mx-auto rounded"
+                >
+                  <source src={videoUrl} type="video/mp4" />
+                </video>
+        
+                {showFullMsg && (
+                  <div className="mt-4 text-center bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
+                    <p>Preview ended ⏱️</p>
+                    <p>
+                      Watch the full video in the{" "}
+                      <a
+                        href="/videos"
+                        className="text-blue-600 underline font-semibold"
+                      >
+                        Video Gallery
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
+              </div>
+            )
+          }
 
         </div>
       </div>
