@@ -5,7 +5,7 @@ export default function TemplatePicker({ onSelect }: { onSelect: (templateId: st
   const [selected, setSelected] = useState<string>("");
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
       {videoTemplates.map((tpl) => (
         <button
           key={tpl.id}

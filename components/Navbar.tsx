@@ -7,7 +7,8 @@ interface NavbarProps {
   setActiveDashboard: (id: number) => void;
 }
 
-export default function Navbar({ activeDashboard, setActiveDashboard }: NavbarProps) {
+export default function 
+Navbar({ activeDashboard, setActiveDashboard }: NavbarProps) {
   const icons = [
     { id: 1, icon: <FaHome />, label: "Home" },
     { id: 2, icon: <TbPhotoSquareRounded />, label: "Album" },

@@ -140,7 +140,7 @@ export default function InviteUpload() {
       setIsRendering(false)
       return;
     }
-    
+
 
     if (resFiles.success && resFiles.files) {
       alert("Sending files to Shotstack");
@@ -158,7 +158,7 @@ export default function InviteUpload() {
             files: filesWithCloudinaryUrl.map((file: { cloudinaryUrl: string }) =>
               file.cloudinaryUrl.replace(/^\/+/, "/")
             ),
-            templateId: selectedTemplate, 
+            templateId: selectedTemplate,
 
           }),
         });
@@ -205,7 +205,7 @@ export default function InviteUpload() {
   };
 
   // Upload Video
-  const uploadVideo = async (url:string) => {
+  const uploadVideo = async (url: string) => {
     try {
       const res = await fetch("/api/video-upload", {
         method: "POST",
@@ -214,7 +214,7 @@ export default function InviteUpload() {
         },
         body: JSON.stringify({ file: url, inviteId: isInviteId }),
       });
-  
+
       const data = await res.json();
       if (res.ok) {
         console.log(data.message);
@@ -225,7 +225,7 @@ export default function InviteUpload() {
       console.log("An error occurred during upload");
     }
   };
-  
+
 
 
   if (error) return <h2 className="text-red-500">{error}</h2>;
@@ -233,13 +233,13 @@ export default function InviteUpload() {
   return isValid ? (
     <>
       <div
-        className="relative w-full h-screen max-h-screen overflow-hidden bg-cover bg-center flex-col justify-center items-center text-center px-4 sm:px-8"
+        className="relative w-full min-h-screen  bg-cover bg-center flex-col justify-center items-center text-center p-4 sm:px-8"
         style={{ backgroundImage: "url('/home_4.png')" }}
       >
         {/* Background Image Container */}
         <div className="absolute inset-0 bg-cover bg-center z-0"></div>
 
-        <div className="relative z-10 mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.back()}>
+        <div className="relative z-10  mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer bg-opacity-100" onClick={() => router.back()}>
           <HiArrowLeft className="text-2xl" />
         </div>
 
@@ -308,36 +308,36 @@ export default function InviteUpload() {
             </button>
           )}
 
-          {/* Make Video Button */}
-          {isUploaded && !isRendering && !videoUrl &&
-          <div className="mt-8 p-6 bg-white rounded-xl shadow-md border border-gray-200 space-y-4 text-center">
-            <p className="text-gray-700 text-lg font-medium">
-              ✅ Files Uploaded! Ready to create your video?
-            </p>
-
-            <button
-              onClick={makeVideo}
-              disabled={!isUploaded}
-              className={`px-6 py-3 rounded-full text-lg font-semibold transform transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-opacity-50
-      ${isUploaded
-                  ? "bg-red-500 text-white hover:scale-105 hover:shadow-xl focus:ring-red-500"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-            >
-              🎬 Make Video
-            </button>
-            <TemplatePicker onSelect={setSelectedTemplate} />
-
-          </div>}
 
 
           {/* ✅ Loading Indicator for Uploading */}
-          {isUploading && (
+          {isUploading ? (
             <div className="flex flex-col m-10 items-center justify-center space-x-2">
               <div className="w-12 h-12 border-4 border-blue-800 rounded-full border-t-transparent border-solid animate-spin"></div>
-              <span className="text-blue-800 font-semibold animate-pulse">Files are Uploading...</span>
+              <span className="text-blue-800 font-semibold animate-pulse">⏳ Files are Uploading...</span>
             </div>
-          )}
+          ) : isUploaded ? (
+            <span className="text-blue-800 font-semibold text-xl m-3">✅ Files Uploaded Successfully!</span>
+          ) : null}
+
+
+          {/* Make Video Button */}
+          {!isRendering && !videoUrl &&
+            <div className="mt-8 p-6 bg-white rounded-xl shadow-md border border-gray-200 space-y-4 text-center">
+              <p className="text-gray-700 text-lg font-medium">
+              🎬 Ready to create your video?<br/>
+              Use your existing files or pick some new ones — just don't forget to choose a template! 😄
+              </p>
+              <button
+                onClick={makeVideo}
+                // disabled={!isUploaded}
+                className={`px-6 py-3 rounded-full text-lg font-semibold transform transition duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-opacity-50 bg-red-500 text-white hover:scale-105 hover:shadow-xl focus:ring-red-500
+                `}
+              >
+                🎬 Make Video
+              </button>
+              <TemplatePicker onSelect={setSelectedTemplate} />
+            </div>}
 
 
 
@@ -367,7 +367,7 @@ export default function InviteUpload() {
                 <h3 className="text-green-700 text-xl font-semibold mb-2">
                   Your video is ready! 🎉
                 </h3>
-        
+
                 <video
                   ref={videoRef}
                   controls
@@ -375,7 +375,7 @@ export default function InviteUpload() {
                 >
                   <source src={videoUrl} type="video/mp4" />
                 </video>
-        
+
                 {showFullMsg && (
                   <div className="mt-4 text-center bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
                     <p>Preview ended ⏱️</p>

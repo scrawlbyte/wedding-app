@@ -28,7 +28,6 @@ export default async function Home() {
             >
               Start
             </button>
-
           </Link>
         </div>
       </div>

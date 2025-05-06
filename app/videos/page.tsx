@@ -21,7 +21,7 @@ const VideosGallery = () => {
       try {
         const res = await fetch("/api/get-videos");
         const data = await res.json();
-        // console.log(data)
+        console.log(data)
 
         if (data.success) {
           setVideos(data.videos);
@@ -38,7 +38,7 @@ const VideosGallery = () => {
 
   return (
     <div
-      className="w-full h-screen bg-cover bg-center justify-center items-center sm:px-8"
+      className="w-full min-h-screen bg-cover bg-center justify-center items-center p-4 sm:px-8"
       style={{ backgroundImage: "url('/home_3.png')" }}
     >
       <p
@@ -50,10 +50,9 @@ const VideosGallery = () => {
 
       <div className="container mx-auto p-4">
         <h2 className="text-2xl font-bold text-center">Video Gallery</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
       {videos.map((video) => (
-        <div key={video._id} className="bg-white p-4 shadow rounded">
+        <div key={video._id} className="bg-white p-2 shadow rounded">
           <h3 className="text-lg font-semibold">{video.fileName}</h3>
           <p className="text-sm text-gray-600">Uploaded by: {video.uploadedByUserId?.email}</p>
           <video src={video.fileURL} controls className="w-full mt-2 rounded" />
