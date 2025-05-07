@@ -31,11 +31,17 @@ export default function UserProfile() {
     }
   }, [session, status, router]);
 
+  const getUser = async () => {
+    const userData = await userExist();
+    setUser(userData.data.user);
+    setLoading(false);
+  };
+
   useEffect(() => {
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session, status]);
+  }, [session, status, getUser]);
 
   if (status === "loading") return <Loader />;
 
@@ -45,11 +51,7 @@ export default function UserProfile() {
     return resUserExists;
   };
 
-  const getUser = async () => {
-    const userData = await userExist();
-    setUser(userData.data.user);
-    setLoading(false);
-  };
+ 
 
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;

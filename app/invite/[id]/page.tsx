@@ -326,7 +326,7 @@ export default function InviteUpload() {
             <div className="mt-8 p-6 bg-white rounded-xl shadow-md border border-gray-200 space-y-4 text-center">
               <p className="text-gray-700 text-lg font-medium">
               🎬 Ready to create your video?<br/>
-              Use your existing files or pick some new ones — just don't forget to choose a template! 😄
+              Use your existing files or pick some new ones — just don&#39;t forget to choose a template! 😄
               </p>
               <button
                 onClick={makeVideo}
