@@ -35,7 +35,7 @@ export default function UserProfile() {
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session]);
+  }, [session, status]);
 
   if (status === "loading") return <Loader />;
 
