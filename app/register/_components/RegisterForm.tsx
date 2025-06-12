@@ -49,14 +49,14 @@ export default function RegisterForm() {
 
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-10">
-      <div className="bg-white p-6 rounded-2xl shadow-lg text-center">
-        <h1 className="text-2xl font-bold mb-6">Register</h1>
+      <div className="bg-white p-6 rounded-2xl shadow-lg text-center register min-w-[30vw]">
+        <h1 className="text-2xl font-bold mb-6">Registrierung</h1>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex items-center flex-col gap-3">
           <input
             {...register("firstName", { required: "First Name is required" })}
             type="text"
-            placeholder="First Name"
+            placeholder="VORNAME"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName.message as any}</p>}
@@ -64,7 +64,7 @@ export default function RegisterForm() {
           <input
             {...register("lastName", { required: "Last Name is required" })}
             type="text"
-            placeholder="Last Name"
+            placeholder="NACHNAME"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName.message as any}</p>}
@@ -92,18 +92,19 @@ export default function RegisterForm() {
               },
             })}
             type="password"
-            placeholder="Password"
+            placeholder="PASSWORT"
             className="border border-black rounded-full py-2 text-sm font-semibold"
           />
           {errors.password && <p className="text-red-500 text-sm">{errors.password.message as any}</p>}
 
           <button
             type="submit"
-            className={`bg-gray-500 text-white font-bold py-2 rounded mb-4 ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""
+            className={`login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full 
+ ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""
               }`}
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Registering..." : "Register"}
+            {isSubmitting ? "Registering..." : "Registrieren"}
           </button>
 
           {serverError && (
@@ -113,7 +114,7 @@ export default function RegisterForm() {
           )}
 
           <Link className="text-sm mt-3 text-right" href={"/"}>
-            Already have an account? <span className="underline">Login</span>
+            Du hast bereits einen Account? Anmelden
           </Link>
         </form>
       </div>

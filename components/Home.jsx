@@ -12,7 +12,7 @@ export default function Home() {
   useEffect(() => {
     const storedEmail = localStorage.getItem("userEmail");
     if (storedEmail) setUserEmail(storedEmail);
-  }, []);
+  }, [router]);
 
   // Handle multiple file selection
   const handleFileChange = (e) => {

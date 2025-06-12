@@ -86,13 +86,17 @@ export default function ForgotPasswordForm() {
 
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
-      <div className="bg-white p-6 rounded-2xl shadow-lg text-center w-80">
-        <h1 className="text-2xl font-bold mb-6">
-          {step === 1
-            ? "Forgot Password"
-            : step === 2
-            ? "Verify OTP"
-            : "Reset Password"}
+      <div className="bg-white p-6 rounded-2xl shadow-lg text-center register min-w-[30vw]">
+        <h1 className="text-2xl font-bold">
+          {step === 1 ? (
+  <>
+    Passwort<br />vergessen?
+  </>
+) : step === 2 ? (
+  "Verify OTP"
+) : (
+  "Reset Password"
+)}
         </h1>
 
         {serverMessage && (
@@ -103,27 +107,27 @@ export default function ForgotPasswordForm() {
 
         {/* Enter Email */}
         {step === 1 && (
-          <form onSubmit={handleSubmit(onSubmitEmail)}>
+          <form onSubmit={handleSubmit(onSubmitEmail)} className="flex items-center flex-col gap-3">
             <input
               type="email"
-              placeholder="Enter your email"
+              placeholder="Email"
               className="border border-black rounded-full py-2 text-sm font-semibold w-full px-4 mb-3"
               {...register("email", { required: "Email is required" })}
             />
             {errors.email && <p className="text-red-500 text-sm">{errors.email.message as any}</p>}
             <button
-              className="bg-gray-500 text-white font-bold py-2 rounded w-full"
+              className="login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full"
               type="submit"
               disabled={loading}
             >
-              {loading ? "Sending OTP..." : "Send OTP"}
+              {loading ? "Sending OTP..." : "SENDEN"}
             </button>
           </form>
         )}
 
         {/*  Verify OTP */}
         {step === 2 && (
-          <form onSubmit={handleSubmit(onSubmitOTP)}>
+          <form onSubmit={handleSubmit(onSubmitOTP)} className="flex items-center flex-col gap-3">
             <input
               type="text"
               placeholder="Enter OTP"
@@ -132,7 +136,7 @@ export default function ForgotPasswordForm() {
             />
             {errors.otp && <p className="text-red-500 text-sm">{errors.otp.message as any}</p>}
             <button
-              className="bg-gray-500 text-white font-bold py-2 rounded w-full"
+              className="login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full"
               type="submit"
               disabled={loading}
             >
