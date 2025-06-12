@@ -5,6 +5,7 @@ import { MdOutlineSegment } from "react-icons/md";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Loader from "../../loader/page";
+import Imageban  from 'next/image';
 import Navbar from "../../../components/vertical-navbar"
 export default function Home_1() {
   const router = useRouter();
@@ -87,6 +88,14 @@ export default function Home_1() {
           onClick={() => router.push("/profile")}
         />
       </header>
+
+      <div className="banner-home">
+            <Imageban src="/homebanner.png" 
+            alt="Wedding" 
+            width={100} 
+            height={100}
+          />
+      </div>
 
       {/* ✅ Navbar with Close Function */}
       <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
