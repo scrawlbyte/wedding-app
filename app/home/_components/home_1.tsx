@@ -74,7 +74,7 @@ export default function Home_1() {
 
   return (
     <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
-    style={{ backgroundImage: "url('/home_3.png')" }}
+    style={{ backgroundImage: "url('/homebanner.png')", backgroundPosition:"center" }}
   >
     {/* Fixed Header */}
     <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50">
@@ -89,20 +89,13 @@ export default function Home_1() {
         />
       </header>
 
-      <div className="banner-home">
-            <Imageban src="/homebanner.png" 
-            alt="Wedding" 
-            width={100} 
-            height={100}
-          />
-      </div>
+      
 
       {/* ✅ Navbar with Close Function */}
       <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
     {/* Main Content */}
     <div className="mt-24 w-full max-w-4xl text-center">
-      <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Your Wedding Video</h2>
-      <p className="text-black mt-2 text-sm sm:text-base">Beginner just to become Architecturator</p>
+      <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Hochzeitsfotos aus jedem Blickwinkel - direkt von euren Gästen</h2>
     {/* Album Input */}
     <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
           <input
