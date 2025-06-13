@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-
+import { HiArrowLeft } from "react-icons/hi";
 export default function ForgotPasswordForm() {
   const [step, setStep] = useState(1); // 1 = Send OTP, 2 = Verify OTP, 3 = Reset Password
   const [otp, setOtp] = useState("");
@@ -87,6 +87,9 @@ export default function ForgotPasswordForm() {
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center register min-w-[30vw]">
+        <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
+              <HiArrowLeft className="text-2xl" />
+            </div>
         <h1 className="text-2xl font-bold">
           {step === 1 ? (
   <>

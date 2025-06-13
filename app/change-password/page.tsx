@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import Loader from "../loader/page";
+
 import Error from "next/error";
 
 export default function ChangePassword() {
@@ -106,6 +107,9 @@ export default function ChangePassword() {
       </div>
 
       <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
+       <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
+              <HiArrowLeft className="text-2xl" />
+            </div>
         <h1 className="text-2xl font-bold mb-6">Passwort <br/>zurücksetzen</h1>
         <form onSubmit={handleSubmit} className="register min-w-[30vw] max-w-md ">
           <div className="p-3">

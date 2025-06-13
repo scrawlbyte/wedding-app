@@ -27,8 +27,8 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="relative w-full h-screen  bg-cover bg-center flex flex-col justify-center items-center text-center"
-    style={{ backgroundImage: "url('/home_1.png')" }}>
+    <div className="relative w-full   bg-cover bg-center flex flex-col justify-center items-center text-center"
+    >
       {/* Render Active Dashboard */}
       <div className="w-full h-full flex justify-center items-center">
         {renderDashboard()}

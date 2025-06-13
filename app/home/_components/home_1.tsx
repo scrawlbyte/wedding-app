@@ -73,11 +73,11 @@ export default function Home_1() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
-    style={{ backgroundImage: "url('/homebanner.png')", backgroundPosition:"center" }}
+    <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center  overflow-auto"
+   
   >
     {/* Fixed Header */}
-    <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50">
+    <header className=" left-0 w-full flex justify-between items-center p-4 z-50">
         {/* Toggle Button */}
         <MdOutlineSegment
           className="text-3xl sm:text-4xl cursor-pointer text-gray-700"
@@ -94,10 +94,11 @@ export default function Home_1() {
       {/* ✅ Navbar with Close Function */}
       <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
     {/* Main Content */}
-    <div className="mt-24 w-full max-w-4xl text-center">
-      <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Hochzeitsfotos aus jedem Blickwinkel - direkt von euren Gästen</h2>
+  <div className="homebanner w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"  style={{ backgroundImage: "url('/homebanner.png')", backgroundPosition:"center" }}>
+    <div className="mt-24 w-full max-w-4xl text-center home-content">
+      <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Hochzeitsfotos aus jedem<br/> Blickwinkel - direkt von euren <br/>Gästen</h2>
     {/* Album Input */}
-    <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
+    {/* <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
           <input
             type="text"
             placeholder="Enter album name"
@@ -108,15 +109,15 @@ export default function Home_1() {
           {error && <p className="text-red-500">{error}</p>}
 
           {/* Invite Button */}
-          <button
+          {/* <button
             className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 w-full rounded-md hover:bg-opacity-50 transition text-lgv "
             onClick={generateInvite}
           >
             Create Album & Invite
-          </button>
-        </div>
+          </button> */}
+        {/* </div> } */}
       {/* Scrollable Albums List */}
-      <div className="mt-6 w-full max-w-lg mx-auto overflow-y-auto max-h-[calc(75vh-200px)]">
+      {/* <div className="mt-6 w-full max-w-lg mx-auto overflow-y-auto max-h-[calc(75vh-200px)]">
         <h3 className="text-lg font-semibold mb-2">Your Albums</h3>
   
         <div className="overflow-x-auto  rounded-lg p-4">
@@ -151,10 +152,10 @@ export default function Home_1() {
             </tbody>
           </table>
         </div>
-      </div>
+      </div> */}
     </div>
   </div>
-  
+  </div>  
 
   );
 }

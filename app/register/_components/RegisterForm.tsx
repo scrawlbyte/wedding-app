@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
+import { HiArrowLeft } from "react-icons/hi";
 export default function RegisterForm() {
   const {
     register,
@@ -50,6 +50,9 @@ export default function RegisterForm() {
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-gray-10">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center register min-w-[30vw]">
+        <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
+              <HiArrowLeft className="text-2xl" />
+            </div>
         <h1 className="text-2xl font-bold mb-6">Registrierung</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex items-center flex-col gap-3">
