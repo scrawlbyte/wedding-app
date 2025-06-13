@@ -31,7 +31,7 @@ body{
 }
 
 .log-content {
-    font-weight: 500;
+    font-weight: 600;
     line-height: 50px;
     margin: 0;
     font-size: 35px;
@@ -70,7 +70,6 @@ button.login {
     padding-inline: 80px;
     margin-bottom: 20px;
     font-size: 18px;
-    font-weight: 500;
         font-family: "Roboto", sans-serif !important;
 }
 .register form input::placeholder {
@@ -81,7 +80,7 @@ button.login {
 
 .register h1 {
     font-size: 35px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 50px;
     padding: 35px 0 20px;
 }
@@ -139,5 +138,9 @@ button.login {
 {
 position: absolute;
 bottom: 100px;
+}
+.signin-form {
+    width: 80%;
+    margin: auto;
 }
 }

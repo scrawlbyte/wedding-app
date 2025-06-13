@@ -26,7 +26,7 @@ export default async function Home() {
             <br />
             consectetur adipiscin adipiscing elit.
           </p>
-          <Link href="/login">
+          <Link href="/signin">
             <button
               className="login bg-gray-500 text-white font-bold mt-5 py-3 mb-6 w-[15vw] rounded-full 
              hover:bg-gray-700 hover:scale-105 transition-all duration-300"
