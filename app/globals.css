@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&family=Poiret+One&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 body{
     font-family: "Mulish", sans-serif;
 }
@@ -95,4 +95,49 @@ button.login {
 .register form a {
     font-size: 20px;
     font-weight: 300;
+}
+.home-content h2 {
+    color: white;
+    font-family: "Poiret One", sans-serif !important;
+    font-weight: 400 !important;
+}
+.insert-gallery {
+    height: 250px;
+    text-align: center;
+    display: flex;
+      background: #333333;
+    margin: auto;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 100px;
+    color: white;
+    border-radius: 30px;
+}
+
+.black-box {
+    height: 100%;
+    min-height: 130px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    background: #333333;
+    margin: auto;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    border-radius: 30px;
+}
+.black-box p {
+    padding: 8px 0px;
+}
+@media (max-width:580px)
+{
+    button.login {
+    width: 80%;
+}
+.home-content
+{
+position: absolute;
+bottom: 100px;
+}
 }

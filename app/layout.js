@@ -1,9 +1,13 @@
 import { AuthProvider } from "./Providers";
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Poiret_One } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"] });
-
+const poiretOne = Poiret_One({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-poiret",
+});
 export const metadata = {
   title: "Wedding App",
   description: "Wedding App",
@@ -11,7 +15,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={poiretOne.variable}>
+      
       <body className={inter.className}>
         <AuthProvider>{children}</AuthProvider>
       </body>
