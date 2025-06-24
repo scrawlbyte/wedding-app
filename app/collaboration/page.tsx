@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 export default function UserAlbums() {
   const [albums, setAlbums] = useState([]);
-  const [imagePath, setImagePath] = useState([])
+  const [imagePath, setImagePath] = useState([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   useEffect(() => {
     const fetchUserAlbums = async () => {
-      router.replace("/collaboration")
+      router.replace("/collaboration");
       const res = await fetch("/api/collaborator");
       const data = await res.json();
       if (data.success) {
@@ -29,11 +29,15 @@ export default function UserAlbums() {
       style={{ backgroundImage: "url('/home_4.png')" }}
     >
       <div className="text-start">
-        <p onClick={() => {
-          router.push("/home")
-        }} className="inline-block pt-4 text-gray-500">
+        <p
+          onClick={() => {
+            router.push("/home");
+          }}
+          className="inline-block pt-4 text-gray-500"
+        >
           <HiArrowLeft className="text-xl" />
-        </p></div>
+        </p>
+      </div>
 
       <h2 className="text-2xl font-bold mb-4">Your Collaborated Albums</h2>
 
@@ -42,7 +46,7 @@ export default function UserAlbums() {
           <Loader />
         ) : albums.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {albums.map((album: any,index) => (
+            {albums.map((album: any, index) => (
               <a
                 key={album._id}
                 href={album.inviteLink}
@@ -69,8 +73,6 @@ export default function UserAlbums() {
           <p className="text-white">No albums found.</p>
         )}
       </div>
-
-
     </div>
   );
 }

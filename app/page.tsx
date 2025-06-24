@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import Image from 'next/image';
+import Image from "next/image";
 import { authOptions } from "./api/auth/[...nextauth]/authOptions";
 export default async function Home() {
   const session = await getServerSession(authOptions as any);
@@ -12,15 +12,11 @@ export default async function Home() {
     <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center min-w-[30vw]">
         <div className="flex flex-col gap-3 welcome">
-        <Image src="/icons.png" 
-  alt="Wedding" 
-  width={24} 
-  height={24}
-/>
+          <Image src="/icons.png" alt="Wedding" width={24} height={24} />
           <div className="my-5 log-content">
             <div>Willkommen zur</div>
             <div>XYZ-App</div>
-          </div>  
+          </div>
           <p>
             Lorem ipsum dolor sit amet
             <br />
