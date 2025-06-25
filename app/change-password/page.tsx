@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import Loader from "../loader/page";
+
 import Error from "next/error";
 
 export default function ChangePassword() {
@@ -106,42 +107,43 @@ export default function ChangePassword() {
       </div>
 
       <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
-        <form onSubmit={handleSubmit} className="w-full max-w-md">
+       <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
+              <HiArrowLeft className="text-2xl" />
+            </div>
+        <h1 className="text-2xl font-bold mb-6">Passwort <br/>zurücksetzen</h1>
+        <form onSubmit={handleSubmit} className="register min-w-[30vw] max-w-md ">
           <div className="p-3">
-            <label htmlFor="oldPassword" className="mb-2 block">Enter your old password</label>
             <input
               id="oldPassword"
               type="password"
               name="oldPassword"
               value={passwords.oldPassword}
               onChange={handleInputChange}
-              placeholder="Enter your old password"
+              placeholder="Enter your old Passwort"
               className="w-full rounded-2xl shadow-lg p-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
             />
           </div>
 
           <div className="p-3">
-            <label htmlFor="newPassword" className="mb-2 block">Enter New Password</label>
             <input
               id="newPassword"
               type="password"
               name="newPassword"
               value={passwords.newPassword}
               onChange={handleInputChange}
-              placeholder="Enter New Password"
+              placeholder="Enter New Passwort"
               className="w-full rounded-2xl shadow-lg p-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
             />
           </div>
 
           <div className="p-3">
-            <label htmlFor="confirmPassword" className="mb-2 block">Re-enter New Password</label>
             <input
               id="confirmPassword"
               type="password"
               name="confirmPassword"
               value={passwords.confirmPassword}
               onChange={handleInputChange}
-              placeholder="Re-enter New Password"
+              placeholder="Re-enter New Passwort"
               className="w-full rounded-2xl shadow-lg p-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
             />
           </div>
@@ -149,13 +151,13 @@ export default function ChangePassword() {
           {error && <p className="text-red-500 text-sm text-center mt-2">{error}</p>}
 
           <div className="flex justify-center">
-            <button
+            <button 
               type="submit"
               disabled={loading}
-              className={`rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 transition-all duration-300 ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-700 hover:shadow-lg hover:scale-105"
+              className={`login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full  ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-700 hover:shadow-lg hover:scale-105"
                 }`}
             >
-              {loading ? <Loader /> : "Change Password"}
+              {loading ? <Loader /> : "Bestätigen"}
             </button>
           </div>
         </form>

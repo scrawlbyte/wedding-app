@@ -36,7 +36,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "src/models/*.js"
-  ],
+, "lib/cloudinary.ts", "app/api/cloudinary-upload/cloudupload.ts"  ],
   "exclude": [
     "node_modules"
   ]

@@ -5,14 +5,17 @@ import { MdOutlineSegment } from "react-icons/md";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Loader from "../../loader/page";
-import Navbar from "../../../components/vertical-navbar"
+import Imageban from "next/image";
+import Navbar from "../../../components/vertical-navbar";
 export default function Home_1() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [albumName, setAlbumName] = useState("");
   const [inviteLink, setInviteLink] = useState("");
-  const [showNavbar, setShowNavbar] = useState(false);  
-  const [albums, setAlbums] = useState<{ albumName: string; inviteLink: string }[]>([]);
+  const [showNavbar, setShowNavbar] = useState(false);
+  const [albums, setAlbums] = useState<
+    { albumName: string; inviteLink: string }[]
+  >([]);
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null); // ✅ Clipboard Copy State
 
@@ -20,7 +23,6 @@ export default function Home_1() {
     if (!session && status !== "loading") {
       router.push("/login");
     } else if (session) {
- 
       fetchAlbums();
     }
   }, [session, status, router]);
@@ -33,7 +35,7 @@ export default function Home_1() {
     const data = await res.json();
     if (data.success) {
       setAlbums(data.albums);
-     }
+    }
   };
 
   // ✅ Invite Generate Function
@@ -60,7 +62,7 @@ export default function Home_1() {
       setError(data.error || "Something went wrong!");
     }
   };
-   // ✅ Copy to Clipboard Function
+  // ✅ Copy to Clipboard Function
   const copyToClipboard = async (link: string, index: number) => {
     try {
       await navigator.clipboard.writeText(link);
@@ -72,11 +74,9 @@ export default function Home_1() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
-    style={{ backgroundImage: "url('/home_3.png')" }}
-  >
-    {/* Fixed Header */}
-    <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 z-50">
+    <div className="w-full min-h-screen bg-cover bg-center flex flex-col items-center  overflow-auto">
+      {/* Fixed Header */}
+      <header className=" left-0 w-full flex justify-between items-center p-4 z-50">
         {/* Toggle Button */}
         <MdOutlineSegment
           className="text-3xl sm:text-4xl cursor-pointer text-gray-700"
@@ -90,12 +90,22 @@ export default function Home_1() {
 
       {/* ✅ Navbar with Close Function */}
       <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
-    {/* Main Content */}
-    <div className="mt-24 w-full max-w-4xl text-center">
-      <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">Your Wedding Video</h2>
-      <p className="text-black mt-2 text-sm sm:text-base">Beginner just to become Architecturator</p>
-    {/* Album Input */}
-    <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
+      {/* Main Content */}
+      <div
+        className="homebanner w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
+        style={{
+          backgroundImage: "url('/homebanner.png')",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="mt-24 w-full max-w-4xl text-center home-content">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl text-black font-light">
+            Hochzeitsfotos aus jedem
+            <br /> Blickwinkel - direkt von euren <br />
+            Gästen
+          </h2>
+          {/* Album Input */}
+          {/* <div className="mt-6 sm:mt-8  mx-auto flex flex-col items-center gap-3 w-full max-w-md">
           <input
             type="text"
             placeholder="Enter album name"
@@ -106,15 +116,15 @@ export default function Home_1() {
           {error && <p className="text-red-500">{error}</p>}
 
           {/* Invite Button */}
-          <button
+          {/* <button
             className="bg-white bg-opacity-80 text-gray-800 p-3 sm:p-4 w-full rounded-md hover:bg-opacity-50 transition text-lgv "
             onClick={generateInvite}
           >
             Create Album & Invite
-          </button>
-        </div>
-      {/* Scrollable Albums List */}
-      <div className="mt-6 w-full max-w-lg mx-auto overflow-y-auto max-h-[calc(75vh-200px)]">
+          </button> */}
+          {/* </div> } */}
+          {/* Scrollable Albums List */}
+          {/* <div className="mt-6 w-full max-w-lg mx-auto overflow-y-auto max-h-[calc(75vh-200px)]">
         <h3 className="text-lg font-semibold mb-2">Your Albums</h3>
   
         <div className="overflow-x-auto  rounded-lg p-4">
@@ -149,10 +159,9 @@ export default function Home_1() {
             </tbody>
           </table>
         </div>
+      </div> */}
+        </div>
       </div>
     </div>
-  </div>
-  
-
   );
 }

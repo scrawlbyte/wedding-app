@@ -1,13 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
 
-export async function GET(request: NextRequest) {
-  try {
-    return NextResponse.json({ message: 'Render video endpoint' });
-  } catch (error) {
-    console.error('Error in render video:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
-  }
+export async function GET(request: Request) {
+  // your logic here
+  return NextResponse.json({ message: 'Hello from API route!' })
 }

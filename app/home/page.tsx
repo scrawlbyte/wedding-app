@@ -1,41 +1,21 @@
 "use client";
-import { useState } from "react";
-import Loader from "../loader/page";
-import Home_1 from "./_components/home_1";
-import Dashboard_2 from "../album/page";
-import Home_2 from "./_components/home_2";
-import UserAlbums from "../collaboration/page";
-import Navbar from "../../components/Navbar";
+import { withLayout } from "../../components/withLayout";
 
-export default function DashboardPage() {
-  const [activeDashboard, setActiveDashboard] = useState<number>(1);
-
-  // Dashboard Mapping
-  const renderDashboard = () => {
-    switch (activeDashboard) {
-      case 1:
-        return <Home_1 />;
-      case 2:
-        return <Dashboard_2 />;
-      case 3:
-        return <Home_2 />;
-      case 4:
-        return <UserAlbums />;
-      default:
-        return <Loader />;
-    }
-  };
-
+function HomePage() {
   return (
-    <div className="relative w-full h-screen  bg-cover bg-center flex flex-col justify-center items-center text-center"
-    style={{ backgroundImage: "url('/home_1.png')" }}>
-      {/* Render Active Dashboard */}
-      <div className="w-full h-full flex justify-center items-center">
-        {renderDashboard()}
+    <div
+      className="w-full h-full bg-cover bg-center flex items-end justify-center text-center"
+      style={{ backgroundImage: "url('/homebanner.png')" }}
+    >
+      <div className="w-full max-w-4xl px-4 pb-12">
+        <h2 className="font-poiret text-xl sm:text-2xl lg:text-3xl font-normal text-white leading-relaxed">
+          Hochzeitsfotos aus jedem
+          <br /> Blickwinkel – direkt von euren
+          <br /> Gästen
+        </h2>
       </div>
-
-      {/* Sticky Navbar */}
-      <Navbar activeDashboard={activeDashboard} setActiveDashboard={setActiveDashboard} />
     </div>
   );
 }
+
+export default withLayout(HomePage);

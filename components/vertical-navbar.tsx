@@ -13,7 +13,7 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 z-10 flex" // ✅ Full-screen overlay
+      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex" // ✅ Full-screen overlay
       onClick={onClose} // ✅ Background click hone pe close ho jayega
     >
       {/* Sidebar */}

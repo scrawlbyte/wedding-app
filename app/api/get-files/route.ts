@@ -28,15 +28,19 @@ export async function GET(request: NextRequest) {
 
     const files = await Upload.find({ uploadedByUserId: user._id });
 
-    // Rename the file URLs before returning them
-    const renamedFiles = files.map((file) => ({
-      ...file.toObject(),
-      fileURL: renameFile(file.fileURL),
-    }));
+    // // Rename the file URLs before returning them
+    // const renamedFiles = files.map((file) => ({
+    //   ...file.toObject(),
+    //   fileURL: renameFile(file.fileURL),
+    // }));
+    
+    // console.log(files, "filessssssss")
 
-    return NextResponse.json({ success: true, files: renamedFiles });
+    return NextResponse.json({ success: true, files });
   } catch (err) {
     console.error("Error fetching uploaded files:", err);
     return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });
   }
 }
+
+
