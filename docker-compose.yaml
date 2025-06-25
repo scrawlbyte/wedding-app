@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  wedding-app:
+    build: .
+    ports:
+      - "4300:4300"
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - .:/app
+      - .env:/app/.env
+    restart: unless-stopped
