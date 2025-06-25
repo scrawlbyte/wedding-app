@@ -6,7 +6,7 @@ import User from "../../../models/User";
 import { connectMongoDB } from "../../../lib/mongodb";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2022-11-15",
+  apiVersion: "2025-05-28.basil",
 });
 
 export async function POST(req: Request) {
