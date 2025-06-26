@@ -26,7 +26,7 @@ export default function LoginForm() {
 
       if (res?.error) {
         setError("Invalid Credentials");
-        throw new Error("Invalid Credentials");
+        throw new Error("Invalid_Credentials");
       }
       localStorage.setItem("userEmail", data.email);
       const redirectInviteLink = localStorage.getItem("redirectInviteLink");
