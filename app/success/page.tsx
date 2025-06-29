@@ -3,20 +3,49 @@
 import React, { useRef } from "react";
 import QRCode from "react-qr-code";
 import { withLayout } from "../../components/withLayout";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import html2canvas from "html2canvas";
 
 function SuccessPage() {
-  const router = useRouter();
+  // const router = useRouter();
+  const searchParams = useSearchParams();
+  const userId = searchParams.get("userId") || "";
+  const templateId = searchParams.get("templateId") || "";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
-  const url = `${baseUrl}/upload-gallery`;
+  const url = `${baseUrl}/upload-gallery?templateId=${templateId}&userId=${userId}&userType=guest`;
   const qrRef = useRef<HTMLDivElement>(null);
 
-  const handleWhatsAppShare = () => {
-    router.push("/upload-gallery");
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-      `Hier ist dein QR Code Link: ${url}`
-    )}`;
-    window.open(whatsappUrl, "_blank");
+  const handleWhatsAppShare = async () => {
+    if (!qrRef.current) return;
+
+    const canvas = await html2canvas(qrRef.current);
+    const dataUrl = canvas.toDataURL("image/png");
+
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], "qr-code.png", { type: "image/png" });
+
+    const url = window.location.href; // define fallback URL
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      console.log("Sharing with Web Share API...");
+      try {
+        await navigator.share({
+          title: "QR Code",
+          text: "Scan this QR code!",
+          files: [file],
+        });
+        console.log("Share successful");
+      } catch (err) {
+        console.error("Error sharing:", err);
+      }
+    } else {
+      console.warn("Web Share API not supported or can't share files");
+      const fallbackUrl = `https://wa.me/?text=${encodeURIComponent(
+        "Here is your QR Code link: " + url
+      )}`;
+      window.open(fallbackUrl, "_blank");
+    }
   };
 
   const handlePrint = () => {

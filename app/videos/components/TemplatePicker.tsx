@@ -15,7 +15,7 @@ export default function TemplatePicker({
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
-        const res = await fetch("/api/templates"); // make sure this route exists
+        const res = await fetch("/api/templates");
         const data = await res.json();
 
         if (data.success) {
@@ -39,7 +39,7 @@ export default function TemplatePicker({
             setSelected(tpl.id);
             onSelect(tpl.id);
           }}
-          className={`h-72 bg-cover bg-center rounded-lg overflow-hidden shadow-md transform transition-all duration-200  border-2 ${
+          className={`h-72 bg-cover bg-center rounded-lg overflow-hidden shadow-md transform transition-all duration-200 border-2 ${
             selected === tpl.id ? "border-blue-500" : "border-transparent"
           }`}
           style={{ backgroundImage: `url(${tpl.img})` }}
