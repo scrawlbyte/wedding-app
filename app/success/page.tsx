@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, Suspense } from "react";
 import QRCode from "react-qr-code";
 import { withLayout } from "../../components/withLayout";
 import { useSearchParams } from "next/navigation";
 import html2canvas from "html2canvas";
 
-function SuccessPage() {
-  // const router = useRouter();
+function SuccessPageContent() {
   const searchParams = useSearchParams();
   const userId = searchParams.get("userId") || "";
   const templateId = searchParams.get("templateId") || "";
@@ -105,6 +104,28 @@ function SuccessPage() {
         Zum Druck
       </button>
     </div>
+  );
+}
+
+function SuccessPage() {
+  return (
+    <Suspense fallback={
+      <div className="h-screen overflow-y-auto bg-gray-50 flex flex-col items-center p-4 pt-20 pb-20 space-y-6">
+        <h1 className="text-2xl text-[#070000] font-bold text-center">
+          Dein QR Code
+        </h1>
+        <div className="bg-white p-4 shadow-lg rounded-lg">
+          <div className="w-64 h-64 bg-gray-200 animate-pulse rounded"></div>
+        </div>
+        <div className="space-y-4">
+          <div className="px-6 py-2 bg-gray-300 rounded-2xl animate-pulse"></div>
+          <div className="w-64 py-3 bg-gray-300 rounded-2xl animate-pulse"></div>
+          <div className="w-64 py-3 bg-gray-300 rounded-2xl animate-pulse"></div>
+        </div>
+      </div>
+    }>
+      <SuccessPageContent />
+    </Suspense>
   );
 }
 
