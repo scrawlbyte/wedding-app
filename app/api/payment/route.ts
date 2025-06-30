@@ -1,48 +1,64 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../auth/[...nextauth]/authOptions";
+import User from "../../../models/User";
+import { connectMongoDB } from "../../../lib/mongodb";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
 });
 
 export async function POST(req: Request) {
-  try {
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: [
-        "card",
-        "klarna",
-        "ideal",
-        "sofort",
-        "bancontact",
-        "amazon_pay",
-        "paypal",
-      ],
-      mode: "payment",
-      line_items: [
-        {
-          price_data: {
-            currency: "eur",
-            product_data: {
-              name: "Vorlagen-Paket",
-            },
-            unit_amount: 2900,
-          },
-          quantity: 1,
-        },
-      ],
-      // payment_intent_data: {
-      //   capture_method: "automatic",
-      // },
-      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success`,
-      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/cancel`,
-    });
+  const session = await getServerSession(authOptions);
+  const user = session?.user;
 
-    return NextResponse.json({ url: session.url });
-  } catch (error: any) {
-    console.error("Stripe Error:", error.message);
-    return NextResponse.json(
-      { error: "Stripe checkout error" },
-      { status: 500 }
-    );
+  if (!user || !user.email) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const body = await req.json();
+  const templateId = body.templateId;
+
+  if (!templateId) {
+    return NextResponse.json({ error: "Missing templateId" }, { status: 400 });
+  }
+
+  await connectMongoDB();
+  const dbUser = await User.findOne({ email: user.email });
+
+  const userId = dbUser?._id?.toString() ?? "";
+  console.log({ userId });
+  const sessionStripe = await stripe.checkout.sessions.create({
+    payment_method_types: [
+      "card",
+      "klarna",
+      "ideal",
+      "sofort",
+      "bancontact",
+      "amazon_pay",
+      "paypal",
+    ],
+    mode: "payment",
+    line_items: [
+      {
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: "Vorlagen-Paket",
+          },
+          unit_amount: 2900,
+        },
+        quantity: 1,
+      },
+    ],
+    metadata: {
+      templateId,
+      userId, // ✅ Pass userId to webhook
+    },
+    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?templateId=${templateId}&userId=${userId}`,
+    cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/template`,
+  });
+
+  return NextResponse.json({ url: sessionStripe.url });
 }
