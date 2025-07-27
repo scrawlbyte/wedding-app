@@ -69,17 +69,17 @@ export default function ChangePassword() {
         oldPassword: passwords.oldPassword,
         newPassword: passwords.newPassword,
       });
-       if (res.data.success) {
+      if (res.data.success) {
         setPopupVisible(true);
         setTimeout(() => {
           setPopupVisible(false);
           router.push("/profile");
-        }, 3000)
+        }, 3000);
       } else {
         setError(res.data.message || "❌ Failed to change password.");
       }
       return;
-    } catch (error:any) {
+    } catch (error: any) {
       if (error.response) {
         setError(error.response.data.message || "❌ Invalid credentials.");
       } else {
@@ -93,25 +93,30 @@ export default function ChangePassword() {
     <>
       {popupVisible && (
         <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-md">
-           <div onClick={()=> setPopupVisible(false)} className="bg-gray-500 text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
-           <p className="font-bold">Password Updated</p>
-           </div>
-         
+          <div
+            onClick={() => setPopupVisible(false)}
+            className="bg-gray-500 text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center"
+          >
+            <p className="font-bold">Password Updated</p>
+          </div>
         </div>
       )}
 
       <div className="mt-10 ms-7 text-gray-400">
-        <p onClick={() => router.push("/profile")} className="inline-block cursor-pointer">
+        <p
+          onClick={() => router.push("/profile")}
+          className="inline-block cursor-pointer"
+        >
           <HiArrowLeft className="text-xl" />
         </p>
       </div>
 
-      <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
-       <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
-              <HiArrowLeft className="text-2xl" />
-            </div>
-        <h1 className="text-2xl font-bold mb-6">Passwort <br/>zurücksetzen</h1>
-        <form onSubmit={handleSubmit} className="register min-w-[30vw] max-w-md ">
+      <div className="flex flex-col items-center justify-center bg-white text-black">
+        <h1 className="text-2xl font-bold mb-6">
+          Passwort <br />
+          zurücksetzen
+        </h1>
+        <form onSubmit={handleSubmit} className="register ">
           <div className="p-3">
             <input
               id="oldPassword"
@@ -148,14 +153,19 @@ export default function ChangePassword() {
             />
           </div>
 
-          {error && <p className="text-red-500 text-sm text-center mt-2">{error}</p>}
+          {error && (
+            <p className="text-red-500 text-sm text-center mt-2">{error}</p>
+          )}
 
           <div className="flex justify-center">
-            <button 
+            <button
               type="submit"
               disabled={loading}
-              className={`login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full  ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-700 hover:shadow-lg hover:scale-105"
-                }`}
+              className={`login bg-gray-500 text-white font-bold  py-3 m-auto mb-2 w-80 rounded-full  ${
+                loading
+                  ? "opacity-50 cursor-not-allowed"
+                  : "hover:bg-gray-700 hover:shadow-lg hover:scale-105"
+              }`}
             >
               {loading ? <Loader /> : "Bestätigen"}
             </button>
