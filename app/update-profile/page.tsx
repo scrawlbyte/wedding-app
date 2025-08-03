@@ -17,7 +17,7 @@ export default function UserProfile() {
     firstName: "",
     lastName: "",
     email: "",
-    profile: ""
+    profile: "",
   });
 
   const inputRef = useRef<any>(null);
@@ -41,17 +41,14 @@ export default function UserProfile() {
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session, status, getUser]);
+  }, [session, status]);
 
   if (status === "loading") return <Loader />;
 
   const userExist = async () => {
-    const resUserExists = await axios.get("/api/user", {
-    });
+    const resUserExists = await axios.get("/api/user", {});
     return resUserExists;
   };
-
- 
 
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;
@@ -85,7 +82,9 @@ export default function UserProfile() {
     } catch (error: any) {
       console.error("❌ Error:", error);
       if (error.response) {
-        setErrorMessage(error.response.data.message || "Unknown error occurred");
+        setErrorMessage(
+          error.response.data.message || "Unknown error occurred"
+        );
       } else {
         setErrorMessage("Network error. Please try again.");
       }
@@ -104,7 +103,13 @@ export default function UserProfile() {
         return;
       }
       if (selectedFile.size > maxSize) {
-        setErrorMessage(`File size too large! Max: 5MB, Uploaded: ${(selectedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        setErrorMessage(
+          `File size too large! Max: 5MB, Uploaded: ${(
+            selectedFile.size /
+            1024 /
+            1024
+          ).toFixed(2)}MB`
+        );
         return;
       }
 
@@ -119,18 +124,33 @@ export default function UserProfile() {
   return (
     <>
       <div className="mt-10 ms-7 text-gray-400">
-        <p onClick={() => router.push("/profile")} className="inline-block cursor-pointer">
+        <p
+          onClick={() => router.push("/profile")}
+          className="inline-block cursor-pointer"
+        >
           <HiArrowLeft className="text-xl" />
         </p>
       </div>
 
-      <input ref={inputRef} className="hidden" type="file" onChange={uploadProfilePicture} name="profilePic" id="profilePicInput" />
+      <input
+        ref={inputRef}
+        className="hidden"
+        type="file"
+        onChange={uploadProfilePicture}
+        name="profilePic"
+        id="profilePicInput"
+      />
 
       <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
         <div className="flex relative">
           <div className="relative w-24 h-24 border-3 border-red-600">
             {preview ? (
-              <Image src={preview} alt="Preview" fill className="rounded-full border-2 object-cover border-gray-600" />
+              <Image
+                src={preview}
+                alt="Preview"
+                fill
+                className="rounded-full border-2 object-cover border-gray-600"
+              />
             ) : (
               <Image
                 className="rounded-full border-2 object-cover border-gray-600"
@@ -141,32 +161,58 @@ export default function UserProfile() {
             )}
           </div>
           <div className="absolute top-0 right-0">
-            <CiCamera className="m-0 mt-14 bg-slate-400 text-3xl rounded-full p-1 cursor-pointer" onClick={() => inputRef.current.click()} />
+            <CiCamera
+              className="m-0 mt-14 bg-slate-400 text-3xl rounded-full p-1 cursor-pointer"
+              onClick={() => inputRef.current.click()}
+            />
           </div>
         </div>
 
-        <h5 className="font-bold mt-2">{user?.firstName || ""} {user?.lastName || ""}</h5>
+        <h5 className="font-bold mt-2">
+          {user?.firstName || ""} {user?.lastName || ""}
+        </h5>
         <p className="text-md my-2 text-gray-400">{user?.email || ""}</p>
 
-        {errorMessage && <p className="text-red-500 font-semibold my-2">{errorMessage}</p>}
+        {errorMessage && (
+          <p className="text-red-500 font-semibold my-2">{errorMessage}</p>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div>
             <div className="p-3 mx-3 flex justify-center">
-              <input type="text" name="firstName" className="rounded-2xl shadow-lg" value={user?.firstName || ""} onChange={handleInputChange} />
+              <input
+                type="text"
+                name="firstName"
+                className="rounded-2xl shadow-lg"
+                value={user?.firstName || ""}
+                onChange={handleInputChange}
+              />
             </div>
             <div className="p-3 mx-3 flex justify-center">
-              <input type="text" name="lastName" className="rounded-2xl shadow-lg" value={user?.lastName || ""} onChange={handleInputChange} />
+              <input
+                type="text"
+                name="lastName"
+                className="rounded-2xl shadow-lg"
+                value={user?.lastName || ""}
+                onChange={handleInputChange}
+              />
             </div>
             <div className="p-3 mx-3 flex justify-center">
-              <input type="text" name="email" className="rounded-2xl shadow-lg text-gray-500" value={user?.email || ""} disabled />
+              <input
+                type="text"
+                name="email"
+                className="rounded-2xl shadow-lg text-gray-500"
+                value={user?.email || ""}
+                disabled
+              />
             </div>
 
             <div className="flex justify-center">
               <button
                 type="submit"
                 className="rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 
-             hover:bg-gray-700 hover:scale-105 transition-all duration-300">
+             hover:bg-gray-700 hover:scale-105 transition-all duration-300"
+              >
                 Update
               </button>
             </div>
