@@ -70,7 +70,7 @@ export default function Profile() {
       </div>
       {popupVisible && (
         <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-md">
-          <div className="bg-gray-500 text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+          <div className=" text-yello p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
             <p className="text-l font-semibold">Are you sure delete your account ?</p>
             <div className="mt-5 flex justify-center align-baseline m-auto">
 

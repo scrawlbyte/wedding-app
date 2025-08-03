@@ -9,7 +9,7 @@ export default async function Home() {
   if (session) redirect("/home");
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
+    <div className="flex flex-col items-center justify-center h-screen">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center min-w-[30vw]">
         <div className="flex flex-col gap-3 welcome">
           <Image src="/icons.png" alt="Wedding" width={24} height={24} />

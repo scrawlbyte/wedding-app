@@ -14,7 +14,25 @@ input {
 #custome-scrollbar {
   scrollbar-width: 0px;
 }
-
+header
+{
+  background-color: #Ffe5b4;
+}
+.bg-cover.home:after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: 0;
+}
+.bg-cover {
+    position: relative;
+}
+.caption-home
+{
+  z-index: 1;
+}
 /* Global CSS me (styles/globals.css ya app/globals.css) */
 ::-webkit-scrollbar {
   display: none;
@@ -26,7 +44,10 @@ html {
 }
 body {
   font-family: "Mulish", sans-serif !important;
+ background: url(/wedding-bg.jpg);
+    background-size: cover;
 }
+
 
 .log-content {
   font-weight: 500;
@@ -54,6 +75,7 @@ button.login {
   height: 67px;
   font-size: 18px;
 }
+
 .sign-in a {
   font-size: 20px;
   font-weight: 300;
@@ -127,6 +149,10 @@ button.login {
 .black-box p {
   padding: 8px 0px;
 }
+ .bg-center
+  {
+    background-position: unset;
+  }
 @media (max-width: 580px) {
   button.login {
     width: 80%;
@@ -134,5 +160,9 @@ button.login {
   .home-content {
     position: absolute;
     bottom: 100px;
+  }
+  .bg-center
+  {
+    background-position: center;
   }
 }

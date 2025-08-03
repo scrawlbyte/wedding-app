@@ -85,7 +85,7 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
+    <div className="flex flex-col items-center justify-center h-screen">
       <div className="bg-white p-6 rounded-2xl shadow-lg text-center register min-w-[30vw]">
         <div className="mt-6 mb-4 flex items-center space-x-2 text-gray-500 cursor-pointer" onClick={() => router.back()}>
               <HiArrowLeft className="text-2xl" />

@@ -29,7 +29,7 @@ export function withLayout<T extends object>(
     return (
       <div className="min-h-screen pb-16 relative">
         {/* Top Header */}
-        <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4 bg-white z-40 shadow-md">
+        <header className="fixed top-0 left-0 w-full flex justify-between items-center p-4  z-40 shadow-md">
           <MdOutlineSegment
             className="text-3xl sm:text-4xl cursor-pointer text-gray-700"
             onClick={() => setShowNavbar(true)}
