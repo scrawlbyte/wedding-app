@@ -1,14 +1,12 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { withLayout } from "../../components/withLayout";
 
 function UploadGallery() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session, status } = useSession();
 
   const [uploading, setUploading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -61,12 +59,6 @@ function UploadGallery() {
       setUploading(false);
     }
   };
-
-  useEffect(() => {
-    if (!session && status !== "loading") router.push("/login");
-  }, [session, status, router]);
-
-  if (!session) return null;
 
   return (
     <div className="h-screen overflow-y-auto bg-gray-50 flex flex-col items-center pb-20 space-y-6">
