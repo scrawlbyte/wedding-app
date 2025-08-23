@@ -5,7 +5,7 @@ function HomePage() {
   return (
     <div
       className="w-full h-full bg-cover home bg-center flex items-end justify-center text-center"
-      style={{ backgroundImage: "url('/home-bg.jpg')" }}
+      style={{ backgroundImage: "url('/quer.jpg')" }}
     >
       <div className="w-full max-w-4xl px-4 pb-12 caption-home">
         <h2 className="font-poiret text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-relaxed">

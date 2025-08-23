@@ -44,7 +44,7 @@ html {
 }
 body {
   font-family: "Mulish", sans-serif !important;
- background: url(/wedding-bg.jpg);
+ background: url(/quer2.jpg);
     background-size: cover;
 }
 
@@ -157,6 +157,11 @@ button.login {
   button.login {
     width: 80%;
   }
+  .home{
+    background-image: url("/jonath.jpg") !important;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
   .home-content {
     position: absolute;
     bottom: 100px;
@@ -166,3 +171,6 @@ button.login {
     background-position: center;
   }
 }
+
+
+
