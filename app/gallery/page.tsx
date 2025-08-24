@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
+import { motion } from "framer-motion";
+import { HiPhotograph, HiCollection, HiSparkles } from "react-icons/hi";
 
 type GalleryImage = {
   id: string;
@@ -34,47 +36,103 @@ function Gallery() {
   }, [templateId, userId]);
 
   return (
-    <div
-      className="relative min-h-screen w-full bg-cover bg-center bg-no-repeat flex flex-col items-center"
-      style={{ backgroundImage: "url('/gallerybanner.png')" }}
-    >
-      {/* Overlay blur */}
-      <div className="absolute inset-0 bg-white/40 backdrop-blur-md"></div>
+    <div className="w-full min-h-screen relative overflow-hidden">
+      {/* Background Image */}
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/gallerybanner.png')" }}
+      />
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/70" />
 
       {/* Content */}
-      <div className="relative z-10 w-full max-w-md flex flex-col">
-        {/* Toggle Buttons */}
-        <div className="flex justify-center mt-20 mb-6 space-x-4">
-          <button
-            className={`px-6 py-2 rounded-full font-medium shadow-md transition ${
-              activeTab === "album"
-                ? "bg-[#7A1C2D] text-white"
-                : "bg-white/50 text-gray-400"
-            }`}
-            onClick={() => setActiveTab("album")}
+      <div className="relative z-10 w-full min-h-screen flex flex-col items-center px-6 py-6">
+        {/* Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-10"
+        >
+          <h1
+            className="text-4xl sm:text-5xl lg:text-6xl font-poiret font-bold text-white mb-6 drop-shadow-2xl"
+            style={{ fontFamily: "'Poiret One', cursive" }}
           >
+            Eure Galerie
+          </h1>
+          <p className="text-lg sm:text-xl text-white/90 max-w-3xl mx-auto leading-relaxed drop-shadow-lg">
+            Entdeckt die schönsten Momente, gesammelt in eurem persönlichen
             Album
-          </button>
+          </p>
+        </motion.div>
+
+        {/* Toggle Tabs */}
+        <div className="flex space-x-4 mb-12">
+          {[
+            { key: "album", label: "Album", icon: <HiPhotograph /> },
+            { key: "stock", label: "Stock", icon: <HiCollection /> },
+          ].map((tab) => (
+            <motion.button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key as "album" | "stock")}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                activeTab === tab.key
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                  : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </motion.button>
+          ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto mb-24 px-4 pb-6 max-h-[70vh]">
+        {/* Gallery Grid */}
+        <div className="w-full max-w-6xl">
           {loading ? (
-            <p className="text-center text-gray-500">Loading...</p>
+            <p className="text-center text-white/70 animate-pulse">
+              Lade Bilder...
+            </p>
           ) : images.length > 0 ? (
-            <div className="flex flex-col items-center space-y-6">
-              {images.map((img) => (
-                <img
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8 }}
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
+            >
+              {images.map((img, index) => (
+                <motion.div
                   key={img.id}
-                  src={`${process.env.NEXT_PUBLIC_BASE_URL}${img.imagePath}`}
-                  alt={`gallery-${img.id}`}
-                  className="w-60 h-40 rounded-lg shadow-lg object-cover"
-                />
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.05 }}
+                  whileHover={{ scale: 1.05 }}
+                  className="relative rounded-xl overflow-hidden shadow-lg group"
+                >
+                  <img
+                    src={`${process.env.NEXT_PUBLIC_BASE_URL}${img.imagePath}`}
+                    alt={`gallery-${img.id}`}
+                    className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
+                  />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           ) : (
-            <p className="text-center text-gray-400">No images found</p>
+            <p className="text-center text-white/70">Keine Bilder gefunden</p>
           )}
         </div>
+
+        {/* Decorative Sparkle */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 1 }}
+          className="absolute bottom-8 right-8 text-white/40"
+        >
+          <HiSparkles className="text-2xl animate-pulse" />
+        </motion.div>
       </div>
     </div>
   );

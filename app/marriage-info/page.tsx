@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import { withLayout } from "../../components/withLayout";
+import { motion } from "framer-motion";
+import { HiCalendar, HiMapPin, HiUser } from "react-icons/hi2";
 
 function MarriageInfo() {
   const { data: session, status } = useSession();
@@ -17,7 +19,8 @@ function MarriageInfo() {
     groomName: "",
   });
 
-  const [exists, setExists] = useState(false); // Track if marriage info exists
+  const [exists, setExists] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "authenticated" && session) {
@@ -46,6 +49,8 @@ function MarriageInfo() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setMarriageData((prev) => ({ ...prev, [name]: value }));
+    setErrorMessage(null);
+    setSuccessMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,84 +99,142 @@ function MarriageInfo() {
     return <div className="p-6 font-poiret text-center">Wird geladen...</div>;
 
   return (
-    <div className="max-w-xl mx-auto p-6 py-20 h-full bg-white shadow-xl rounded-xl font-poiret">
-      <h2 className="text-3xl text-center mb-6">Hochzeitsinformationen</h2>
+    <div className="max-w-xl mx-auto p-6 py-20 h-full bg-white/95 shadow-xl rounded-2xl border border-amber-100/50">
+      <h2 className="text-3xl text-center mb-6 font-bold bg-gradient-to-r from-amber-700 to-orange-700 bg-clip-text text-transparent">
+        Hochzeitsinformationen
+      </h2>
 
       {errorMessage && (
-        <p className="text-red-600 mb-4 text-center font-medium">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-gradient-to-r from-red-400 to-red-500 text-white text-sm py-3 px-4 rounded-xl text-center shadow-lg mb-6"
+        >
           {errorMessage}
-        </p>
+        </motion.div>
       )}
       {successMessage && (
-        <p className="text-green-600 mb-4 text-center font-medium">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-gradient-to-r from-green-400 to-green-500 text-white text-sm py-3 px-4 rounded-xl text-center shadow-lg mb-6"
+        >
           {successMessage}
-        </p>
+        </motion.div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label className="block text-sm mb-1">Datum</label>
+        {/* Date */}
+        <div className="relative">
+          <HiCalendar
+            className={`absolute left-4 top-1/2 transform -translate-y-1/2 transition-colors duration-300 ${
+              focusedField === "date" ? "text-amber-600" : "text-gray-400"
+            }`}
+          />
           <input
             type="date"
             name="date"
             value={marriageData.date?.split("T")[0] || ""}
             onChange={handleChange}
-            className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#333333]"
+            onFocus={() => setFocusedField("date")}
+            onBlur={() => setFocusedField(null)}
+            className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+              focusedField === "date"
+                ? "border-amber-500 bg-amber-50/50"
+                : "border-gray-200 hover:border-amber-200"
+            }`}
           />
         </div>
 
-        <div>
-          <label className="block text-sm mb-1">Ort</label>
+        {/* Place */}
+        <div className="relative">
+          <HiMapPin
+            className={`absolute left-4 top-1/2 transform -translate-y-1/2 transition-colors duration-300 ${
+              focusedField === "place" ? "text-amber-600" : "text-gray-400"
+            }`}
+          />
           <input
             type="text"
             name="place"
             value={marriageData.place}
             onChange={handleChange}
             placeholder="Ort der Hochzeit"
-            className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#333333]"
+            onFocus={() => setFocusedField("place")}
+            onBlur={() => setFocusedField(null)}
+            className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+              focusedField === "place"
+                ? "border-amber-500 bg-amber-50/50"
+                : "border-gray-200 hover:border-amber-200"
+            }`}
           />
         </div>
 
-        <div>
-          <label className="block text-sm mb-1">Name der Braut</label>
+        {/* Bride Name */}
+        <div className="relative">
+          <HiUser
+            className={`absolute left-4 top-1/2 transform -translate-y-1/2 transition-colors duration-300 ${
+              focusedField === "brideName" ? "text-amber-600" : "text-gray-400"
+            }`}
+          />
           <input
             type="text"
             name="brideName"
             value={marriageData.brideName}
             onChange={handleChange}
-            placeholder="Vorname der Braut"
-            className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#333333]"
+            placeholder="Name der Braut"
+            onFocus={() => setFocusedField("brideName")}
+            onBlur={() => setFocusedField(null)}
+            className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+              focusedField === "brideName"
+                ? "border-amber-500 bg-amber-50/50"
+                : "border-gray-200 hover:border-amber-200"
+            }`}
           />
         </div>
 
-        <div>
-          <label className="block text-sm mb-1">Name des Bräutigams</label>
+        {/* Groom Name */}
+        <div className="relative">
+          <HiUser
+            className={`absolute left-4 top-1/2 transform -translate-y-1/2 transition-colors duration-300 ${
+              focusedField === "groomName" ? "text-amber-600" : "text-gray-400"
+            }`}
+          />
           <input
             type="text"
             name="groomName"
             value={marriageData.groomName}
             onChange={handleChange}
-            placeholder="Vorname des Bräutigams"
-            className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#333333]"
+            placeholder="Name des Bräutigams"
+            onFocus={() => setFocusedField("groomName")}
+            onBlur={() => setFocusedField(null)}
+            className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+              focusedField === "groomName"
+                ? "border-amber-500 bg-amber-50/50"
+                : "border-gray-200 hover:border-amber-200"
+            }`}
           />
         </div>
 
         <div className="flex justify-between items-center pt-4">
-          <button
+          <motion.button
             type="submit"
-            className="bg-[#333333] text-white px-6 py-2 rounded-xl hover:bg-black transition"
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-3 rounded-xl shadow-md hover:from-amber-600 hover:to-orange-600 transition"
           >
             {exists ? "Aktualisieren" : "Erstellen"}
-          </button>
+          </motion.button>
 
           {exists && (
-            <button
+            <motion.button
               type="button"
               onClick={handleDelete}
-              className="bg-red-500 text-white px-6 py-2 rounded-xl hover:bg-red-600 transition"
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              className="bg-red-500 text-white px-6 py-3 rounded-xl shadow-md hover:bg-red-600 transition"
             >
               Löschen
-            </button>
+            </motion.button>
           )}
         </div>
       </form>
