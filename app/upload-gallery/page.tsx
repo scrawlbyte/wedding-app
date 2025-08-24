@@ -2,15 +2,24 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  HiCamera,
+  HiPhotograph,
+  HiUpload,
+  HiCheckCircle,
+  HiX,
+} from "react-icons/hi";
+import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
 
 function UploadGallery() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [uploading, setUploading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previewMode, setPreviewMode] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -18,22 +27,27 @@ function UploadGallery() {
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  /** File selection handlers */
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files?.length) return;
-    setSelectedFiles((prev) => [...prev, ...Array.from(event.target.files!)]);
+    const files = Array.from(event.target.files);
+    setSelectedFiles((prev) => [...prev, ...files]);
+  };
+
+  const handleCameraCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files?.length) return;
+    const files = Array.from(event.target.files);
+    setSelectedFiles((prev) => [...prev, ...files]);
   };
 
   const removeFile = (index: number) => {
-    setSelectedFiles((prev) => {
-      const updated = prev.filter((_, i) => i !== index);
-      if (updated.length === 0) setPreviewMode(false);
-      return updated;
-    });
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = async () => {
+  /** ✅ Real Upload Logic (from old code) */
+  const handleUpload = async () => {
     if (!selectedFiles.length) return;
-    setUploading(true);
+    setIsUploading(true);
 
     try {
       const formData = new FormData();
@@ -48,144 +62,222 @@ function UploadGallery() {
       if (!res.ok) throw new Error(data.message || "Upload failed");
 
       setSelectedFiles([]);
-      // setPreviewMode(false);
+      setShowSuccess(true);
 
-      // inside handleSubmit
+      setTimeout(() => setShowSuccess(false), 3000);
+
+      // redirect to gallery
       router.push(`/gallery?templateId=${templateId}&userId=${userId}`);
     } catch (err: any) {
       console.error("Upload error:", err);
       alert(err.message || "Something went wrong while uploading.");
     } finally {
-      setUploading(false);
+      setIsUploading(false);
     }
   };
 
+  /** Helpers for UI clicks */
+  const handleGalleryClick = () => fileInputRef.current?.click();
+  const handleCameraClick = () => cameraInputRef.current?.click();
+
   return (
-    <div className="h-screen overflow-y-auto bg-gray-50 flex flex-col items-center pb-20 space-y-6">
-      <div
-        className="homebanner w-full min-h-screen bg-cover bg-center flex flex-col items-center sm:px-8 overflow-auto"
-        style={{ backgroundImage: "url('/gallerybanner.png')" }}
-      >
-        <div className="mt-24 w-full max-w-4xl text-center home-content px-4">
-          {previewMode ? (
-            <>
-              {/* ✅ Preview grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {selectedFiles.map((file, idx) => {
-                  const url = URL.createObjectURL(file);
-                  return (
-                    <div
-                      key={idx}
-                      className="relative border rounded-lg overflow-hidden"
-                    >
-                      <img
-                        src={url}
-                        alt={`preview-${idx}`}
-                        className="w-full h-40 object-cover"
-                        onLoad={() => URL.revokeObjectURL(url)} // ✅ cleanup
-                      />
-                      <button
-                        onClick={() => removeFile(idx)}
-                        className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Buttons */}
-              <div className="mt-10 flex justify-center gap-4">
-                <button
-                  className="px-6 py-2 bg-gray-500 text-white rounded-lg"
-                  onClick={() => setPreviewMode(false)}
-                  disabled={uploading}
-                >
-                  Back
-                </button>
-                <button
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg"
-                  onClick={handleSubmit}
-                  disabled={!selectedFiles.length || uploading}
-                >
-                  {uploading ? "Submitting..." : "Submit"}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              {/* ✅ Upload options */}
-              <div
-                className="flex w-5/6 items-center cursor-pointer insert-gallery"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Image
-                  src="/galleryicon.png"
-                  alt="gallery"
-                  width={40}
-                  height={40}
-                  priority
-                />
-                <span>
-                  {uploading ? "Uploading..." : "Import from gallery"}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  ref={fileInputRef}
-                  multiple
-                  onChange={handleFileSelect}
-                  style={{ display: "none" }}
-                />
-              </div>
-
-              <div className="flex mx-auto gap-6 w-5/6 -mt-12">
-                <div className="black-box w-full">
-                  <Image
-                    src="/instagram.png"
-                    alt="insta"
-                    width={35}
-                    height={35}
-                  />
-                  <p>Import from Instagram</p>
-                </div>
-
-                <div className="black-box w-full">
-                  <button
-                    onClick={() => cameraInputRef.current?.click()}
-                    disabled={uploading}
-                  >
-                    <Image src="/shot.png" alt="shot" width={32} height={27} />
-                  </button>
-                  <p>{uploading ? "Uploading..." : "Take Shot"}</p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    ref={cameraInputRef}
-                    multiple
-                    onChange={handleFileSelect}
-                    style={{ display: "none" }}
-                  />
-                </div>
-              </div>
-
-              {/* ✅ Preview button */}
-              {selectedFiles.length > 0 && (
-                <div className="mt-4 flex justify-center">
-                  <button
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg"
-                    onClick={() => setPreviewMode(true)}
-                  >
-                    Preview ({selectedFiles.length})
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+    <div className="w-full min-h-screen relative overflow-hidden">
+      {/* Backgrounds */}
+      <div className="absolute inset-0">
+        <div className="block sm:hidden w-full h-full">
+          <img
+            src="/uploadGallaryMobileBG.jpg"
+            alt="Upload Gallery Mobile Background"
+            className="w-full h-full object-cover"
+          />
         </div>
+        <div className="hidden sm:block w-full h-full">
+          <img
+            src="/uploadGallaryWebBG.jpg"
+            alt="Upload Gallery Web Background"
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" />
       </div>
+
+      {/* Content */}
+      <div className="relative z-10 w-full p-4 sm:p-6 flex flex-col items-center justify-center pt-20 sm:pt-16">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -30, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="text-center mb-3 sm:mb-6"
+        >
+          <motion.h1
+            className="text-4xl sm:text-6xl font-poiret font-bold text-white mb-4 drop-shadow-2xl"
+            style={{ fontFamily: "'Poiret One', cursive" }}
+            whileHover={{ scale: 1.05 }}
+            transition={{ duration: 0.3 }}
+          >
+            Foto-Upload ✨
+          </motion.h1>
+          <motion.p
+            className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed px-4 drop-shadow-lg"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            Teile deine schönsten Hochzeitsfotos mit der Braut und dem
+            Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto!
+          </motion.p>
+        </motion.div>
+
+        {/* Upload Options */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="w-full max-w-4xl space-y-5 sm:space-y-6 px-4"
+        >
+          {/* Gallery Upload */}
+          <motion.div
+            whileHover={{ scale: 1.02, y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleGalleryClick}
+            className="group bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border-2 border-white/30 cursor-pointer relative"
+          >
+            <div className="relative flex items-center space-x-5 sm:space-x-6">
+              <motion.div
+                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg"
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.6 }}
+              >
+                <HiPhotograph className="text-3xl sm:text-4xl text-white" />
+              </motion.div>
+              <div className="flex-1">
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                  Aus Galerie auswählen
+                </h3>
+                <p className="text-white/90 text-base sm:text-lg">
+                  Wähle Fotos aus deiner Fotogalerie aus
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Instagram + Camera */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+            {/* Instagram (disabled) */}
+            <motion.div className="group bg-gradient-to-r from-pink-500/20 to-purple-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-pink-300/30 cursor-not-allowed opacity-80">
+              <div className="flex items-center space-x-4">
+                <FaInstagram className="text-2xl sm:text-3xl text-white" />
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-white mb-1">
+                    Von Instagram importieren
+                  </h3>
+                  <p className="text-white/90 text-sm">Bald verfügbar</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Camera */}
+            <motion.div
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleCameraClick}
+              className="group bg-gradient-to-r from-blue-500/20 to-teal-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-blue-300/30 cursor-pointer"
+            >
+              <div className="flex items-center space-x-4">
+                <HiCamera className="text-2xl sm:text-3xl text-white" />
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-white mb-1">
+                    Foto aufnehmen
+                  </h3>
+                  <p className="text-white/90 text-sm">Mache ein neues Foto</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Selected Files Preview */}
+        {selectedFiles.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-4xl mt-8"
+          >
+            <h3 className="text-xl font-semibold text-white mb-4 text-center">
+              Ausgewählte Fotos ({selectedFiles.length})
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {selectedFiles.map((file, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="relative group"
+                >
+                  <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt={`Selected ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <button
+                    onClick={() => removeFile(index)}
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"
+                  >
+                    <HiX className="text-sm" />
+                  </button>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Upload Button */}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleUpload}
+              disabled={isUploading}
+              className="w-full mt-6 py-4 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white text-lg font-semibold rounded-2xl shadow-lg"
+            >
+              {isUploading ? "Wird hochgeladen..." : "Fotos hochladen"}
+            </motion.button>
+          </motion.div>
+        )}
+
+        {/* Hidden Inputs */}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          style={{ display: "none" }}
+        />
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          ref={cameraInputRef}
+          onChange={handleCameraCapture}
+          style={{ display: "none" }}
+        />
+      </div>
+
+      {/* Success Message */}
+      <AnimatePresence>
+        {showSuccess && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center space-x-2"
+          >
+            <HiCheckCircle className="text-xl" />
+            <span className="font-medium">Fotos erfolgreich hochgeladen!</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

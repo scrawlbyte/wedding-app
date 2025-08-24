@@ -1,17 +1,20 @@
 "use client";
-import { HiArrowLeft } from "react-icons/hi";
+import { HiArrowLeft, HiUser, HiMail, HiCamera } from "react-icons/hi";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { CiCamera } from "react-icons/ci";
+import { motion } from "framer-motion";
 import Loader from "../loader/page";
 
 export default function UserProfile() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [user, setUser] = useState({
     firstName: "",
@@ -24,6 +27,12 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const { data: session, status } = useSession();
   const router = useRouter();
+
+  // Define userExist function before using it
+  const userExist = async () => {
+    const resUserExists = await axios.get("/api/user", {});
+    return resUserExists;
+  };
 
   useEffect(() => {
     if (status !== "authenticated" && session) {
@@ -43,21 +52,29 @@ export default function UserProfile() {
     }
   }, [session, status]);
 
-  if (status === "loading") return <Loader />;
+  // Show loader until both session and user data are ready
+  if (status === "loading" || loading || !user?.firstName) {
+    return <Loader />;
+  }
 
-  const userExist = async () => {
-    const resUserExists = await axios.get("/api/user", {});
-    return resUserExists;
-  };
+  // Redirect if not authenticated
+  if (!session) {
+    router.push("/login");
+    return null;
+  }
 
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;
     setUser({ ...user, [name]: value });
+    setErrorMessage(null);
+    setSuccessMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null); // Reset error message
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setIsSubmitting(true);
 
     try {
       const formData = new FormData();
@@ -75,7 +92,10 @@ export default function UserProfile() {
       });
 
       if (res.data.success) {
-        router.push("/profile");
+        setSuccessMessage("Profile updated successfully!");
+        setTimeout(() => {
+          router.push("/profile");
+        }, 2000);
       } else {
         setErrorMessage(res.data.message);
       }
@@ -88,6 +108,8 @@ export default function UserProfile() {
       } else {
         setErrorMessage("Network error. Please try again.");
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -115,23 +137,43 @@ export default function UserProfile() {
 
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));
-      setErrorMessage(null); // Reset error if file is valid
+      setErrorMessage(null);
+      setSuccessMessage(null);
     }
   }
 
-  if (!session || loading) return <div>Loading...</div>;
-
   return (
-    <>
-      <div className="mt-10 ms-7 text-gray-400">
-        <p
-          onClick={() => router.push("/profile")}
-          className="inline-block cursor-pointer"
-        >
-          <HiArrowLeft className="text-xl" />
-        </p>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 relative overflow-hidden"
+    >
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-20 md:-top-40 -right-20 md:-right-40 w-40 md:w-80 h-40 md:h-80 bg-amber-100 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
+        <div className="absolute -bottom-20 md:-bottom-40 -left-20 md:-left-40 w-40 md:w-80 h-40 md:h-80 bg-orange-100 rounded-full mix-blend-multiply filter blur-xl opacity-15"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 md:w-96 h-48 md:h-96 bg-yellow-100 rounded-full mix-blend-multiply filter blur-xl opacity-15"></div>
       </div>
 
+      {/* Back button */}
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        className="absolute top-6 left-6 z-20"
+      >
+        <motion.div
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-white rounded-full p-3 shadow-lg cursor-pointer hover:shadow-xl transition-all duration-300 border border-amber-200"
+          onClick={() => router.push("/profile")}
+        >
+          <HiArrowLeft className="text-xl text-amber-700" />
+        </motion.div>
+      </motion.div>
+
+      {/* Hidden file input */}
       <input
         ref={inputRef}
         className="hidden"
@@ -139,86 +181,194 @@ export default function UserProfile() {
         onChange={uploadProfilePicture}
         name="profilePic"
         id="profilePicInput"
+        accept="image/*"
       />
 
-      <div className="flex flex-col items-center justify-center h-screen bg-white text-black p-6">
-        <div className="flex relative">
-          <div className="relative w-24 h-24 border-3 border-red-600">
-            {preview ? (
-              <Image
-                src={preview}
-                alt="Preview"
-                fill
-                className="rounded-full border-2 object-cover border-gray-600"
-              />
-            ) : (
-              <Image
-                className="rounded-full border-2 object-cover border-gray-600"
-                src={user?.profile || "/user-picture.png"}
-                alt="User Profile"
-                fill
-              />
-            )}
-          </div>
-          <div className="absolute top-0 right-0">
-            <CiCamera
-              className="m-0 mt-14 bg-slate-400 text-3xl rounded-full p-1 cursor-pointer"
-              onClick={() => inputRef.current.click()}
-            />
-          </div>
-        </div>
+      {/* Main Content */}
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4 md:p-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="w-full max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl"
+        >
+          <div className="bg-white/95 backdrop-blur-lg rounded-2xl md:rounded-3xl shadow-xl p-6 md:p-8 border border-amber-100/50">
+            {/* Header */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="text-center mb-8"
+            >
+              {/* <div className="flex justify-center mb-4">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
+                  <HiUser className="text-amber-600 text-3xl" />
+                </div>
+              </div> */}
+              <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-amber-700 to-orange-700 bg-clip-text text-transparent mb-2">
+                Update Profile
+              </h1>
+              <p className="text-gray-600 text-sm md:text-base">
+                Update your name and profile picture
+              </p>
+            </motion.div>
 
-        <h5 className="font-bold mt-2">
-          {user?.firstName || ""} {user?.lastName || ""}
-        </h5>
-        <p className="text-md my-2 text-gray-400">{user?.email || ""}</p>
+            {/* Profile Picture Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-center mb-8"
+            >
+              <div className="relative inline-block">
+                <div className="relative w-24 h-24 md:w-28 md:h-28">
+                  {preview ? (
+                    <Image
+                      src={preview}
+                      alt="Preview"
+                      fill
+                      className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
+                    />
+                  ) : (
+                    <Image
+                      className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
+                      src={user?.profile || "/user-picture.png"}
+                      alt="User Profile"
+                      fill
+                    />
+                  )}
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="absolute -bottom-2 -right-2 w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors duration-300"
+                  onClick={() => inputRef.current.click()}
+                >
+                  <HiCamera className="text-white text-xl" />
+                </motion.button>
+              </div>
+              <p className="text-sm text-gray-500 mt-2">
+                Click camera icon to change picture
+              </p>
+            </motion.div>
 
-        {errorMessage && (
-          <p className="text-red-500 font-semibold my-2">{errorMessage}</p>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div>
-            <div className="p-3 mx-3 flex justify-center">
-              <input
-                type="text"
-                name="firstName"
-                className="rounded-2xl shadow-lg"
-                value={user?.firstName || ""}
-                onChange={handleInputChange}
-              />
-            </div>
-            <div className="p-3 mx-3 flex justify-center">
-              <input
-                type="text"
-                name="lastName"
-                className="rounded-2xl shadow-lg"
-                value={user?.lastName || ""}
-                onChange={handleInputChange}
-              />
-            </div>
-            <div className="p-3 mx-3 flex justify-center">
-              <input
-                type="text"
-                name="email"
-                className="rounded-2xl shadow-lg text-gray-500"
-                value={user?.email || ""}
-                disabled
-              />
-            </div>
-
-            <div className="flex justify-center">
-              <button
-                type="submit"
-                className="rounded-2xl bg-gray-500 text-white font-bold px-6 py-2 mt-3 
-             hover:bg-gray-700 hover:scale-105 transition-all duration-300"
+            {/* Messages */}
+            {errorMessage && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-gradient-to-r from-red-400 to-red-500 text-white text-sm py-3 px-4 rounded-xl text-center shadow-lg mb-4"
               >
-                Update
-              </button>
-            </div>
+                {errorMessage}
+              </motion.div>
+            )}
+
+            {successMessage && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-gradient-to-r from-green-400 to-green-500 text-white text-sm py-3 px-4 rounded-xl text-center shadow-lg mb-4"
+              >
+                {successMessage}
+              </motion.div>
+            )}
+
+            {/* Form */}
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.6 }}
+              onSubmit={handleSubmit}
+              className="space-y-5 md:space-y-4"
+            >
+              {/* First Name */}
+              <div className="relative">
+                <HiUser
+                  className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${
+                    focusedField === "firstName"
+                      ? "text-amber-600"
+                      : "text-gray-400"
+                  }`}
+                />
+                <input
+                  type="text"
+                  name="firstName"
+                  placeholder="First Name"
+                  value={user?.firstName || ""}
+                  onChange={handleInputChange}
+                  className={`w-full pl-12 pr-4 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+                    focusedField === "firstName"
+                      ? "border-amber-500 bg-amber-50/50"
+                      : "border-gray-200 hover:border-amber-200"
+                  }`}
+                  onFocus={() => setFocusedField("firstName")}
+                  onBlur={() => setFocusedField(null)}
+                />
+              </div>
+
+              {/* Last Name */}
+              <div className="relative">
+                <HiUser
+                  className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${
+                    focusedField === "lastName"
+                      ? "text-amber-600"
+                      : "text-gray-400"
+                  }`}
+                />
+                <input
+                  type="text"
+                  name="lastName"
+                  placeholder="Last Name"
+                  value={user?.lastName || ""}
+                  onChange={handleInputChange}
+                  className={`w-full pl-12 pr-4 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
+                    focusedField === "lastName"
+                      ? "border-amber-500 bg-amber-50/50"
+                      : "border-gray-200 hover:border-amber-200"
+                  }`}
+                  onFocus={() => setFocusedField("lastName")}
+                  onBlur={() => setFocusedField(null)}
+                />
+              </div>
+
+              {/* Email (Disabled) */}
+              <div className="relative">
+                <HiMail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email"
+                  value={user?.email || ""}
+                  disabled
+                  className="w-full pl-12 pr-4 py-4 md:py-3 border-2 rounded-xl text-gray-500 bg-gray-100 border-gray-200 cursor-not-allowed"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <motion.button
+                type="submit"
+                disabled={isSubmitting}
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className={`w-full py-4 md:py-3 px-6 md:px-6 rounded-xl font-semibold text-white text-lg md:text-lg shadow-lg transition-all duration-300 ${
+                  isSubmitting
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 hover:shadow-xl border border-amber-400"
+                }`}
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    Updating...
+                  </div>
+                ) : (
+                  "Update Profile"
+                )}
+              </motion.button>
+            </motion.form>
           </div>
-        </form>
+        </motion.div>
       </div>
-    </>
+    </motion.div>
   );
 }
