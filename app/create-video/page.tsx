@@ -10,15 +10,18 @@ type GalleryImage = {
   imagePath: string;
 };
 
-function Gallery() {
+function CreateVideo() {
   const [activeTab, setActiveTab] = useState<"album" | "stock">("album");
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rendering, setRendering] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
 
+  // Fetch images
   useEffect(() => {
     const fetchImages = async () => {
       try {
@@ -31,9 +34,64 @@ function Gallery() {
         setLoading(false);
       }
     };
-
     fetchImages();
   }, [templateId, userId]);
+
+  // Create video
+  const handleCreateVideo = async () => {
+    try {
+      setRendering(true);
+      setVideoUrl(null);
+
+      // const fileUrls = images.map(
+      //   (img) =>
+      //     `https://fastly.picsum.photos/id/428/200/300.jpg?hmac=yZnpqAvuXjLW6NjhE0OFa2GwK6XcNLPBIrI3yr4yFsk`
+      // );
+
+      // // 1. Start render
+      // const res = await fetch("/api/create-video", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({ files: fileUrls, templateId }),
+      // });
+
+      // const data = await res.json();
+      // if (!data.success)
+      //   throw new Error(data.message || "Error creating video");
+
+      // const renderId = data.data?.response?.id;
+
+      const renderId = "8bba445f-969c-421a-848f-e7a461d68d82";
+      if (!renderId) throw new Error("No renderId returned from Shotstack");
+
+      // 2. Poll until done
+      let status = "queued";
+      let url = null;
+
+      while (status !== "done" && status !== "failed") {
+        const check = await fetch("/api/render-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ renderId }),
+        });
+        const result = await check.json();
+        status = result.status;
+        url = result.url;
+
+        if (status === "done") {
+          setVideoUrl(url);
+        } else if (status === "failed") {
+          throw new Error("Video rendering failed");
+        }
+
+        await new Promise((r) => setTimeout(r, 5000)); // wait 5s
+      }
+    } catch (err) {
+      console.error("Video creation error:", err);
+    } finally {
+      setRendering(false);
+    }
+  };
 
   return (
     <div className="w-full min-h-screen relative overflow-hidden">
@@ -66,7 +124,7 @@ function Gallery() {
           </p>
         </motion.div>
 
-        {/* Toggle Tabs */}
+        {/* Tabs */}
         <div className="flex space-x-4 mb-12">
           {[
             { key: "album", label: "Album", icon: <HiPhotograph /> },
@@ -89,7 +147,7 @@ function Gallery() {
           ))}
         </div>
 
-        {/* Gallery Grid */}
+        {/* Gallery */}
         <div className="w-full max-w-6xl">
           {loading ? (
             <p className="text-center text-white/70 animate-pulse">
@@ -124,7 +182,25 @@ function Gallery() {
           )}
         </div>
 
-        {/* Decorative Sparkle */}
+        {/* Create Video Button */}
+        <button
+          onClick={handleCreateVideo}
+          disabled={rendering || images.length === 0}
+          className="mt-8 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg hover:scale-105 transition-all"
+        >
+          {rendering ? "Video wird erstellt..." : "Video erstellen"}
+        </button>
+
+        {/* Video Preview */}
+        {videoUrl && (
+          <div className="mt-8 w-full max-w-2xl">
+            <video controls className="w-full rounded-xl shadow-lg">
+              <source src={videoUrl} type="video/mp4" />
+            </video>
+          </div>
+        )}
+
+        {/* Sparkle */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -138,4 +214,4 @@ function Gallery() {
   );
 }
 
-export default withLayout(Gallery);
+export default withLayout(CreateVideo);

@@ -13,7 +13,7 @@ import {
 import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
 
-function UploadGallery() {
+function UploadPhotos() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -67,7 +67,7 @@ function UploadGallery() {
       setTimeout(() => setShowSuccess(false), 3000);
 
       // redirect to gallery
-      router.push(`/gallery?templateId=${templateId}&userId=${userId}`);
+      router.push(`/create-video?templateId=${templateId}&userId=${userId}`);
     } catch (err: any) {
       console.error("Upload error:", err);
       alert(err.message || "Something went wrong while uploading.");
@@ -282,4 +282,4 @@ function UploadGallery() {
   );
 }
 
-export default withLayout(UploadGallery);
+export default withLayout(UploadPhotos);

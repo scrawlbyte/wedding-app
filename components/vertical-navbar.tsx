@@ -43,7 +43,7 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
       label: "Wedding Info",
       onClick: () => {
         // TODO: Create wedding info form page
-        router.push("/marriage-info");
+        router.push("/wedding-info");
         onClose();
       },
     },

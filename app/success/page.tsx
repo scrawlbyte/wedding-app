@@ -26,8 +26,8 @@ function SuccessPageContent() {
   const userId = searchParams.get("userId") || "";
   const templateId = searchParams.get("templateId") || "";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
-  const url = `http://192.168.1.2:4300/upload-gallery?templateId=${templateId}&userId=${userId}&userType=guest`;
-  // const url = `${baseUrl}/upload-gallery?templateId=${templateId}&userId=${userId}&userType=guest`;
+  const url = `http://192.168.1.18:4300/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
+  // const url = `${baseUrl}/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
   const qrRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
   const [isPrinting, setIsPrinting] = useState(false);

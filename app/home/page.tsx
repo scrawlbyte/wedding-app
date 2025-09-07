@@ -9,7 +9,7 @@ function HomePage() {
   const [isMobile, setIsMobile] = useState(false);
 
   const handleNavigate = () => {
-    router.push("/marriage-info");
+    router.push("/wedding-info");
   };
 
   const [exists, setExists] = useState(false); // to track if marriage info exists
