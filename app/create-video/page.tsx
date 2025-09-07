@@ -37,34 +37,28 @@ function CreateVideo() {
     fetchImages();
   }, [templateId, userId]);
 
-  // Create video
   const handleCreateVideo = async () => {
     try {
       setRendering(true);
       setVideoUrl(null);
 
-      // const fileUrls = images.map(
-      //   (img) =>
-      //     `https://fastly.picsum.photos/id/428/200/300.jpg?hmac=yZnpqAvuXjLW6NjhE0OFa2GwK6XcNLPBIrI3yr4yFsk`
-      // );
+      const fileUrls = images.map((img) => img.imagePath);
 
-      // // 1. Start render
-      // const res = await fetch("/api/create-video", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ files: fileUrls, templateId }),
-      // });
+      // 1. Start render
+      const res = await fetch("/api/create-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ files: fileUrls, templateId }),
+      });
 
-      // const data = await res.json();
-      // if (!data.success)
-      //   throw new Error(data.message || "Error creating video");
+      const data = await res.json();
+      if (!data.success)
+        throw new Error(data.message || "Error creating video");
 
-      // const renderId = data.data?.response?.id;
+      const renderId = data.data?.response?.id;
 
-      const renderId = "8bba445f-969c-421a-848f-e7a461d68d82";
       if (!renderId) throw new Error("No renderId returned from Shotstack");
 
-      // 2. Poll until done
       let status = "queued";
       let url = null;
 
