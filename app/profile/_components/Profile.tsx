@@ -1,6 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { HiArrowLeft, HiUser, HiLockClosed, HiShieldCheck, HiDocumentText, HiTrash, HiLogout } from "react-icons/hi";
+import {
+  HiArrowLeft,
+  HiUser,
+  HiLockClosed,
+  HiShieldCheck,
+  HiDocumentText,
+  HiTrash,
+  HiLogout,
+} from "react-icons/hi";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
@@ -15,13 +23,13 @@ export default function Profile() {
   const [user, setUser] = useState({} as any);
   const { data: session, status } = useSession();
   const router = useRouter();
-  
+
   useEffect(() => {
-      if (status !== "loading" && !session) {
-          router.push("/login");
-      }
+    if (status !== "loading" && !session) {
+      router.push("/login");
+    }
   }, [session, status, router]);
-  
+
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -32,26 +40,26 @@ export default function Profile() {
       }
     };
 
-    fetchUser();
+    fetchUser(); // Ensuring the promise is handled properly
   }, []);
-  
-   const deleteUser = async () => {
-      try {
-          const resUserDelete = await axios.delete("/api/user", {
-              data: { email: user.email },
-          });
-  
-          if (resUserDelete.status === 200) {
-              await signOut({ redirect: false });
-              router.push("/");
-          }
-          setPopupVisible(false);
-      } catch (error) {
-          console.error("Error deleting user:", error);
-          alert("Failed to delete user");
+
+  const deleteUser = async () => {
+    try {
+      const resUserDelete = await axios.delete("/api/user", {
+        data: { email: user.email },
+      });
+
+      if (resUserDelete.status === 200) {
+        await signOut({ redirect: false });
+        router.push("/");
       }
+      setPopupVisible(false);
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      alert("Failed to delete user");
+    }
   };
-  
+
   if (status === "loading") return <Loader />;
   if (!session) return null;
 
@@ -111,7 +119,9 @@ export default function Profile() {
                 <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-amber-700 to-orange-700 bg-clip-text text-transparent mb-2">
                   {user?.firstName} {user?.lastName}
                 </h1>
-                <p className="text-gray-600 text-sm md:text-base">{user?.email}</p>
+                <p className="text-gray-600 text-sm md:text-base">
+                  {user?.email}
+                </p>
               </motion.div>
 
               {/* Account Settings */}
@@ -121,8 +131,10 @@ export default function Profile() {
                 transition={{ delay: 0.3, duration: 0.6 }}
                 className="mb-6"
               >
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">Account Settings</h2>
-                
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  Account Settings
+                </h2>
+
                 <div className="space-y-3">
                   <motion.div
                     whileHover={{ scale: 1.02, x: 5 }}
@@ -134,8 +146,12 @@ export default function Profile() {
                       <HiUser className="text-amber-600 text-xl" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-800">Update Profile</p>
-                      <p className="text-sm text-gray-500">Update Name & picture</p>
+                      <p className="font-semibold text-gray-800">
+                        Update Profile
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Update Name & picture
+                      </p>
                     </div>
                     <HiArrowLeft className="text-gray-400 transform rotate-180" />
                   </motion.div>
@@ -150,8 +166,12 @@ export default function Profile() {
                       <HiLockClosed className="text-amber-600 text-xl" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-800">Change Password</p>
-                      <p className="text-sm text-gray-500">Change your password</p>
+                      <p className="font-semibold text-gray-800">
+                        Change Password
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Change your password
+                      </p>
                     </div>
                     <HiArrowLeft className="text-gray-400 transform rotate-180" />
                   </motion.div>
@@ -165,8 +185,10 @@ export default function Profile() {
                 transition={{ delay: 0.4, duration: 0.6 }}
                 className="mb-6"
               >
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">More</h2>
-                
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  More
+                </h2>
+
                 <div className="space-y-3">
                   <motion.div
                     whileHover={{ scale: 1.02, x: 5 }}
@@ -178,8 +200,12 @@ export default function Profile() {
                       <HiShieldCheck className="text-amber-600 text-xl" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-800">Data Protection</p>
-                      <p className="text-sm text-gray-500">Data protection rules</p>
+                      <p className="font-semibold text-gray-800">
+                        Data Protection
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Data protection rules
+                      </p>
                     </div>
                     <HiArrowLeft className="text-gray-400 transform rotate-180" />
                   </motion.div>
@@ -194,8 +220,12 @@ export default function Profile() {
                       <HiDocumentText className="text-amber-600 text-xl" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-800">Privacy Policy</p>
-                      <p className="text-sm text-gray-500">Please carefully read</p>
+                      <p className="font-semibold text-gray-800">
+                        Privacy Policy
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Please carefully read
+                      </p>
                     </div>
                     <HiArrowLeft className="text-gray-400 transform rotate-180" />
                   </motion.div>
@@ -210,7 +240,9 @@ export default function Profile() {
                       <HiTrash className="text-red-600 text-xl" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-red-800">Delete Account</p>
+                      <p className="font-semibold text-red-800">
+                        Delete Account
+                      </p>
                       <p className="text-sm text-red-500">Account delete</p>
                     </div>
                     <HiArrowLeft className="text-red-400 transform rotate-180" />
@@ -261,7 +293,8 @@ export default function Profile() {
                 Delete Account?
               </h3>
               <p className="text-gray-600 text-sm mb-6">
-                Are you sure you want to delete your account? This action cannot be undone.
+                Are you sure you want to delete your account? This action cannot
+                be undone.
               </p>
 
               <div className="flex space-x-3">
@@ -288,5 +321,4 @@ export default function Profile() {
       </div>
     </>
   );
-    
 }

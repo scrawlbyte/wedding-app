@@ -6,7 +6,15 @@ import { withLayout } from "../../components/withLayout";
 import { useSearchParams } from "next/navigation";
 import html2canvas from "html2canvas";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiQrcode, HiShare, HiPrinter, HiCheckCircle, HiDownload, HiHeart, HiSparkles } from "react-icons/hi";
+import {
+  HiQrcode,
+  HiShare,
+  HiPrinter,
+  HiCheckCircle,
+  HiDownload,
+  HiHeart,
+  HiSparkles,
+} from "react-icons/hi";
 import { FaWhatsapp } from "react-icons/fa";
 import Image from "next/image";
 import jsPDF from "jspdf";
@@ -18,7 +26,8 @@ function SuccessPageContent() {
   const userId = searchParams.get("userId") || "";
   const templateId = searchParams.get("templateId") || "";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
-  const url = `${baseUrl}/upload-gallery?templateId=${templateId}&userId=${userId}&userType=guest`;
+  const url = `http://192.168.1.18:4300/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
+  // const url = `${baseUrl}/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
   const qrRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -32,14 +41,14 @@ function SuccessPageContent() {
     brideName: "Sarah",
     groomName: "Michael",
     marriageDate: "15. Dezember 2024",
-    location: "Schloss Schönbrunn, Wien"
+    location: "Schloss Schönbrunn, Wien",
   };
 
   // Generate PDF once when component loads
   useEffect(() => {
     const initializeComponent = async () => {
       // Wait for DOM to be ready
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       // Generate PDF directly
       generateInitialPDF();
@@ -55,20 +64,20 @@ function SuccessPageContent() {
       setIsGenerating(true);
 
       // Wait for everything to render
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const canvas = await html2canvas(pdfRef.current, {
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: '#ffffff',
+        backgroundColor: "#ffffff",
         logging: false,
         width: 500,
-        height: 800
+        height: 800,
       });
 
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
 
       // Calculate dimensions to fit on single page
       const pageWidth = 210; // A4 width in mm
@@ -76,8 +85,8 @@ function SuccessPageContent() {
 
       // Calculate image dimensions to fit on page with margins
       const margin = 10; // 10mm margin on all sides
-      const maxWidth = pageWidth - (2 * margin);
-      const maxHeight = pageHeight - (2 * margin);
+      const maxWidth = pageWidth - 2 * margin;
+      const maxHeight = pageHeight - 2 * margin;
 
       // Calculate scaling to fit image on single page
       const imgWidth = maxWidth;
@@ -96,16 +105,15 @@ function SuccessPageContent() {
       const x = (pageWidth - finalWidth) / 2;
       const y = (pageHeight - finalHeight) / 2;
 
-      pdf.addImage(imgData, 'PNG', x, y, finalWidth, finalHeight);
+      pdf.addImage(imgData, "PNG", x, y, finalWidth, finalHeight);
 
       // Convert PDF to blob and store it
-      const pdfBlob = pdf.output('blob');
+      const pdfBlob = pdf.output("blob");
       setPdfBlob(pdfBlob);
 
-      console.log('PDF generated successfully!');
-
+      console.log("PDF generated successfully!");
     } catch (error) {
-      console.error('Error generating initial PDF:', error);
+      console.error("Error generating initial PDF:", error);
     } finally {
       setIsGenerating(false);
     }
@@ -126,16 +134,20 @@ function SuccessPageContent() {
       scale: 2,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false
+      backgroundColor: "#ffffff",
+      logging: false,
     });
     return new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), 'image/png', 0.95)
+      canvas.toBlob((b) => resolve(b), "image/png", 0.95)
     );
   }
 
   const handleWhatsAppShare = async () => {
-    const msg = shareMessage(url, weddingDetails.brideName, weddingDetails.groomName);
+    const msg = shareMessage(
+      url,
+      weddingDetails.brideName,
+      weddingDetails.groomName
+    );
 
     // 1) Get a PNG of the QR (or the whole PDFTemplate if you prefer)
     const qrBlob = await blobFromRef(qrRef);
@@ -145,22 +157,24 @@ function SuccessPageContent() {
     // 2) Mobile path: Web Share API with files (iOS/Android)
     if (
       qrBlob &&
-      'share' in navigator &&
-      'canShare' in navigator &&
-      (navigator as any).canShare({ files: [new File([qrBlob], fileName, { type: 'image/png' })] })
+      "share" in navigator &&
+      "canShare" in navigator &&
+      (navigator as any).canShare({
+        files: [new File([qrBlob], fileName, { type: "image/png" })],
+      })
     ) {
       try {
-        const file = new File([qrBlob], fileName, { type: 'image/png' });
+        const file = new File([qrBlob], fileName, { type: "image/png" });
         await (navigator as any).share({
           files: [file],
           text: msg,
-          title: 'Your Wedding Album'
+          title: "Your Wedding Album",
         });
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 3000);
         return;
       } catch (e) {
-        console.error('Web Share failed, falling back...', e);
+        console.error("Web Share failed, falling back...", e);
         // continue to desktop fallback
       }
     }
@@ -168,7 +182,7 @@ function SuccessPageContent() {
     // 3) Desktop fallback: prefill text and download image for manual attach
     if (qrBlob) {
       const dlUrl = URL.createObjectURL(qrBlob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = dlUrl;
       a.download = fileName;
       a.click();
@@ -177,12 +191,12 @@ function SuccessPageContent() {
 
     // Open WhatsApp Web with text (cannot attach the image programmatically)
     const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(waUrl, '_blank');
+    window.open(waUrl, "_blank");
   };
 
   const handlePrint = () => {
     if (!pdfBlob) {
-      alert('PDF wird noch generiert. Bitte warten Sie einen Moment.');
+      alert("PDF wird noch generiert. Bitte warten Sie einen Moment.");
       return;
     }
 
@@ -205,12 +219,12 @@ function SuccessPageContent() {
       // Clean up URL after a delay
       setTimeout(() => URL.revokeObjectURL(pdfUrl), 5000);
     } catch (error) {
-      console.error('Error printing:', error);
-      alert('Fehler beim Drucken. PDF wird heruntergeladen.');
+      console.error("Error printing:", error);
+      alert("Fehler beim Drucken. PDF wird heruntergeladen.");
 
       // Fallback download
       const downloadUrl = URL.createObjectURL(pdfBlob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = downloadUrl;
       link.download = `wedding-qr-${weddingDetails.brideName}-${weddingDetails.groomName}.pdf`;
       link.click();
@@ -225,9 +239,12 @@ function SuccessPageContent() {
       {/* Background with gradient and pattern */}
       {/* <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100" /> */}
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f59e0b' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-        }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f59e0b' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        />
       </div>
 
       {/* Content */}
@@ -268,12 +285,15 @@ function SuccessPageContent() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="text-center mb-8"
         >
-          <h1 className="text-4xl sm:text-5xl font-poiret font-bold text-gray-800 mb-4 drop-shadow-lg" style={{ fontFamily: "'Poiret One', cursive" }}>
+          <h1
+            className="text-4xl sm:text-5xl font-poiret font-bold text-gray-800 mb-4 drop-shadow-lg"
+            style={{ fontFamily: "'Poiret One', cursive" }}
+          >
             Erfolgreich erstellt! 🎉
           </h1>
           <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Dein Hochzeitsvideo-Template wurde erfolgreich ausgewählt.
-            Teile den QR-Code mit deinen Gästen, damit sie Fotos hochladen können.
+            Dein Hochzeitsvideo-Template wurde erfolgreich ausgewählt. Teile den
+            QR-Code mit deinen Gästen, damit sie Fotos hochladen können.
           </p>
         </motion.div>
 
@@ -289,7 +309,9 @@ function SuccessPageContent() {
               <HiQrcode className="text-amber-500" />
               <span>Dein QR Code</span>
             </h2>
-            <p className="text-gray-600">Scanne oder teile diesen Code mit deinen Gästen</p>
+            <p className="text-gray-600">
+              Scanne oder teile diesen Code mit deinen Gästen
+            </p>
           </div>
 
           <div
@@ -300,8 +322,12 @@ function SuccessPageContent() {
               <div className="flex flex-col items-center justify-center h-full space-y-4">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
                 <div className="text-center">
-                  <p className="text-blue-600 font-medium">QR Code wird generiert...</p>
-                  <p className="text-blue-500 text-sm">Bitte warten Sie einen Moment</p>
+                  <p className="text-blue-600 font-medium">
+                    QR Code wird generiert...
+                  </p>
+                  <p className="text-blue-500 text-sm">
+                    Bitte warten Sie einen Moment
+                  </p>
                 </div>
               </div>
             ) : (
@@ -326,7 +352,9 @@ function SuccessPageContent() {
             >
               <div className="flex items-center justify-center space-x-3">
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500"></div>
-                <span className="text-blue-700 font-medium">PDF wird generiert...</span>
+                <span className="text-blue-700 font-medium">
+                  PDF wird generiert...
+                </span>
               </div>
               <p className="text-blue-600 text-sm mt-2">
                 Bitte warten Sie, während der QR-Code erstellt wird
@@ -427,7 +455,7 @@ function SuccessPageContent() {
         ref={pdfRef}
         data-pdf-content
         className="fixed top-0 left-0 -z-50"
-        style={{ transform: 'translateX(-9999px)' }}
+        style={{ transform: "translateX(-9999px)" }}
       >
         <PDFTemplate
           brideName={weddingDetails.brideName}
@@ -443,23 +471,25 @@ function SuccessPageContent() {
 
 function SuccessPage() {
   return (
-    <Suspense fallback={
-      <div className="w-full min-h-screen relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100" />
-        <div className="relative z-10 w-full min-h-screen p-6 flex flex-col items-center justify-center">
-          <div className="w-24 h-24 bg-gray-200 rounded-full animate-pulse mb-8"></div>
-          <div className="w-20 h-20 bg-gray-200 rounded-full animate-pulse mb-6"></div>
-          <div className="h-8 bg-gray-200 rounded animate-pulse mb-4 w-64"></div>
-          <div className="h-4 bg-gray-200 rounded animate-pulse mb-8 w-96"></div>
-          <div className="w-80 h-80 bg-gray-200 rounded-2xl animate-pulse mb-8"></div>
-          <div className="space-y-4 w-full max-w-md">
-            <div className="h-14 bg-gray-200 rounded-2xl animate-pulse"></div>
-            <div className="h-14 bg-gray-200 rounded-2xl animate-pulse"></div>
-            <div className="h-12 bg-gray-200 rounded-2xl animate-pulse"></div>
+    <Suspense
+      fallback={
+        <div className="w-full min-h-screen relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100" />
+          <div className="relative z-10 w-full min-h-screen p-6 flex flex-col items-center justify-center">
+            <div className="w-24 h-24 bg-gray-200 rounded-full animate-pulse mb-8"></div>
+            <div className="w-20 h-20 bg-gray-200 rounded-full animate-pulse mb-6"></div>
+            <div className="h-8 bg-gray-200 rounded animate-pulse mb-4 w-64"></div>
+            <div className="h-4 bg-gray-200 rounded animate-pulse mb-8 w-96"></div>
+            <div className="w-80 h-80 bg-gray-200 rounded-2xl animate-pulse mb-8"></div>
+            <div className="space-y-4 w-full max-w-md">
+              <div className="h-14 bg-gray-200 rounded-2xl animate-pulse"></div>
+              <div className="h-14 bg-gray-200 rounded-2xl animate-pulse"></div>
+              <div className="h-12 bg-gray-200 rounded-2xl animate-pulse"></div>
+            </div>
           </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <SuccessPageContent />
     </Suspense>
   );

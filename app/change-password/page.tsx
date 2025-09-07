@@ -13,7 +13,7 @@ export default function ChangePassword() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  
+
   const { data: session, status } = useSession();
   const router = useRouter();
 
@@ -73,17 +73,17 @@ export default function ChangePassword() {
         oldPassword: passwords.oldPassword,
         newPassword: passwords.newPassword,
       });
-       if (res.data.success) {
+      if (res.data.success) {
         setPopupVisible(true);
         setTimeout(() => {
           setPopupVisible(false);
           router.push("/profile");
-        }, 3000)
+        }, 3000);
       } else {
         setError(res.data.message || "❌ Failed to change password.");
       }
       return;
-    } catch (error:any) {
+    } catch (error: any) {
       if (error.response) {
         setError(error.response.data.message || "❌ Invalid credentials.");
       } else {
@@ -201,20 +201,18 @@ export default function ChangePassword() {
             >
               {/* Old Password */}
               <div className="relative">
-                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${
-                  focusedField === 'oldPassword' ? 'text-amber-600' : 'text-gray-400'
-                }`} />
+                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${focusedField === 'oldPassword' ? 'text-amber-600' : 'text-gray-400'
+                  }`} />
                 <input
                   type={showOldPassword ? "text" : "password"}
                   name="oldPassword"
                   placeholder="Enter your old password"
                   value={passwords.oldPassword}
                   onChange={handleInputChange}
-                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
-                    focusedField === 'oldPassword' 
-                      ? 'border-amber-500 bg-amber-50/50' 
+                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${focusedField === 'oldPassword'
+                      ? 'border-amber-500 bg-amber-50/50'
                       : 'border-gray-200 hover:border-amber-200'
-                  }`}
+                    }`}
                   onFocus={() => setFocusedField('oldPassword')}
                   onBlur={() => setFocusedField(null)}
                 />
@@ -231,20 +229,18 @@ export default function ChangePassword() {
 
               {/* New Password */}
               <div className="relative">
-                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${
-                  focusedField === 'newPassword' ? 'text-amber-600' : 'text-gray-400'
-                }`} />
+                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${focusedField === 'newPassword' ? 'text-amber-600' : 'text-gray-400'
+                  }`} />
                 <input
                   type={showNewPassword ? "text" : "password"}
                   name="newPassword"
                   placeholder="Enter new password"
                   value={passwords.newPassword}
                   onChange={handleInputChange}
-                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
-                    focusedField === 'newPassword' 
-                      ? 'border-amber-500 bg-amber-50/50' 
+                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${focusedField === 'newPassword'
+                      ? 'border-amber-500 bg-amber-50/50'
                       : 'border-gray-200 hover:border-amber-200'
-                  }`}
+                    }`}
                   onFocus={() => setFocusedField('newPassword')}
                   onBlur={() => setFocusedField(null)}
                 />
@@ -261,20 +257,18 @@ export default function ChangePassword() {
 
               {/* Confirm Password */}
               <div className="relative">
-                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${
-                  focusedField === 'confirmPassword' ? 'text-amber-600' : 'text-gray-400'
-                }`} />
+                <HiLockClosed className={`absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors duration-300 ${focusedField === 'confirmPassword' ? 'text-amber-600' : 'text-gray-400'
+                  }`} />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   name="confirmPassword"
                   placeholder="Re-enter new password"
                   value={passwords.confirmPassword}
                   onChange={handleInputChange}
-                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${
-                    focusedField === 'confirmPassword' 
-                      ? 'border-amber-500 bg-amber-50/50' 
+                  className={`w-full pl-12 pr-12 py-4 md:py-3 border-2 rounded-xl text-gray-700 placeholder-gray-400 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 ${focusedField === 'confirmPassword'
+                      ? 'border-amber-500 bg-amber-50/50'
                       : 'border-gray-200 hover:border-amber-200'
-                  }`}
+                    }`}
                   onFocus={() => setFocusedField('confirmPassword')}
                   onBlur={() => setFocusedField(null)}
                 />
@@ -295,11 +289,10 @@ export default function ChangePassword() {
                 disabled={loading}
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
-                className={`w-full py-4 md:py-3 px-6 md:px-6 rounded-xl font-semibold text-white text-lg md:text-lg shadow-lg transition-all duration-300 ${
-                  loading 
-                    ? 'bg-gray-400 cursor-not-allowed' 
+                className={`w-full py-4 md:py-3 px-6 md:px-6 rounded-xl font-semibold text-white text-lg md:text-lg shadow-lg transition-all duration-300 ${loading
+                    ? 'bg-gray-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 hover:shadow-xl border border-amber-400'
-                }`}
+                  }`}
               >
                 {loading ? (
                   <div className="flex items-center justify-center">

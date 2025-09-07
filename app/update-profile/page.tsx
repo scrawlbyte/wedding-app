@@ -20,7 +20,7 @@ export default function UserProfile() {
     firstName: "",
     lastName: "",
     email: "",
-    profile: ""
+    profile: "",
   });
 
   const inputRef = useRef<any>(null);
@@ -50,7 +50,7 @@ export default function UserProfile() {
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session, status, getUser]);
+  }, [session, status]);
 
 
   // Show loader until both session and user data are ready
@@ -103,7 +103,9 @@ export default function UserProfile() {
     } catch (error: any) {
       console.error("❌ Error:", error);
       if (error.response) {
-        setErrorMessage(error.response.data.message || "Unknown error occurred");
+        setErrorMessage(
+          error.response.data.message || "Unknown error occurred"
+        );
       } else {
         setErrorMessage("Network error. Please try again.");
       }
@@ -124,7 +126,13 @@ export default function UserProfile() {
         return;
       }
       if (selectedFile.size > maxSize) {
-        setErrorMessage(`File size too large! Max: 5MB, Uploaded: ${(selectedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        setErrorMessage(
+          `File size too large! Max: 5MB, Uploaded: ${(
+            selectedFile.size /
+            1024 /
+            1024
+          ).toFixed(2)}MB`
+        );
         return;
       }
 

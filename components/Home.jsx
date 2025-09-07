@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -32,13 +31,13 @@ export default function Home() {
     }
     const formData = new FormData();
     images.forEach((image, index) => {
-       formData.append(`file`, image);
+      formData.append(`file`, image);
     });
-    
+
     formData.append("email", userEmail);
-    
-     for (let pair of formData.entries()) {
-     }
+
+    for (let pair of formData.entries()) {
+    }
 
     const response = await fetch("/api/upload", {
       method: "POST",
@@ -49,7 +48,7 @@ export default function Home() {
     if (response.ok) {
       setMessage("Images uploaded successfully!");
       setImages([]);
-      setUploadedImages(data.uploadedFiles || []); 
+      setUploadedImages(data.uploadedFiles || []);
     } else {
       setImages([]);
       setUploadedImages([]);
@@ -59,8 +58,16 @@ export default function Home() {
 
   return (
     <div className="p-5">
-      <input type="file" accept="image/*" multiple onChange={handleFileChange} />
-      <button onClick={handleUpload} className="bg-blue-500 text-white p-2 rounded">
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleFileChange}
+      />
+      <button
+        onClick={handleUpload}
+        className="bg-blue-500 text-white p-2 rounded"
+      >
         Upload Images
       </button>
 
@@ -71,8 +78,14 @@ export default function Home() {
           <div className="flex gap-2">
             {images.map((image, index) => (
               // <Image key={index} src={URL.createObjectURL(image)} alt={`Preview ${index}`} width="100" height="100" className="rounded" />
-              <Image key={index} src={URL.createObjectURL(image)} alt={`Preview ${index}`} width={100} height={100} className="rounded" />
-
+              <Image
+                key={index}
+                src={URL.createObjectURL(image)}
+                alt={`Preview ${index}`}
+                width={100}
+                height={100}
+                className="rounded"
+              />
             ))}
           </div>
         </div>
@@ -84,7 +97,14 @@ export default function Home() {
           <h3>Uploaded Images:</h3>
           <div className="flex gap-2">
             {uploadedImages.map((src, index) => (
-              <Image key={index} src={src} alt={`Uploaded ${index}`} width={100} height={100} className="rounded" />
+              <Image
+                key={index}
+                src={src}
+                alt={`Uploaded ${index}`}
+                width={100}
+                height={100}
+                className="rounded"
+              />
             ))}
           </div>
         </div>
@@ -94,4 +114,3 @@ export default function Home() {
     </div>
   );
 }
-
