@@ -66,13 +66,33 @@ function HomePage() {
       />
 
       {!exists && (
-        <div className="w-full absolute z-20 top-20 text-center px-4">
-          <button
-            onClick={handleNavigate}
-            className="bg-[#333333] text-white font-poiret text-lg px-8 py-3 rounded-xl  transition"
-          >
-            Hochzeit hinzufügen
-          </button>
+        <div className="w-full absolute z-20 top-8 sm:top-16 text-center px-4">
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-sm border border-amber-200 rounded-xl p-4 mx-auto max-w-sm shadow-lg">
+            {/* Icon */}
+            <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            
+            {/* Title */}
+            <h3 className="font-poiret text-lg font-bold text-amber-800 mb-2">
+              Hochzeitsinformationen hinzufügen
+            </h3>
+            
+            {/* Description */}
+            <p className="text-amber-700 text-sm mb-3">
+              Personalisieren Sie Ihren QR-Code
+            </p>
+            
+            {/* Action Button */}
+            <button
+              onClick={handleNavigate}
+              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-poiret text-base px-6 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
+            >
+              Jetzt hinzufügen
+            </button>
+          </div>
         </div>
       )}
 

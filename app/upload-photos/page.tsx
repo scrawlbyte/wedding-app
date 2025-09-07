@@ -165,7 +165,7 @@ function UploadPhotos() {
           {/* Instagram + Camera */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
             {/* Instagram (disabled) */}
-            <motion.div className="group bg-gradient-to-r from-pink-500/20 to-purple-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-pink-300/30 cursor-not-allowed opacity-80">
+            {/* <motion.div className="group bg-gradient-to-r from-pink-500/20 to-purple-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-pink-300/30 cursor-not-allowed opacity-80">
               <div className="flex items-center space-x-4">
                 <FaInstagram className="text-2xl sm:text-3xl text-white" />
                 <div>
@@ -175,7 +175,7 @@ function UploadPhotos() {
                   <p className="text-white/90 text-sm">Bald verfügbar</p>
                 </div>
               </div>
-            </motion.div>
+            </motion.div> */}
 
             {/* Camera */}
             <motion.div
