@@ -1,11 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  HiX, 
-  HiUser, 
-  HiHeart, 
-  HiLogout, 
+import {
+  HiX,
+  HiUser,
+  HiHeart,
+  HiLogout,
   HiInformationCircle
 } from "react-icons/hi";
 import { signOut } from "next-auth/react";
@@ -165,17 +165,17 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
                       <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <HiLogout className="text-red-600 text-2xl" />
                       </div>
-                      
+
                       {/* Title */}
                       <h3 className="text-lg font-bold text-gray-800 mb-2">
                         Logout Confirmation
                       </h3>
-                      
+
                       {/* Message */}
                       <p className="text-gray-600 text-sm mb-6">
-                        Are you sure you want to logout? You'll need to sign in again to access your account.
+                        Are you sure you want to logout? You&apos;ll need to sign in again to access your account.
                       </p>
-                      
+
                       {/* Buttons */}
                       <div className="flex space-x-3">
                         <motion.button

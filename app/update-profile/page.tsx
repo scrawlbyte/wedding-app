@@ -50,7 +50,7 @@ export default function UserProfile() {
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session, status]);
+  }, [session, status, getUser]);
 
 
   // Show loader until both session and user data are ready

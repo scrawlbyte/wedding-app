@@ -57,7 +57,7 @@ export default function TemplatePicker({
         }
       },
       {
-        id: "promo", 
+        id: "promo",
         name: "Promo Template",
         description: "Promo-style template with slide effect.",
         img: "/templates/template_2.jpg",
@@ -204,9 +204,8 @@ export default function TemplatePicker({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: index * 0.1 }}
             whileHover={{ scale: 1.02, y: -5 }}
-            className={`relative group cursor-pointer transition-all duration-300 ${
-              selected === template.id ? 'ring-4 ring-amber-500 ring-offset-4' : ''
-            }`}
+            className={`relative group cursor-pointer transition-all duration-300 ${selected === template.id ? 'ring-4 ring-amber-500 ring-offset-4' : ''
+              }`}
             onMouseEnter={() => setHoveredTemplate(template.id)}
             onMouseLeave={() => setHoveredTemplate(null)}
           >
@@ -219,10 +218,10 @@ export default function TemplatePicker({
                   alt={template.name}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-                
+
                 {/* Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                
+
                 {/* Hover Actions */}
                 <AnimatePresence>
                   {hoveredTemplate === template.id && (
@@ -244,7 +243,7 @@ export default function TemplatePicker({
                         <HiPlay className="text-lg" />
                         <span>Auswählen</span>
                       </motion.button>
-                      
+
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
@@ -289,11 +288,11 @@ export default function TemplatePicker({
                     <HiStar className="text-sm" />
                   </div>
                 </div>
-                
+
                 <p className="text-gray-600 text-sm mb-4 leading-relaxed">
                   {template.description}
                 </p>
-                
+
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4 text-sm text-gray-500">
                     <div className="flex items-center space-x-1">
@@ -305,16 +304,15 @@ export default function TemplatePicker({
                       <span>4.9/5</span>
                     </div>
                   </div>
-                  
+
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleTemplateSelect(template.id)}
-                    className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${
-                      selected === template.id
+                    className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${selected === template.id
                         ? 'bg-green-500 text-white shadow-lg'
                         : 'bg-amber-500 hover:bg-amber-600 text-white hover:shadow-lg'
-                    }`}
+                      }`}
                   >
                     {selected === template.id ? 'Ausgewählt' : 'Auswählen'}
                   </motion.button>
@@ -336,7 +334,7 @@ export default function TemplatePicker({
             Template ausgewählt!
           </h3>
           <p className="text-gray-600 mb-4">
-            Klicke auf "Weiter" um mit der Bestellung fortzufahren
+            Klicke auf &quot;Weiter&quot; um mit der Bestellung fortzufahren
           </p>
           <motion.button
             whileHover={{ scale: 1.05 }}
