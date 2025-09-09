@@ -1,6 +1,6 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, Suspense } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,7 +13,7 @@ import {
 import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
 
-function UploadPhotos() {
+function UploadPhotosContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -85,16 +85,20 @@ function UploadPhotos() {
       {/* Backgrounds */}
       <div className="absolute inset-0">
         <div className="block sm:hidden w-full h-full">
-          <img
+          <Image
             src="/uploadGallaryMobileBG.jpg"
             alt="Upload Gallery Mobile Background"
+            width={800}
+            height={1200}
             className="w-full h-full object-cover"
           />
         </div>
         <div className="hidden sm:block w-full h-full">
-          <img
+          <Image
             src="/uploadGallaryWebBG.jpg"
             alt="Upload Gallery Web Background"
+            width={1920}
+            height={1080}
             className="w-full h-full object-cover"
           />
         </div>
@@ -216,9 +220,11 @@ function UploadPhotos() {
                   className="relative group"
                 >
                   <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                    <img
+                    <Image
                       src={URL.createObjectURL(file)}
                       alt={`Selected ${index + 1}`}
+                      width={200}
+                      height={200}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -279,6 +285,14 @@ function UploadPhotos() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function UploadPhotos() {
+  return (
+    <Suspense fallback={<div className="w-full min-h-screen flex items-center justify-center"><div className="text-white text-xl">Loading...</div></div>}>
+      <UploadPhotosContent />
+    </Suspense>
   );
 }
 

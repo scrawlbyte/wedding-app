@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HiCamera, HiPhotograph, HiShare, HiUpload, HiCheckCircle, HiX } from "react-icons/hi";
 import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
+import Image from "next/image";
 
 function UploadGallery() {
   const router = useRouter();
@@ -105,17 +106,21 @@ function UploadGallery() {
       <div className="absolute inset-0">
         {/* Mobile Background */}
         <div className="block sm:hidden w-full h-full">
-          <img 
+          <Image 
             src="/uploadGallaryMobileBG.jpg" 
             alt="Upload Gallery Mobile Background" 
+            width={800}
+            height={1200}
             className="w-full h-full object-cover"
           />
         </div>
         {/* Web Background */}
         <div className="hidden sm:block w-full h-full">
-          <img 
+          <Image 
             src="/uploadGallaryWebBG.jpg" 
             alt="Upload Gallery Web Background" 
+            width={1920}
+            height={1080}
             className="w-full h-full object-cover"
           />
         </div>
@@ -281,9 +286,11 @@ function UploadGallery() {
                   className="relative group"
                 >
                   <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                    <img
+                    <Image
                       src={URL.createObjectURL(file)}
                       alt={`Selected ${index + 1}`}
+                      width={200}
+                      height={200}
                       className="w-full h-full object-cover"
                     />
                   </div>

@@ -18,12 +18,12 @@ const ImageModel = models.Image || model("Image", ImageSchema);
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { templateId: string; userId: string } }
+  { params }: { params: Promise<{ templateId: string; userId: string }> }
 ) {
   try {
     await connectMongoDB();
 
-    const { templateId, userId } = params;
+    const { templateId, userId } = await params;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return NextResponse.json(
@@ -109,12 +109,12 @@ export async function POST(
 }
 export async function GET(
   request: NextRequest,
-  { params }: { params: { templateId: string; userId: string } }
+  { params }: { params: Promise<{ templateId: string; userId: string }> }
 ) {
   try {
     await connectMongoDB();
 
-    const { templateId, userId } = params;
+    const { templateId, userId } = await params;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return NextResponse.json(

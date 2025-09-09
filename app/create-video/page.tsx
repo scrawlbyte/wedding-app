@@ -1,16 +1,17 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import { motion } from "framer-motion";
 import { HiPhotograph, HiCollection, HiSparkles } from "react-icons/hi";
+import Image from "next/image";
 
 type GalleryImage = {
   id: string;
   imagePath: string;
 };
 
-function CreateVideo() {
+function CreateVideoContent() {
   const [activeTab, setActiveTab] = useState<"album" | "stock">("album");
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -163,9 +164,11 @@ function CreateVideo() {
                   whileHover={{ scale: 1.05 }}
                   className="relative rounded-xl overflow-hidden shadow-lg group"
                 >
-                  <img
+                  <Image
                     src={`${process.env.NEXT_PUBLIC_BASE_URL}${img.imagePath}`}
                     alt={`gallery-${img.id}`}
+                    width={300}
+                    height={192}
                     className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
                   />
                 </motion.div>
@@ -205,6 +208,14 @@ function CreateVideo() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+function CreateVideo() {
+  return (
+    <Suspense fallback={<div className="w-full min-h-screen flex items-center justify-center"><div className="text-white text-xl">Loading...</div></div>}>
+      <CreateVideoContent />
+    </Suspense>
   );
 }
 

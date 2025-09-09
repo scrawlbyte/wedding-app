@@ -40,17 +40,17 @@ export default function UserProfile() {
     }
   }, [session, status, router]);
 
-  const getUser = async () => {
-    const userData = await userExist();
-    setUser(userData.data.user);
-    setLoading(false);
-  };
-
   useEffect(() => {
+    const getUser = async () => {
+      const userData = await userExist();
+      setUser(userData.data.user);
+      setLoading(false);
+    };
+
     if (status === "authenticated" && session) {
       getUser();
     }
-  }, [session, status, getUser]);
+  }, [session, status]);
 
 
   // Show loader until both session and user data are ready

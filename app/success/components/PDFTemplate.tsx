@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import Image from 'next/image';
 
 interface PDFTemplateProps {
     brideName: string;
@@ -91,11 +92,11 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center'
                 }}>
-                    <img
+                    <Image
                         src="/weddingLogo.png"
                         alt="Wedding Logo"
-                        width="84"
-                        height="84"
+                        width={84}
+                        height={84}
                         style={{
                             maxWidth: '100%',
                             maxHeight: '100%',

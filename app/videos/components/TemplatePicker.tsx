@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle } from "react-icons/hi";
+import Image from "next/image";
 
 type Template = {
   id: string;
@@ -213,9 +214,11 @@ export default function TemplatePicker({
             <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-200">
               {/* Image Section */}
               <div className="relative h-64 overflow-hidden">
-                <img
+                <Image
                   src={template.img}
                   alt={template.name}
+                  width={400}
+                  height={256}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
 
