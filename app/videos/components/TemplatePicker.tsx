@@ -27,7 +27,7 @@ export default function TemplatePicker({
         id: "slideshow",
         name: "Slideshow Template",
         description: "A basic image slideshow with zoom and fade transitions.",
-        img: "/templates/template_1.jpg",
+        img: "/templates/template1.jpg",
         data: {
           timeline: {
             background: "#000000",
@@ -36,7 +36,7 @@ export default function TemplatePicker({
                 {
                   asset: {
                     type: "image",
-                    src: "/templates/template_1.jpg",
+                    src: "/templates/template1.jpg",
                   },
                   start: 0,
                   length: 3,
@@ -61,7 +61,7 @@ export default function TemplatePicker({
         id: "promo",
         name: "Promo Template",
         description: "Promo-style template with slide effect.",
-        img: "/templates/template_2.jpg",
+        img: "/templates/template2.jpg",
         data: {
           timeline: {
             background: "#ffffff",
@@ -70,7 +70,7 @@ export default function TemplatePicker({
                 {
                   asset: {
                     type: "image",
-                    src: "/templates/template_2.jpg",
+                    src: "/templates/template2.jpg",
                   },
                   start: 0,
                   length: 4,
@@ -89,7 +89,7 @@ export default function TemplatePicker({
         id: "textOverlay",
         name: "Text Overlay Template",
         description: "Image with a text title overlay.",
-        img: "/templates/template_3.jpg",
+        img: "/templates/template3.jpg",
         data: {
           timeline: {
             background: "#111111",
@@ -98,7 +98,7 @@ export default function TemplatePicker({
                 {
                   asset: {
                     type: "image",
-                    src: "/templates/template_3.jpg",
+                    src: "/templates/template3.jpg",
                   },
                   start: 0,
                   length: 5,
@@ -132,7 +132,7 @@ export default function TemplatePicker({
         id: "quote",
         name: "Quote Template",
         description: "Quote card with title and author.",
-        img: "/templates/template_4.jpg",
+        img: "/templates/template4.jpg",
         data: {
           timeline: {
             background: "#222222",
