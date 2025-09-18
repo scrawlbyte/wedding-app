@@ -143,55 +143,73 @@ function SuccessPageContent() {
   }
 
   const handleWhatsAppShare = async () => {
-    const msg = shareMessage(
-      url,
-      weddingDetails.brideName,
-      weddingDetails.groomName
-    );
-
-    // 1) Get a PNG of the QR (or the whole PDFTemplate if you prefer)
-    const qrBlob = await blobFromRef(qrRef);
-    if (!qrBlob) return;
-    const fileName = `wedding-qr-${weddingDetails.brideName}-${weddingDetails.groomName}.png`;
-
-    // 2) Mobile path: Web Share API with files (iOS/Android)
-    if (
-      qrBlob &&
-      "share" in navigator &&
-      "canShare" in navigator &&
-      (navigator as any).canShare({
-        files: [new File([qrBlob], fileName, { type: "image/png" })],
-      })
-    ) {
-      try {
-        const file = new File([qrBlob], fileName, { type: "image/png" });
-        await (navigator as any).share({
-          files: [file],
-          text: msg,
-          title: "Your Wedding Album",
-        });
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 3000);
+    try {
+      setShowSuccess(false);
+      
+      // Get QR code as blob
+      const qrBlob = await blobFromRef(qrRef);
+      if (!qrBlob) {
+        alert("QR code not available. Please try again.");
         return;
-      } catch (e) {
-        console.error("Web Share failed, falling back...", e);
-        // continue to desktop fallback
       }
-    }
 
-    // 3) Desktop fallback: prefill text and download image for manual attach
-    if (qrBlob) {
-      const dlUrl = URL.createObjectURL(qrBlob);
-      const a = document.createElement("a");
-      a.href = dlUrl;
-      a.download = fileName;
-      a.click();
-      URL.revokeObjectURL(dlUrl);
-    }
+      // Upload QR code to server
+      const formData = new FormData();
+      formData.append("qrImage", qrBlob, `wedding-qr-${weddingDetails.brideName}-${weddingDetails.groomName}.png`);
+      formData.append("brideName", weddingDetails.brideName);
+      formData.append("groomName", weddingDetails.groomName);
 
-    // Open WhatsApp Web with text (cannot attach the image programmatically)
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(waUrl, "_blank");
+      const uploadResponse = await fetch("/api/upload-qr", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload QR code");
+      }
+
+      const uploadData = await uploadResponse.json();
+      if (!uploadData.success) {
+        throw new Error(uploadData.message || "Upload failed");
+      }
+
+      // Create WhatsApp message with QR image URL
+      const qrImageUrl = uploadData.qrImageUrl;
+      const msg = shareMessage(
+        url,
+        weddingDetails.brideName,
+        weddingDetails.groomName
+      );
+
+      // Add QR image URL to the message
+      const messageWithQR = `${msg}\n\n📱 Scan this QR code to upload the images and create your own wedding album:\n${qrImageUrl}`;
+
+      // Try Web Share API first (mobile)
+      if ("share" in navigator && "canShare" in navigator) {
+        try {
+          await navigator.share({
+            text: messageWithQR,
+            title: "Your Wedding Album",
+          });
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 3000);
+          return;
+        } catch (e) {
+          console.log("Web Share failed, falling back to WhatsApp Web...", e);
+        }
+      }
+
+      // Fallback: Open WhatsApp Web with message
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(messageWithQR)}`;
+      window.open(waUrl, "_blank");
+      
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+      
+    } catch (error) {
+      console.error("WhatsApp share error:", error);
+      alert("Failed to share on WhatsApp. Please try again.");
+    }
   };
 
   const handlePrint = () => {
