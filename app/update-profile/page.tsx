@@ -231,7 +231,7 @@ export default function UserProfile() {
                   ) : (
                     <Image
                       className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
-                      src={user?.profile || "/user-picture.png"}
+                      src={user?.profile && user?.profile !== "" ? `${process.env.NEXT_PUBLIC_BASE_URL}${user?.profile}` :  "/user-picture.png"}
                       alt="User Profile"
                       fill
                     />

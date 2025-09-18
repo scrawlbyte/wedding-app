@@ -105,7 +105,7 @@ export function withLayout<T extends object>(
             <div className="w-8 h-8 rounded-full border-2 border-amber-200 shadow-sm overflow-hidden bg-gradient-to-br from-amber-100 to-orange-100">
               {!loading && user?.profile ? (
                 <Image
-                  src={user.profile}
+                  src={`${process.env.NEXT_PUBLIC_BASE_URL}${user.profile}`}
                   alt="Profile"
                   fill
                   className="object-cover rounded-full"
