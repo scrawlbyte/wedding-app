@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { HiArrowLeft, HiEye, HiEyeOff, HiMail, HiLockClosed, HiUser } from "react-icons/hi";
+import { HiArrowLeft, HiEye, HiEyeOff, HiMail, HiLockClosed, HiUser, HiCheck } from "react-icons/hi";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
@@ -24,12 +24,19 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const router = useRouter();
 
   const onSubmit = async (data: any) => {
     try {
       // Clear any previous server errors
       setServerError("");
+      
+      // Check if terms are accepted
+      if (!acceptTerms) {
+        setServerError("Sie müssen den Nutzungsbedingungen und der Datenschutzerklärung zustimmen.");
+        return;
+      }
       
       const res = await fetch("/api/register", {
         method: "POST",
@@ -289,6 +296,58 @@ export default function RegisterForm() {
                 )}
               </motion.div>
             </div>
+
+            {/* Terms and Conditions Checkbox */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.65, duration: 0.6 }}
+              className="flex items-start space-x-3"
+            >
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setAcceptTerms(!acceptTerms)}
+                className={`flex-shrink-0 w-6 h-6 rounded-lg border-2 transition-all duration-300 flex items-center justify-center ${
+                  acceptTerms
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 border-amber-500 text-white shadow-lg'
+                    : 'border-gray-300 hover:border-amber-400 bg-white'
+                }`}
+              >
+                {acceptTerms && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <HiCheck className="text-sm font-bold" />
+                  </motion.div>
+                )}
+              </motion.button>
+              
+              <div className="flex-1">
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  Ich akzeptiere die{' '}
+                  <Link
+                    href="/privacy-policy.html"
+                    target="_blank"
+                    className="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300 hover:underline"
+                  >
+                    Datenschutzerklärung
+                  </Link>
+                  {' '}und die{' '}
+                  <Link
+                    href="/data-protection.html"
+                    target="_blank"
+                    className="text-amber-600 hover:text-amber-700 font-semibold transition-colors duration-300 hover:underline"
+                  >
+                    Nutzungsbedingungen
+                  </Link>
+                  .
+                </p>
+              </div>
+            </motion.div>
 
             {/* Server Error Message */}
             {serverError && (

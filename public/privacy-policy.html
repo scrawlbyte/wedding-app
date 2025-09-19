@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datenschutzerklärung - Your Wedding Film</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #374151;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fef3c7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 40px;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d97706, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        
+        .language-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+        
+        .lang-btn.active {
+            background: white;
+            color: #d97706;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .lang-btn:hover {
+            background: #e5e7eb;
+        }
+        
+        .content {
+            text-align: left;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #374151;
+            margin: 25px 0 10px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #4b5563;
+        }
+        
+        ul {
+            margin: 15px 0 15px 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            color: #4b5563;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #d97706;
+            font-size: 20px;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .back-btn {
+                top: 10px;
+                left: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="javascript:history.back()" class="back-btn">←</a>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">📄</div>
+            <h1 id="title">Datenschutzerklärung</h1>
+            <p class="subtitle" id="subtitle">Bitte lesen Sie unsere Datenschutzerklärung sorgfältig durch</p>
+        </div>
+        
+        <div class="language-toggle">
+            <button class="lang-btn active" onclick="switchLanguage('de')">🇩🇪 Deutsch</button>
+            <button class="lang-btn" onclick="switchLanguage('en')">🇬🇧 English</button>
+        </div>
+        
+        <div class="content" id="content">
+            <h2>Datenschutz & Haftung – Ihr Hochzeitsfilm</h2>
+            <p>Zuletzt aktualisiert: Januar 2025</p>
+            
+            <h3>1. Unsere Rolle als Anbieter</h3>
+            <p>Your Wedding Film stellt eine technische Plattform für die automatische Erstellung und Bereitstellung von Hochzeitsvideos zur Verfügung. Die fertigen Filme können über einen individuellen QR-Code abgerufen werden, der dem jeweiligen Brautpaar zur Verfügung gestellt wird.</p>
+            <p>Wir verpflichten uns, alle rechtlichen Anforderungen der Datenschutz-Grundverordnung (DSGVO) einzuhalten. Dies umfasst insbesondere die sichere Verarbeitung, Speicherung und – auf Anfrage – Löschung personenbezogener Daten.</p>
+            
+            <h3>2. Verantwortung der Nutzer (Brautpaare)</h3>
+            <p>Das Brautpaar erhält einen persönlichen QR-Code, über den das Hochzeitsvideo abgerufen werden kann.</p>
+            <ul>
+                <li>Das Teilen oder Veröffentlichen dieses QR-Codes liegt ausschließlich in der Verantwortung des Brautpaares.</li>
+                <li>Sobald der QR-Code geteilt oder öffentlich gemacht wird, können andere Personen Zugang zum Video erhalten.</li>
+                <li>Alle Konsequenzen des Teilens (z.B. Veröffentlichung in sozialen Medien oder durch Dritte) liegen ausschließlich in der Verantwortung des Brautpaares.</li>
+            </ul>
+            
+            <h3>3. Haftungsausschluss</h3>
+            <p>Your Wedding Film übernimmt keine Haftung für Datenschutzverstöße oder rechtliche Konsequenzen, die sich aus der Veröffentlichung oder Verbreitung des QR-Codes durch Nutzer ergeben.</p>
+            <p>Insbesondere haften wir nicht für:</p>
+            <ul>
+                <li>das freiwillige Teilen des QR-Codes mit Dritten,</li>
+                <li>die Veröffentlichung von Videos oder Links auf Social-Media-Plattformen,</li>
+                <li>den Missbrauch der App durch unbefugte Personen infolge des Teilens des QR-Codes.</li>
+            </ul>
+            <p>Unsere Haftung beschränkt sich auf den technischen Betrieb und die Bereitstellung der App selbst.</p>
+            
+            <h3>4. Zusammenfassung</h3>
+            <p>Als Anbieter stellen wir die Plattform zur Verfügung und sichern die Daten in unserem Verantwortungsbereich. Nutzer sind verantwortlich dafür, wie und mit wem sie den QR-Code teilen und ob der Inhalt veröffentlicht wird.</p>
+            
+            <h3>5. Kontakt</h3>
+            <p>Wenn Sie Fragen zu dieser Datenschutzerklärung haben, kontaktieren Sie uns bitte unter privacy@weddingapp.com</p>
+        </div>
+        
+        <div class="footer">
+            <p id="footer-text">Für weitere Fragen kontaktieren Sie uns gerne.</p>
+        </div>
+    </div>
+    
+    <script>
+        const content = {
+            de: {
+                title: "Datenschutzerklärung",
+                subtitle: "Bitte lesen Sie unsere Datenschutzerklärung sorgfältig durch",
+                content: `
+                    <h2>Datenschutz & Haftung – Ihr Hochzeitsfilm</h2>
+                    <p>Zuletzt aktualisiert: Januar 2025</p>
+                    
+                    <h3>1. Unsere Rolle als Anbieter</h3>
+                    <p>Your Wedding Film stellt eine technische Plattform für die automatische Erstellung und Bereitstellung von Hochzeitsvideos zur Verfügung. Die fertigen Filme können über einen individuellen QR-Code abgerufen werden, der dem jeweiligen Brautpaar zur Verfügung gestellt wird.</p>
+                    <p>Wir verpflichten uns, alle rechtlichen Anforderungen der Datenschutz-Grundverordnung (DSGVO) einzuhalten. Dies umfasst insbesondere die sichere Verarbeitung, Speicherung und – auf Anfrage – Löschung personenbezogener Daten.</p>
+                    
+                    <h3>2. Verantwortung der Nutzer (Brautpaare)</h3>
+                    <p>Das Brautpaar erhält einen persönlichen QR-Code, über den das Hochzeitsvideo abgerufen werden kann.</p>
+                    <ul>
+                        <li>Das Teilen oder Veröffentlichen dieses QR-Codes liegt ausschließlich in der Verantwortung des Brautpaares.</li>
+                        <li>Sobald der QR-Code geteilt oder öffentlich gemacht wird, können andere Personen Zugang zum Video erhalten.</li>
+                        <li>Alle Konsequenzen des Teilens (z.B. Veröffentlichung in sozialen Medien oder durch Dritte) liegen ausschließlich in der Verantwortung des Brautpaares.</li>
+                    </ul>
+                    
+                    <h3>3. Haftungsausschluss</h3>
+                    <p>Your Wedding Film übernimmt keine Haftung für Datenschutzverstöße oder rechtliche Konsequenzen, die sich aus der Veröffentlichung oder Verbreitung des QR-Codes durch Nutzer ergeben.</p>
+                    <p>Insbesondere haften wir nicht für:</p>
+                    <ul>
+                        <li>das freiwillige Teilen des QR-Codes mit Dritten,</li>
+                        <li>die Veröffentlichung von Videos oder Links auf Social-Media-Plattformen,</li>
+                        <li>den Missbrauch der App durch unbefugte Personen infolge des Teilens des QR-Codes.</li>
+                    </ul>
+                    <p>Unsere Haftung beschränkt sich auf den technischen Betrieb und die Bereitstellung der App selbst.</p>
+                    
+                    <h3>4. Zusammenfassung</h3>
+                    <p>Als Anbieter stellen wir die Plattform zur Verfügung und sichern die Daten in unserem Verantwortungsbereich. Nutzer sind verantwortlich dafür, wie und mit wem sie den QR-Code teilen und ob der Inhalt veröffentlicht wird.</p>
+                    
+                    <h3>5. Kontakt</h3>
+                    <p>Wenn Sie Fragen zu dieser Datenschutzerklärung haben, kontaktieren Sie uns bitte unter privacy@weddingapp.com</p>
+                `,
+                footer: "Für weitere Fragen kontaktieren Sie uns gerne."
+            },
+            en: {
+                title: "Privacy Policy",
+                subtitle: "Please carefully read our privacy policy",
+                content: `
+                    <h2>Privacy & Liability – Your Wedding Film</h2>
+                    <p>Last updated: January 2025</p>
+                    
+                    <h3>1. Our Role as Provider</h3>
+                    <p>Your Wedding Film provides a technical platform for the automatic creation and delivery of wedding videos. The finished films can be accessed via an individual QR code provided to the respective bridal couple.</p>
+                    <p>We are committed to complying with all legal requirements of the General Data Protection Regulation (GDPR). This includes, in particular, the secure processing, storage, and – if requested – deletion of personal data.</p>
+                    
+                    <h3>2. Responsibility of Users (Bridal Couples)</h3>
+                    <p>The bridal couple receives a personal QR code through which the wedding video can be accessed.</p>
+                    <ul>
+                        <li>The sharing or publication of this QR code is solely the responsibility of the bridal couple.</li>
+                        <li>Once the QR code is shared or made public, other persons may gain access to the video.</li>
+                        <li>Any consequences of sharing (e.g., publication on social media or by third parties) are the sole responsibility of the bridal couple.</li>
+                    </ul>
+                    
+                    <h3>3. Disclaimer of Liability</h3>
+                    <p>Your Wedding Film assumes no liability for data protection violations or legal consequences arising from the publication or distribution of the QR code by users.</p>
+                    <p>In particular, we are not liable for:</p>
+                    <ul>
+                        <li>the voluntary sharing of the QR code with third parties,</li>
+                        <li>the publication of videos or links on social media platforms,</li>
+                        <li>the misuse of the app by unauthorized persons resulting from the sharing of the QR code.</li>
+                    </ul>
+                    <p>Our liability is limited to the technical operation and provision of the app itself.</p>
+                    
+                    <h3>4. Summary</h3>
+                    <p>As the provider, we make the platform available and secure the data within our area of responsibility. Users are responsible for how and with whom they share the QR code and whether the content is published.</p>
+                    
+                    <h3>5. Contact Us</h3>
+                    <p>If you have any questions about this Privacy Policy, please contact us at privacy@weddingapp.com</p>
+                `,
+                footer: "For further questions, please don't hesitate to contact us."
+            }
+        };
+        
+        function switchLanguage(lang) {
+            document.getElementById('title').textContent = content[lang].title;
+            document.getElementById('subtitle').textContent = content[lang].subtitle;
+            document.getElementById('content').innerHTML = content[lang].content;
+            document.getElementById('footer-text').textContent = content[lang].footer;
+            
+            // Update button states
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

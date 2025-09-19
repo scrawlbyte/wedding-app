@@ -2,7 +2,16 @@ const express = require("express");
 const next = require("next");
 const path = require("path");
 
+// Load environment variables
+require('dotenv').config();
+
 const dev = process.env.NODE_ENV !== "production";
+console.log("🔧 Environment:", {
+  NODE_ENV: process.env.NODE_ENV,
+  dev: dev,
+  NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL
+});
+
 const app = next({ dev });
 const handle = app.getRequestHandler();
 const port = 4300;

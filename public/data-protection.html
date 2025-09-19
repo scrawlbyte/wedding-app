@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datenschutz - Your Wedding Film</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #374151;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fef3c7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 40px;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d97706, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        
+        .language-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+        
+        .lang-btn.active {
+            background: white;
+            color: #d97706;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .lang-btn:hover {
+            background: #e5e7eb;
+        }
+        
+        .content {
+            text-align: left;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #374151;
+            margin: 25px 0 10px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #4b5563;
+        }
+        
+        ul {
+            margin: 15px 0 15px 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            color: #4b5563;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #d97706;
+            font-size: 20px;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .back-btn {
+                top: 10px;
+                left: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="javascript:history.back()" class="back-btn">←</a>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">🛡️</div>
+            <h1 id="title">Datenschutz</h1>
+            <p class="subtitle" id="subtitle">Datenschutzregeln und Ihre Rechte</p>
+        </div>
+        
+        <div class="language-toggle">
+            <button class="lang-btn active" onclick="switchLanguage('de')">🇩🇪 Deutsch</button>
+            <button class="lang-btn" onclick="switchLanguage('en')">🇬🇧 English</button>
+        </div>
+        
+        <div class="content" id="content">
+            <h2>Datenschutzhinweis</h2>
+            <p>Zuletzt aktualisiert: Januar 2025</p>
+            
+            <h3>1. Verantwortlicher für die Datenverarbeitung</h3>
+            <p>Der Verantwortliche für die Verarbeitung Ihrer personenbezogenen Daten ist die Wedding App GmbH, die für die Verarbeitung Ihrer Informationen gemäß den geltenden Datenschutzgesetzen verantwortlich ist.</p>
+            
+            <h3>2. Rechtsgrundlage für die Verarbeitung</h3>
+            <p>Wir verarbeiten Ihre personenbezogenen Daten auf Grundlage Ihrer Einwilligung, der Vertragserfüllung, gesetzlicher Verpflichtungen und berechtigter Interessen, wie in unserer Datenschutzerklärung beschrieben.</p>
+            
+            <h3>3. Ihre Datenschutzrechte</h3>
+            <p>Nach DSGVO und anderen geltenden Gesetzen haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen die Verarbeitung Ihrer personenbezogenen Daten.</p>
+            
+            <h3>4. Datenaufbewahrung</h3>
+            <p>Wir speichern Ihre personenbezogenen Daten nur so lange, wie es zur Erfüllung der Zwecke erforderlich ist, für die sie erhoben wurden, einschließlich gesetzlicher, buchhalterischer oder meldepflichtiger Anforderungen.</p>
+            
+            <h3>5. Internationale Übermittlungen</h3>
+            <p>Ihre Daten können in Länder außerhalb Ihres Wohnsitzes übertragen und dort verarbeitet werden. Wir stellen sicher, dass angemessene Schutzmaßnahmen für solche Übermittlungen vorhanden sind.</p>
+            
+            <h3>6. Kontaktinformationen</h3>
+            <p>Für Datenschutzanfragen kontaktieren Sie unseren Datenschutzbeauftragten unter dpo@weddingapp.com oder nutzen Sie unser Kontaktformular.</p>
+        </div>
+        
+        <div class="footer">
+            <p id="footer-text">Für Datenschutzanfragen stehen wir Ihnen gerne zur Verfügung.</p>
+        </div>
+    </div>
+    
+    <script>
+        const content = {
+            de: {
+                title: "Datenschutz",
+                subtitle: "Datenschutzregeln und Ihre Rechte",
+                content: `
+                    <h2>Datenschutzhinweis</h2>
+                    <p>Zuletzt aktualisiert: Januar 2025</p>
+                    
+                    <h3>1. Verantwortlicher für die Datenverarbeitung</h3>
+                    <p>Der Verantwortliche für die Verarbeitung Ihrer personenbezogenen Daten ist die Wedding App GmbH, die für die Verarbeitung Ihrer Informationen gemäß den geltenden Datenschutzgesetzen verantwortlich ist.</p>
+                    
+                    <h3>2. Rechtsgrundlage für die Verarbeitung</h3>
+                    <p>Wir verarbeiten Ihre personenbezogenen Daten auf Grundlage Ihrer Einwilligung, der Vertragserfüllung, gesetzlicher Verpflichtungen und berechtigter Interessen, wie in unserer Datenschutzerklärung beschrieben.</p>
+                    
+                    <h3>3. Ihre Datenschutzrechte</h3>
+                    <p>Nach DSGVO und anderen geltenden Gesetzen haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen die Verarbeitung Ihrer personenbezogenen Daten.</p>
+                    
+                    <h3>4. Datenaufbewahrung</h3>
+                    <p>Wir speichern Ihre personenbezogenen Daten nur so lange, wie es zur Erfüllung der Zwecke erforderlich ist, für die sie erhoben wurden, einschließlich gesetzlicher, buchhalterischer oder meldepflichtiger Anforderungen.</p>
+                    
+                    <h3>5. Internationale Übermittlungen</h3>
+                    <p>Ihre Daten können in Länder außerhalb Ihres Wohnsitzes übertragen und dort verarbeitet werden. Wir stellen sicher, dass angemessene Schutzmaßnahmen für solche Übermittlungen vorhanden sind.</p>
+                    
+                    <h3>6. Kontaktinformationen</h3>
+                    <p>Für Datenschutzanfragen kontaktieren Sie unseren Datenschutzbeauftragten unter dpo@weddingapp.com oder nutzen Sie unser Kontaktformular.</p>
+                `,
+                footer: "Für Datenschutzanfragen stehen wir Ihnen gerne zur Verfügung."
+            },
+            en: {
+                title: "Data Protection",
+                subtitle: "Data protection rules and your rights",
+                content: `
+                    <h2>Data Protection Notice</h2>
+                    <p>Last updated: January 2025</p>
+                    
+                    <h3>1. Data Controller</h3>
+                    <p>The data controller for your personal data is Wedding App GmbH, responsible for processing your information in accordance with applicable data protection laws.</p>
+                    
+                    <h3>2. Legal Basis for Processing</h3>
+                    <p>We process your personal data based on your consent, contract performance, legal obligations, and legitimate interests as outlined in our privacy policy.</p>
+                    
+                    <h3>3. Your Data Protection Rights</h3>
+                    <p>Under GDPR and other applicable laws, you have the right to access, rectify, erase, restrict processing, data portability, and object to processing of your personal data.</p>
+                    
+                    <h3>4. Data Retention</h3>
+                    <p>We retain your personal data only for as long as necessary to fulfill the purposes for which it was collected, including legal, accounting, or reporting requirements.</p>
+                    
+                    <h3>5. International Transfers</h3>
+                    <p>Your data may be transferred to and processed in countries outside your residence. We ensure appropriate safeguards are in place for such transfers.</p>
+                    
+                    <h3>6. Contact Information</h3>
+                    <p>For data protection inquiries, contact our Data Protection Officer at dpo@weddingapp.com or use our contact form.</p>
+                `,
+                footer: "We are happy to assist you with any data protection inquiries."
+            }
+        };
+        
+        function switchLanguage(lang) {
+            document.getElementById('title').textContent = content[lang].title;
+            document.getElementById('subtitle').textContent = content[lang].subtitle;
+            document.getElementById('content').innerHTML = content[lang].content;
+            document.getElementById('footer-text').textContent = content[lang].footer;
+            
+            // Update button states
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

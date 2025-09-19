@@ -1,7 +1,42 @@
 import type { NextConfig } from "next";
 
+// Parse the base URL to extract hostname and port
+const parseBaseUrl = (url: string) => {
+  try {
+    const urlObj = new URL(url);
+    return {
+      hostname: urlObj.hostname,
+      port: urlObj.port || (urlObj.protocol === 'https:' ? '443' : '80'),
+      protocol: urlObj.protocol.replace(':', '')
+    };
+  } catch {
+    return {
+      hostname: 'localhost',
+      port: '3000',
+      protocol: 'http'
+    };
+  }
+};
+
+const baseUrlConfig = parseBaseUrl(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000');
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: baseUrlConfig.hostname,
+        port: baseUrlConfig.port,
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
+        hostname: baseUrlConfig.hostname,
+        port: baseUrlConfig.port,
+        pathname: '/uploads/**',
+      },
+    ],
+  },
 };
 
 export default nextConfig;
