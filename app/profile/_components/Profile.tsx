@@ -111,7 +111,7 @@ export default function Profile() {
                   <div className="relative w-24 h-24 md:w-28 md:h-28">
                     <Image
                       className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
-                      src={user?.profile && user?.profile !== "" ? `${process.env.NEXT_PUBLIC_BASE_URL}${user?.profile}` : "/user-picture.png"}
+                      src={user?.profile && user?.profile !== "" ? `${(process.env.NEXT_PUBLIC_BASE_URL || '').replace(/\/$/, '')}${user.profile.startsWith('/') ? user.profile : '/' + user.profile}` : "/user-picture.png"}
                       alt="User Profile"
                       fill
                     />
