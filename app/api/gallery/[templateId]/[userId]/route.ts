@@ -18,12 +18,12 @@ const ImageModel = models.Image || model("Image", ImageSchema);
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ templateId: string; userId: string }> }
+  { params }: { params: { templateId: string; userId: string } }
 ) {
   try {
     await connectMongoDB();
 
-    const { templateId, userId } = await params;
+    const { templateId, userId } = params;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return NextResponse.json(
@@ -58,7 +58,7 @@ export async function POST(
     const maxSize = 5 * 1024 * 1024; // 5MB
     const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
 
-    const imageDocs = [];
+    const imageDocs: any[] = [];
 
     for (const file of files) {
       if (!(file instanceof File)) continue;

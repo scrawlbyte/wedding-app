@@ -2,14 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle } from "react-icons/hi";
 import Image from "next/image";
-
-type Template = {
-  id: string;
-  name: string;
-  description: string;
-  img: string;
-  data?: any; // Include the timeline data for video rendering
-};
+import { localTemplates, Template } from "../../../public/json/templates";
 
 export default function TemplatePicker({
   onSelect,
@@ -21,159 +14,6 @@ export default function TemplatePicker({
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
 
   useEffect(() => {
-    // Use the existing templates structure but with local images
-    const localTemplates: Template[] = [
-      {
-        id: "slideshow",
-        name: "Slideshow Template",
-        description: "A basic image slideshow with zoom and fade transitions.",
-        img: "/templates/template1.jpg",
-        data: {
-          timeline: {
-            background: "#000000",
-            tracks: [
-              [
-                {
-                  asset: {
-                    type: "image",
-                    src: "/templates/template1.jpg",
-                  },
-                  start: 0,
-                  length: 3,
-                  transition: {
-                    in: "fade",
-                    out: "fade",
-                  },
-                  effect: "zoomIn",
-                  position: "center",
-                  scale: 1,
-                },
-              ],
-            ],
-          },
-          output: {
-            format: "mp4",
-            resolution: "sd",
-          },
-        }
-      },
-      {
-        id: "promo",
-        name: "Promo Template",
-        description: "Promo-style template with slide effect.",
-        img: "/templates/template2.jpg",
-        data: {
-          timeline: {
-            background: "#ffffff",
-            tracks: [
-              [
-                {
-                  asset: {
-                    type: "image",
-                    src: "/templates/template2.jpg",
-                  },
-                  start: 0,
-                  length: 4,
-                  effect: "slideRight",
-                },
-              ],
-            ],
-          },
-          output: {
-            format: "mp4",
-            resolution: "sd",
-          },
-        }
-      },
-      {
-        id: "textOverlay",
-        name: "Text Overlay Template",
-        description: "Image with a text title overlay.",
-        img: "/templates/template3.jpg",
-        data: {
-          timeline: {
-            background: "#111111",
-            tracks: [
-              [
-                {
-                  asset: {
-                    type: "image",
-                    src: "/templates/template3.jpg",
-                  },
-                  start: 0,
-                  length: 5,
-                  effect: "zoomIn",
-                },
-              ],
-              [
-                {
-                  asset: {
-                    type: "title",
-                    text: "Your Title Here",
-                    style: "minimal",
-                    size: "large",
-                    color: "#ffffff",
-                    background: "transparent",
-                  },
-                  start: 1,
-                  length: 3,
-                  position: "center",
-                },
-              ],
-            ],
-          },
-          output: {
-            format: "mp4",
-            resolution: "sd",
-          },
-        }
-      },
-      {
-        id: "quote",
-        name: "Quote Template",
-        description: "Quote card with title and author.",
-        img: "/templates/template4.jpg",
-        data: {
-          timeline: {
-            background: "#222222",
-            tracks: [
-              [
-                {
-                  asset: {
-                    type: "title",
-                    text: "\"Creativity is intelligence having fun.\"",
-                    style: "blockbuster",
-                    size: "medium",
-                    color: "#ffffff",
-                    background: "transparent",
-                  },
-                  start: 0,
-                  length: 5,
-                  position: "center",
-                },
-                {
-                  asset: {
-                    type: "title",
-                    text: "- Albert Einstein",
-                    style: "minimal",
-                    size: "small",
-                    color: "#cccccc",
-                  },
-                  start: 3,
-                  length: 2,
-                  position: "bottomRight",
-                },
-              ],
-            ],
-          },
-          output: {
-            format: "mp4",
-            resolution: "sd",
-          },
-        }
-      }
-    ];
-
     // Shuffle templates for random display
     const shuffledTemplates = localTemplates.sort(() => Math.random() - 0.5);
     setTemplates(shuffledTemplates);
@@ -192,7 +32,8 @@ export default function TemplatePicker({
           Wählt euer perfektes Template
         </h2>
         <p className="text-gray-600 max-w-2xl mx-auto">
-          Jedes Template wurde sorgfältig gestaltet, um eure Hochzeitserinnerungen perfekt zu präsentieren
+          Jedes Template wurde sorgfältig gestaltet, um eure
+          Hochzeitserinnerungen perfekt zu präsentieren
         </p>
       </div>
 
@@ -205,8 +46,11 @@ export default function TemplatePicker({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: index * 0.1 }}
             whileHover={{ scale: 1.02, y: -5 }}
-            className={`relative group cursor-pointer transition-all duration-300 ${selected === template.id ? 'ring-4 ring-amber-500 ring-offset-4' : ''
-              }`}
+            className={`relative group cursor-pointer transition-all duration-300 ${
+              selected === template.id
+                ? "ring-4 ring-amber-500 ring-offset-4"
+                : ""
+            }`}
             onMouseEnter={() => setHoveredTemplate(template.id)}
             onMouseLeave={() => setHoveredTemplate(null)}
           >
@@ -312,12 +156,13 @@ export default function TemplatePicker({
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleTemplateSelect(template.id)}
-                    className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${selected === template.id
-                        ? 'bg-green-500 text-white shadow-lg'
-                        : 'bg-amber-500 hover:bg-amber-600 text-white hover:shadow-lg'
-                      }`}
+                    className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${
+                      selected === template.id
+                        ? "bg-green-500 text-white shadow-lg"
+                        : "bg-amber-500 hover:bg-amber-600 text-white hover:shadow-lg"
+                    }`}
                   >
-                    {selected === template.id ? 'Ausgewählt' : 'Auswählen'}
+                    {selected === template.id ? "Ausgewählt" : "Auswählen"}
                   </motion.button>
                 </div>
               </div>
