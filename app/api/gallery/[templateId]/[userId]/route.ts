@@ -107,6 +107,7 @@ export async function POST(
     );
   }
 }
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ templateId: string; userId: string }> }

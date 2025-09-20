@@ -45,6 +45,7 @@ export async function PUT(request: NextRequest) {
       const uniqueFileName = `${Date.now()}-${file.name}`;
       filePath = `/uploads/${uniqueFileName}`;
       const fullPath = join(uploadDir, uniqueFileName);
+      filePath = fullPath;
       await writeFile(fullPath, buffer);
     }
     // Update user document
