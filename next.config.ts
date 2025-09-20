@@ -42,6 +42,7 @@ const nextConfig: NextConfig = {
         pathname: '/uploads/**',
       }
     ],
+    domains: [baseUrlConfig.hostname],
   },
 };
 
