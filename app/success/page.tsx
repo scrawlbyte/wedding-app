@@ -19,6 +19,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import Image from "next/image";
 import jsPDF from "jspdf";
 import qrcode from "qrcode";
+import axios from "axios";
 import { PDFTemplate } from "./components/PDFTemplate";
 
 function SuccessPageContent() {
@@ -26,7 +27,7 @@ function SuccessPageContent() {
   const userId = searchParams.get("userId") || "";
   const templateId = searchParams.get("templateId") || "";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
-  const url = `http://192.168.1.18:4300/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
+  const url = `${baseUrl}/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
   // const url = `${baseUrl}/upload-photos?templateId=${templateId}&userId=${userId}&userType=guest`;
   const qrRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
@@ -35,18 +36,51 @@ function SuccessPageContent() {
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [isGenerating, setIsGenerating] = useState(true);
   const [isSharing, setIsSharing] = useState(false);
-
-  // Wedding details (static for now, can be made dynamic later)
-  const weddingDetails = {
+  const [weddingDetails, setWeddingDetails] = useState({
     brideName: "Sarah",
     groomName: "Michael",
     marriageDate: "15. Dezember 2024",
     location: "Schloss Schönbrunn, Wien",
+  });
+  const [isLoadingWeddingData, setIsLoadingWeddingData] = useState(true);
+
+  // Fetch wedding details from API
+  const fetchWeddingDetails = async () => {
+    try {
+      setIsLoadingWeddingData(true);
+      const response = await axios.get("/api/user/marriage");
+      
+      if (response.data.success) {
+        const marriageData = response.data.data;
+        
+        // Format the date to German format
+        const formattedDate = new Date(marriageData.date).toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+
+        setWeddingDetails({
+          brideName: marriageData.brideName,
+          groomName: marriageData.groomName,
+          marriageDate: formattedDate,
+          location: marriageData.place,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching wedding details:", error);
+      // Keep default values if API fails
+    } finally {
+      setIsLoadingWeddingData(false);
+    }
   };
 
   // Generate PDF once when component loads
   useEffect(() => {
     const initializeComponent = async () => {
+      // First fetch wedding details
+      await fetchWeddingDetails();
+      
       // Wait for DOM to be ready
       await new Promise((resolve) => setTimeout(resolve, 500));
 
@@ -57,13 +91,20 @@ function SuccessPageContent() {
     initializeComponent();
   }, []);
 
+  // Regenerate PDF when wedding details change
+  useEffect(() => {
+    if (!isLoadingWeddingData) {
+      generateInitialPDF();
+    }
+  }, [weddingDetails, isLoadingWeddingData]);
+
   const generateInitialPDF = async () => {
     if (!pdfRef.current) return;
 
     try {
       setIsGenerating(true);
 
-      // Wait for everything to render
+      // Wait for wedding data to load and everything to render
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const canvas = await html2canvas(pdfRef.current, {

@@ -1,16 +1,52 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { PDFTemplate } from '../components/PDFTemplate';
 
 export default function PreviewPage() {
-  // Test data for preview
-  const testWeddingDetails = {
+  const [testWeddingDetails, setTestWeddingDetails] = useState({
     brideName: "Sarah",
     groomName: "Michael",
     marriageDate: "15. Dezember 2024",
     location: "Schloss Schönbrunn, Wien"
+  });
+  const [isLoadingWeddingData, setIsLoadingWeddingData] = useState(true);
+
+  // Fetch wedding details from API
+  const fetchWeddingDetails = async () => {
+    try {
+      setIsLoadingWeddingData(true);
+      const response = await axios.get("/api/user/marriage");
+      
+      if (response.data.success) {
+        const marriageData = response.data.data;
+        
+        // Format the date to German format
+        const formattedDate = new Date(marriageData.date).toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+
+        setTestWeddingDetails({
+          brideName: marriageData.brideName,
+          groomName: marriageData.groomName,
+          marriageDate: formattedDate,
+          location: marriageData.place,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching wedding details:", error);
+      // Keep default values if API fails
+    } finally {
+      setIsLoadingWeddingData(false);
+    }
   };
+
+  useEffect(() => {
+    fetchWeddingDetails();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
@@ -29,6 +65,15 @@ export default function PreviewPage() {
             <span>Preview Mode - No PDF Generation</span>
           </div>
         </div>
+
+        {isLoadingWeddingData && (
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center space-x-2 bg-amber-100 text-amber-800 px-4 py-2 rounded-lg">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-amber-600"></div>
+              <span>Loading wedding details...</span>
+            </div>
+          </div>
+        )}
 
         {/* PDF Template Preview */}
         <div className="flex justify-center">
