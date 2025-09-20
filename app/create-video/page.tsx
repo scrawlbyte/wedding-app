@@ -165,7 +165,7 @@ function CreateVideoContent() {
                   className="relative rounded-xl overflow-hidden shadow-lg group"
                 >
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_BASE_URL}${img.imagePath}`}
+                    src={`${img.imagePath}`}
                     alt={`gallery-${img.imagePath.split("/").pop()}`}
                     width={300}
                     height={192}
