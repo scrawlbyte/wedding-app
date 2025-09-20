@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
         port: baseUrlConfig.port,
         pathname: '/uploads/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'yourweddingfilm-f1315f85fe61.herokuapp.com',
+        port: '',
+        pathname: '/uploads/**',
+      }
     ],
   },
 };

@@ -166,7 +166,7 @@ function CreateVideoContent() {
                 >
                   <Image
                     src={`${process.env.NEXT_PUBLIC_BASE_URL}${img.imagePath}`}
-                    alt={`gallery-${img.id}`}
+                    alt={`gallery-${img.imagePath.split("/").pop()}`}
                     width={300}
                     height={192}
                     className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
