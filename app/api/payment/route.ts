@@ -19,9 +19,14 @@ export async function POST(req: Request) {
 
   const body = await req.json();
   const templateId = body.templateId;
+  const price = body.price;
 
   if (!templateId) {
     return NextResponse.json({ error: "Missing templateId" }, { status: 400 });
+  }
+
+  if (!price) {
+    return NextResponse.json({ error: "Missing price" }, { status: 400 });
   }
 
   await connectMongoDB();
@@ -43,11 +48,11 @@ export async function POST(req: Request) {
     line_items: [
       {
         price_data: {
-          currency: "eur",
+          currency: "usd",
           product_data: {
-            name: "Vorlagen-Paket",
+            name: "Wedding Video Template",
           },
-          unit_amount: 2900,
+          unit_amount: Math.round(price * 100), // Convert dollars to cents
         },
         quantity: 1,
       },

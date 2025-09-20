@@ -8,6 +8,12 @@ import { HiSparkles, HiHeart, HiStar, HiCheckCircle } from "react-icons/hi";
 
 function TemplatePage() {
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
+
+  const handleTemplateSelect = (templateId: string, price: number) => {
+    setSelectedTemplate(templateId);
+    setSelectedPrice(price);
+  };
 
   const handleConfirm = async () => {
     const res = await fetch("/api/payment", {
@@ -17,6 +23,7 @@ function TemplatePage() {
       },
       body: JSON.stringify({
         templateId: selectedTemplate,
+        price: selectedPrice,
       }),
     });
 
@@ -91,11 +98,11 @@ function TemplatePage() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="w-full max-w-6xl mx-auto"
         >
-          <TemplatePicker onSelect={setSelectedTemplate} />
+          <TemplatePicker onSelect={handleTemplateSelect} />
         </motion.div>
 
         {/* Selection Info */}
-        {selectedTemplate && (
+        {selectedTemplate && selectedPrice && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -104,7 +111,9 @@ function TemplatePage() {
           >
             <div className="inline-flex items-center space-x-2 bg-green-100 text-green-700 px-6 py-3 rounded-full">
               <HiCheckCircle className="text-xl" />
-              <span className="font-medium">Template ausgewählt! Klicke auf das Template für weitere Details.</span>
+              <span className="font-medium">
+                Template ausgewählt! Price: ${selectedPrice} - Click on the template for more details.
+              </span>
             </div>
           </motion.div>
         )}

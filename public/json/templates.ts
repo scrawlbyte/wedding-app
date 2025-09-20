@@ -3,6 +3,7 @@ export type Template = {
   name: string;
   description: string;
   img: string;
+  price: number;
   data?: any;
 };
 
@@ -12,6 +13,7 @@ export const localTemplates: Template[] = [
     name: "Slideshow Template",
     description: "A dynamic image slideshow with zoom and fade transitions.",
     img: "/templates/template1.jpg",
+    price: 34.99,
     data: {
       timeline: {
         background: "#000000",
@@ -39,6 +41,7 @@ export const localTemplates: Template[] = [
   {
     id: "promo",
     name: "Promo Template",
+    price: 44.99,
     description:
       "Promo-style template with sliding images and smooth transitions.",
     img: "/templates/template2.jpg",
@@ -71,6 +74,7 @@ export const localTemplates: Template[] = [
     name: "Text Overlay Template",
     description: "Image slideshow with an animated text title overlay.",
     img: "/templates/template3.jpg",
+    price: 54.99,
     data: {
       timeline: {
         background: "#111111",
@@ -104,6 +108,7 @@ export const localTemplates: Template[] = [
     name: "Quote Template",
     description: "Quote card with animated title and author text.",
     img: "/templates/template4.jpg",
+    price: 64.99,
     data: {
       timeline: {
         background: "#222222",

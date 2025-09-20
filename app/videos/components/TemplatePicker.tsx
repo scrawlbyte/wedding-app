@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle } from "react-icons/hi";
+import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle, HiX, HiCurrencyDollar } from "react-icons/hi";
 import Image from "next/image";
 import { localTemplates, Template } from "../../../public/json/templates";
 
 export default function TemplatePicker({
   onSelect,
 }: {
-  onSelect: (templateId: string) => void;
+  onSelect: (templateId: string, price: number) => void;
 }) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
 
   useEffect(() => {
     // Shuffle templates for random display
@@ -21,7 +23,23 @@ export default function TemplatePicker({
 
   const handleTemplateSelect = (templateId: string) => {
     setSelected(templateId);
-    onSelect(templateId);
+    const template = templates.find(t => t.id === templateId);
+    if (template) {
+      setSelectedTemplate(template);
+      setShowConfirmation(true);
+    }
+  };
+
+  const handleConfirmSelection = () => {
+    if (selectedTemplate) {
+      onSelect(selectedTemplate.id, selectedTemplate.price);
+      setShowConfirmation(false);
+    }
+  };
+
+  const handleCancelSelection = () => {
+    setShowConfirmation(false);
+    setSelectedTemplate(null);
   };
 
   return (
@@ -119,6 +137,15 @@ export default function TemplatePicker({
                     {template.id}
                   </span>
                 </div>
+
+                {/* Price Badge */}
+                <div className="absolute top-4 right-4">
+                  <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-1 border-2 border-white/20">
+                    {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
+                    <HiCurrencyDollar className="text-lg font-bold" />
+                    <span className="font-bold text-xl">{template.price}</span>
+                  </div>
+                </div>
               </div>
 
               {/* Content Section */}
@@ -127,12 +154,19 @@ export default function TemplatePicker({
                   <h3 className="text-xl font-bold text-gray-800 group-hover:text-amber-600 transition-colors duration-200">
                     {template.name}
                   </h3>
-                  <div className="flex items-center space-x-1 text-amber-500">
-                    <HiStar className="text-sm" />
-                    <HiStar className="text-sm" />
-                    <HiStar className="text-sm" />
-                    <HiStar className="text-sm" />
-                    <HiStar className="text-sm" />
+                  <div className="text-right">
+                    <div className="flex items-center space-x-1 text-amber-500 mb-1">
+                      <HiStar className="text-sm" />
+                      <HiStar className="text-sm" />
+                      <HiStar className="text-sm" />
+                      <HiStar className="text-sm" />
+                      <HiStar className="text-sm" />
+                    </div>
+                    <div className="flex items-center space-x-1 text-green-600">
+                      {/* <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Price</span> */}
+                      <HiCurrencyDollar className="text-lg font-bold" />
+                      <span className="font-bold text-xl">{template.price}</span>
+                    </div>
                   </div>
                 </div>
 
@@ -193,6 +227,100 @@ export default function TemplatePicker({
           </motion.button>
         </motion.div>
       )}
+
+      {/* Confirmation Popup */}
+      <AnimatePresence>
+        {showConfirmation && selectedTemplate && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-md bg-black/50"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 border border-amber-100"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-gray-800">
+                  Template bestätigen
+                </h3>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={handleCancelSelection}
+                  className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                >
+                  <HiX className="text-2xl" />
+                </motion.button>
+              </div>
+
+              {/* Template Preview */}
+              <div className="mb-6">
+                <div className="relative h-32 overflow-hidden rounded-xl mb-4">
+                  <Image
+                    src={selectedTemplate.img}
+                    alt={selectedTemplate.name}
+                    width={300}
+                    height={128}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-2 right-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center space-x-1 border border-white/20">
+                    {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
+                    <HiCurrencyDollar className="text-sm font-bold" />
+                    <span className="font-bold text-base">{selectedTemplate.price}</span>
+                  </div>
+                </div>
+                
+                <div className="text-center">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-2">
+                    {selectedTemplate.name}
+                  </h4>
+                  <p className="text-gray-600 text-sm mb-3">
+                    {selectedTemplate.description}
+                  </p>
+                  
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border-2 border-green-200">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-gray-700 font-semibold text-lg">Total Price:</span>
+                      <div className="flex items-center space-x-1 text-green-600">
+                        <HiCurrencyDollar className="text-2xl font-bold" />
+                        <span className="font-bold text-3xl">{selectedTemplate.price}</span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 text-center font-medium">
+                      This amount will be charged for creating your wedding video
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleCancelSelection}
+                  className="flex-1 py-3 px-4 rounded-xl bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition-colors duration-200"
+                >
+                  Abbrechen
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleConfirmSelection}
+                  className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-600 hover:to-orange-600 transition-all duration-200 shadow-lg hover:shadow-xl"
+                >
+                  Bestätigen
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
