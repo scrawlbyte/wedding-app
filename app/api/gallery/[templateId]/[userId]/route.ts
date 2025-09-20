@@ -1,9 +1,8 @@
-import { writeFile, mkdir } from "fs/promises";
 import { NextRequest, NextResponse } from "next/server";
-import { join } from "path";
 import { connectMongoDB } from "../../../../../lib/mongodb";
 import mongoose, { Schema, model, models } from "mongoose";
-import User from "../../../../../models/User"; // ✅ import User model
+import User from "../../../../../models/User";
+import cloudinary from "../../../../../lib/cloudinary";
 
 const ImageSchema = new Schema(
   {
@@ -51,12 +50,8 @@ export async function POST(
       );
     }
 
-    // ✅ Ensure upload dir
-    const uploadDir = join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    const allowedTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif"];
 
     const imageDocs: any[] = [];
 
@@ -77,17 +72,31 @@ export async function POST(
         );
       }
 
-      // ✅ Save file to /public/uploads
-      const buffer = new Uint8Array(await file.arrayBuffer());
-      const uniqueFileName = `${Date.now()}-${file.name}`;
-      const filePath = `/uploads/${uniqueFileName}`;
-      const fullPath = join(uploadDir, uniqueFileName);
-      await writeFile(fullPath, buffer);
+      // Convert file to buffer for Cloudinary upload
+      const byteData = await file.arrayBuffer();
+      const buffer = Buffer.from(byteData);
+      
+      // Create unique filename for Cloudinary
+      const timestamp = Date.now();
+      const sanitizedFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, "-");
+      const fileName = `gallery-${templateId}-${userId}-${timestamp}-${sanitizedFileName}`;
+      
+      // Upload to Cloudinary
+      const result = await cloudinary.uploader.upload(
+        `data:${file.type};base64,${buffer.toString("base64")}`,
+        {
+          folder: "wedding_gallery",
+          public_id: fileName,
+          resource_type: "image",
+          quality: "auto",
+          format: "jpg",
+        }
+      );
 
       imageDocs.push({
         userId: user._id,
         templateId,
-        imagePath: filePath,
+        imagePath: result.secure_url,
       });
     }
 

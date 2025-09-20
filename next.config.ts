@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
         hostname: 'yourweddingfilm-f1315f85fe61.herokuapp.com',
         port: '',
         pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+        port: '',
+        pathname: '/**',
       }
     ],
     domains: [baseUrlConfig.hostname],
