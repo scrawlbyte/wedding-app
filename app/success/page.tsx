@@ -15,7 +15,7 @@ import {
   HiHeart,
   HiSparkles,
 } from "react-icons/hi";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaDownload } from "react-icons/fa";
 import Image from "next/image";
 import jsPDF from "jspdf";
 import qrcode from "qrcode";
@@ -49,10 +49,11 @@ function SuccessPageContent() {
     try {
       setIsLoadingWeddingData(true);
       const response = await axios.get("/api/user/marriage");
+      console.log("API Response:", response.data);
       
-      if (response.data.success) {
+      if (response.data.success && response.data.data) {
         const marriageData = response.data.data;
-        
+
         // Format the date to German format
         const formattedDate = new Date(marriageData.date).toLocaleDateString('de-DE', {
           day: '2-digit',
@@ -60,15 +61,30 @@ function SuccessPageContent() {
           year: 'numeric'
         });
 
-        setWeddingDetails({
+        const updatedWeddingDetails = {
+          brideName: marriageData.brideName,
+          groomName: marriageData.groomName,
+          marriageDate: formattedDate,
+          location: marriageData.place,
+        };
+
+        console.log("Updated wedding details:", updatedWeddingDetails);
+        setWeddingDetails(updatedWeddingDetails);
+
+        // Generate PDF directly
+        generateInitialPDF({
           brideName: marriageData.brideName,
           groomName: marriageData.groomName,
           marriageDate: formattedDate,
           location: marriageData.place,
         });
+      } else {
+        console.log("No marriage data found, using default values");
+        // Keep default values if no data found
       }
     } catch (error) {
       console.error("Error fetching wedding details:", error);
+      console.log("API call failed, using default wedding details");
       // Keep default values if API fails
     } finally {
       setIsLoadingWeddingData(false);
@@ -80,12 +96,9 @@ function SuccessPageContent() {
     const initializeComponent = async () => {
       // First fetch wedding details
       await fetchWeddingDetails();
-      
+
       // Wait for DOM to be ready
       await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // Generate PDF directly
-      generateInitialPDF();
     };
 
     initializeComponent();
@@ -94,11 +107,11 @@ function SuccessPageContent() {
   // Regenerate PDF when wedding details change
   useEffect(() => {
     if (!isLoadingWeddingData) {
-      generateInitialPDF();
+      generateInitialPDF(weddingDetails);
     }
   }, [weddingDetails, isLoadingWeddingData]);
 
-  const generateInitialPDF = async () => {
+  const generateInitialPDF = async (weddingDetails: any) => {
     if (!pdfRef.current) return;
 
     try {
@@ -160,14 +173,21 @@ function SuccessPageContent() {
     }
   };
 
-  const shareMessage = (url: string, bride: string, groom: string) => `
-    🎉 ${bride} & ${groom} haben einen QR-Code mit dir geteilt!
-    
-    📸 Scanne den QR-Code oder klicke auf den Link, um deine Hochzeitsfotos hochzuladen:
+  const shareMessage = (url: string, bride: string, groom: string, qrImageUrl?: string) => `
+🎉 *${bride} & ${groom}* laden dich zu ihrem Hochzeitsalbum ein!
 
-    🔗 ${url}
+📸 *So funktioniert's:*
+• Scanne den QR-Code unten
+• Oder klicke auf den Link
+• Lade deine Fotos hoch
+• Erstelle dein eigenes Video
 
-    💝 Werde Teil der gemeinsamen Erinnerung!`;
+🔗 *Link:* ${url}
+
+${qrImageUrl ? `📱 *QR-Code:* ${qrImageUrl}` : ''}
+
+💝 *Werde Teil der gemeinsamen Erinnerung!*
+✨ Teilen, Erstellen, Erleben ✨`;
 
   async function blobFromRef(ref: React.RefObject<HTMLDivElement | null>) {
     if (!ref.current) return null;
@@ -186,7 +206,7 @@ function SuccessPageContent() {
   const handleWhatsAppShare = async () => {
     try {
       setShowSuccess(false);
-      
+
       // Get QR code as blob
       const qrBlob = await blobFromRef(qrRef);
       if (!qrBlob) {
@@ -214,42 +234,95 @@ function SuccessPageContent() {
         throw new Error(uploadData.message || "Upload failed");
       }
 
-      // Create WhatsApp message with QR image URL
       const qrImageUrl = uploadData.qrImageUrl;
-      const msg = shareMessage(
+
+      // Debug: Log the wedding details being used
+      console.log("WhatsApp Share - Using wedding details:", weddingDetails);
+
+      // Create enhanced WhatsApp message
+      const enhancedMessage = shareMessage(
         url,
         weddingDetails.brideName,
-        weddingDetails.groomName
+        weddingDetails.groomName,
+        qrImageUrl
       );
 
-      // Add QR image URL to the message
-      const messageWithQR = `${msg}\n\n📱 Scan this QR code to upload the images and create your own wedding album:\n${qrImageUrl}`;
-
-      // Try Web Share API first (mobile)
+      // Try Web Share API first (mobile) - this can share images
       if ("share" in navigator && "canShare" in navigator) {
         try {
-          await navigator.share({
-            text: messageWithQR,
-            title: "Your Wedding Album",
+          // Create a file from the blob for sharing
+          const qrFile = new File([qrBlob], `wedding-qr-${weddingDetails.brideName}-${weddingDetails.groomName}.png`, {
+            type: 'image/png'
           });
-          setShowSuccess(true);
-          setTimeout(() => setShowSuccess(false), 3000);
-          return;
+
+          // Check if we can share files
+          if (navigator.canShare && navigator.canShare({ files: [qrFile] })) {
+            await navigator.share({
+              text: enhancedMessage,
+              title: `${weddingDetails.brideName} & ${weddingDetails.groomName} Wedding Album`,
+              files: [qrFile]
+            });
+            setShowSuccess(true);
+            setTimeout(() => setShowSuccess(false), 3000);
+            return;
+          } else {
+            // Fallback to text only
+            await navigator.share({
+              text: enhancedMessage,
+              title: `${weddingDetails.brideName} & ${weddingDetails.groomName} Wedding Album`,
+            });
+            setShowSuccess(true);
+            setTimeout(() => setShowSuccess(false), 3000);
+            return;
+          }
         } catch (e) {
           console.log("Web Share failed, falling back to WhatsApp Web...", e);
         }
       }
 
-      // Fallback: Open WhatsApp Web with message
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(messageWithQR)}`;
-      window.open(waUrl, "_blank");
+      // Enhanced WhatsApp Web sharing with better message structure
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(enhancedMessage)}`;
       
+      // Open in new tab
+      const newWindow = window.open(waUrl, "_blank", "width=600,height=600");
+      
+      if (!newWindow) {
+        // Fallback if popup blocked
+        window.location.href = waUrl;
+      }
+
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
-      
+
     } catch (error) {
       console.error("WhatsApp share error:", error);
       alert("Failed to share on WhatsApp. Please try again.");
+    }
+  };
+
+  const handleDownloadQR = async () => {
+    try {
+      const qrBlob = await blobFromRef(qrRef);
+      if (!qrBlob) {
+        alert("QR code not available. Please try again.");
+        return;
+      }
+
+      // Create download link
+      const url = URL.createObjectURL(qrBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `wedding-qr-${weddingDetails.brideName}-${weddingDetails.groomName}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (error) {
+      console.error("Download error:", error);
+      alert("Download failed. Please try again.");
     }
   };
 
@@ -427,6 +500,58 @@ function SuccessPageContent() {
             </motion.div>
           )}
 
+          {/* Wedding Details Display */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-6"
+          >
+            <h3 className="text-lg font-semibold text-gray-800 mb-3 text-center">
+              📋 Ihre Hochzeitsdetails
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="text-center">
+                <span className="text-gray-600">👰 Braut:</span>
+                <span className="ml-2 font-semibold text-gray-800">{weddingDetails.brideName}</span>
+              </div>
+              <div className="text-center">
+                <span className="text-gray-600">🤵 Bräutigam:</span>
+                <span className="ml-2 font-semibold text-gray-800">{weddingDetails.groomName}</span>
+              </div>
+              <div className="text-center">
+                <span className="text-gray-600">📅 Datum:</span>
+                <span className="ml-2 font-semibold text-gray-800">{weddingDetails.marriageDate}</span>
+              </div>
+              <div className="text-center">
+                <span className="text-gray-600">📍 Ort:</span>
+                <span className="ml-2 font-semibold text-gray-800">{weddingDetails.location}</span>
+              </div>
+            </div>
+            {(weddingDetails.brideName === "Sarah" || weddingDetails.groomName === "Michael") && (
+              <div className="mt-3 p-3 bg-yellow-100 border border-yellow-300 rounded-lg">
+                <p className="text-yellow-800 text-sm text-center">
+                  ⚠️ <strong>Standard-Daten verwendet.</strong> Bitte aktualisieren Sie Ihre Hochzeitsdetails in den Einstellungen.
+                </p>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Sharing Instructions */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="text-center mb-6"
+          >
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">
+              Teilen Sie Ihren QR-Code
+            </h3>
+            <p className="text-gray-600 text-sm">
+              Wählen Sie eine der folgenden Optionen, um Ihren QR-Code mit Gästen zu teilen
+            </p>
+          </motion.div>
+
           {/* WhatsApp Share Button */}
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -440,9 +565,20 @@ function SuccessPageContent() {
             ) : (
               <>
                 <FaWhatsapp className="text-2xl" />
-                <span>Per Whats app</span>
+                <span>Per WhatsApp teilen</span>
               </>
             )}
+          </motion.button>
+
+          {/* Download QR Button */}
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleDownloadQR}
+            className="w-full py-4 bg-blue-500 hover:bg-blue-600 text-white text-lg font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center space-x-3"
+          >
+            <FaDownload className="text-2xl" />
+            <span>QR-Code herunterladen</span>
           </motion.button>
 
           {/* Print Button */}

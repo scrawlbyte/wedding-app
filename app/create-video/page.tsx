@@ -22,7 +22,7 @@ function CreateVideoContent() {
     message: string;
   }>({ type: null, message: '' });
   const [renderingProgress, setRenderingProgress] = useState<string>('');
-  
+
   const videoRef = useRef<HTMLDivElement>(null);
 
   const searchParams = useSearchParams();
@@ -40,9 +40,9 @@ function CreateVideoContent() {
   // Scroll to video function
   const scrollToVideo = () => {
     if (videoRef.current) {
-      videoRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
+      videoRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
       });
     }
   };
@@ -50,7 +50,7 @@ function CreateVideoContent() {
   // Download video function
   const downloadVideo = async () => {
     if (!videoUrl) return;
-    
+
     try {
       const response = await fetch(videoUrl);
       const blob = await response.blob();
@@ -130,7 +130,7 @@ function CreateVideoContent() {
 
       while (status !== "done" && status !== "failed" && attempts < maxAttempts) {
         setRenderingProgress(`Rendering in progress... (${attempts + 1}/${maxAttempts})`);
-        
+
         const check = await fetch("/api/render-status", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -144,12 +144,12 @@ function CreateVideoContent() {
           setVideoUrl(url);
           setRenderingProgress('Video rendering completed!');
           showNotification('success', 'Video successfully generated! Please preview the video below.');
-          
+
           // Auto-scroll to video after a short delay
           setTimeout(() => {
             scrollToVideo();
           }, 1000);
-          
+
           break;
         } else if (status === "failed") {
           throw new Error("Video rendering failed");
@@ -190,11 +190,10 @@ function CreateVideoContent() {
             exit={{ opacity: 0, y: -50 }}
             className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4"
           >
-            <div className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${
-              notification.type === 'success' 
-                ? 'bg-green-500/90 text-white border-green-400' 
-                : 'bg-red-500/90 text-white border-red-400'
-            }`}>
+            <div className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${notification.type === 'success'
+              ? 'bg-green-500/90 text-white border-green-400'
+              : 'bg-red-500/90 text-white border-red-400'
+              }`}>
               {notification.type === 'success' ? (
                 <HiCheckCircle className="text-xl flex-shrink-0" />
               ) : (
@@ -238,11 +237,10 @@ function CreateVideoContent() {
               onClick={() => setActiveTab(tab.key as "album" | "stock")}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
-                activeTab === tab.key
-                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                  : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
-              }`}
+              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${activeTab === tab.key
+                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
@@ -272,49 +270,48 @@ function CreateVideoContent() {
                   <span className="font-semibold">{images.length} {images.length === 1 ? 'Image' : 'Images'} Selected</span>
                 </motion.div>
               </div>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8 }}
-              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
-            >
-              <AnimatePresence>
-                {images.map((img, index) => (
-                <motion.div
-                  key={img.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  transition={{ duration: 0.6, delay: index * 0.05 }}
-                  whileHover={{ scale: 1.05 }}
-                  className="relative rounded-xl overflow-hidden shadow-lg group"
-                >
-                  <Image
-                    src={`${img.imagePath}`}
-                    alt={`gallery-${img.imagePath.split("/").pop()}`}
-                    width={300}
-                    height={192}
-                    className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
-                  />
-                  
-                  {/* Remove Button */}
-                  <motion.button
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileHover={{ opacity: 1, scale: 1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => removeImage(img.id)}
-                    className="absolute top-2 right-2 bg-red-500/90 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-0 group-hover:opacity-100"
-                    title="Remove image from gallery"
-                  >
-                    <HiX className="text-lg" />
-                  </motion.button>
-                  
-                  {/* Image Overlay on Hover */}
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-                </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8 }}
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
+              >
+                <AnimatePresence>
+                  {images.map((img, index) => (
+                    <motion.div
+                      key={img.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.6, delay: index * 0.05 }}
+                      whileHover={{ scale: 1.05 }}
+                      className="relative rounded-xl overflow-hidden shadow-lg group"
+                    >
+                      <Image
+                        src={`${img.imagePath}`}
+                        alt={`gallery-${img.imagePath.split("/").pop()}`}
+                        width={300}
+                        height={192}
+                        className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
+                      />
+
+                      {/* Remove Button */}
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => removeImage(img.id)}
+                        className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-30 hover:opacity-100 z-10"
+                        title="Remove image from gallery"
+                      >
+                        <HiX className="text-lg font-bold" />
+                      </motion.button>
+
+                      {/* Image Overlay on Hover */}
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
             </>
           ) : (
             <p className="text-center text-white/70">Keine Bilder gefunden</p>
@@ -331,19 +328,18 @@ function CreateVideoContent() {
           <button
             onClick={handleCreateVideo}
             disabled={rendering || images.length === 0}
-            className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
-              rendering || images.length === 0 
-                ? 'opacity-50 cursor-not-allowed' 
-                : 'hover:scale-105 hover:shadow-xl'
-            }`}
+            className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${rendering || images.length === 0
+              ? 'opacity-50 cursor-not-allowed'
+              : 'hover:scale-105 hover:shadow-xl'
+              }`}
           >
             {rendering ? (
               <div className="flex items-center space-x-3">
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                <span>Creating Video...</span>
+                <span>Generiere Video...</span>
               </div>
             ) : (
-              "Create Video"
+              "Generiere Video"
             )}
           </button>
 
@@ -386,8 +382,8 @@ function CreateVideoContent() {
             </div>
 
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-              <video 
-                controls 
+              <video
+                controls
                 className="w-full rounded-xl shadow-2xl mb-6"
                 poster=""
               >
