@@ -125,10 +125,10 @@ function VideoRendersPage() {
         <p>No video renders found.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-gray-800 rounded-xl overflow-hidden">
+          <table className="min-w-full bg-gray-800 capitalize rounded-xl overflow-hidden">
             <thead className="bg-gray-700">
               <tr>
-                <th className="px-4 py-2 text-left">Template ID</th>
+                <th className="px-4 py-2 text-left">Template Name</th>
                 <th className="px-4 py-2 text-left">Status</th>
                 <th className="px-4 py-2 text-left">Video URL</th>
                 <th className="px-4 py-2 text-left">Created At</th>

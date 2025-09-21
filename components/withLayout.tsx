@@ -1,18 +1,19 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { FaHome, FaVideo } from "react-icons/fa";
-import { TbPhotoSquareRounded } from "react-icons/tb";
-import { FcInvite } from "react-icons/fc";
 import { FaRegCircleUser } from "react-icons/fa6";
 import { MdOutlineSegment } from "react-icons/md";
-import { HiHome, HiPhotograph, HiVideoCamera, HiTemplate } from "react-icons/hi";
+import {
+  HiHome,
+  HiPhotograph,
+  HiVideoCamera,
+  HiTemplate,
+} from "react-icons/hi";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import axios from "axios";
-
 import React from "react";
 import Navbar from "./vertical-navbar";
 
@@ -33,6 +34,7 @@ export function withLayout<T extends object>(
         if (session) {
           try {
             const response = await axios.get("/api/user");
+            localStorage.setItem("userId", response.data.user._id);
             setUser(response.data.user);
           } catch (error) {
             console.error("Error fetching user:", error);
@@ -52,25 +54,25 @@ export function withLayout<T extends object>(
         path: "/home",
         icon: <HiHome className="text-2xl" />,
         label: "Home",
-        activeIcon: <HiHome className="text-2xl" />
+        activeIcon: <HiHome className="text-2xl" />,
       },
       {
         path: "/album",
         icon: <HiPhotograph className="text-2xl" />,
         label: "Album",
-        activeIcon: <HiPhotograph className="text-2xl" />
+        activeIcon: <HiPhotograph className="text-2xl" />,
       },
       {
         path: "/template",
         icon: <HiTemplate className="text-2xl" />,
         label: "Templates",
-        activeIcon: <HiTemplate className="text-2xl" />
+        activeIcon: <HiTemplate className="text-2xl" />,
       },
       {
         path: "/videos",
         icon: <HiVideoCamera className="text-2xl" />,
         label: "Videos",
-        activeIcon: <HiVideoCamera className="text-2xl" />
+        activeIcon: <HiVideoCamera className="text-2xl" />,
       },
     ];
 
@@ -90,9 +92,7 @@ export function withLayout<T extends object>(
             className="relative p-2 cursor-pointer"
             onClick={() => setShowNavbar(true)}
           >
-            <MdOutlineSegment
-              className="text-xl sm:text-2xl text-amber-700 hover:text-amber-800 transition-colors duration-200"
-            />
+            <MdOutlineSegment className="text-xl sm:text-2xl text-amber-700 hover:text-amber-800 transition-colors duration-200" />
           </motion.div>
 
           {/* Profile Picture */}
@@ -123,7 +123,8 @@ export function withLayout<T extends object>(
 
         <main
           className="overflow-hidden pt-16"
-          style={{ minHeight: "calc(100vh - 80px)" }}>
+          style={{ minHeight: "calc(100vh - 80px)" }}
+        >
           <WrappedComponent {...props} />
         </main>
 
@@ -131,7 +132,12 @@ export function withLayout<T extends object>(
         <motion.nav
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, type: "spring", stiffness: 100, delay: 0.1 }}
+          transition={{
+            duration: 0.6,
+            type: "spring",
+            stiffness: 100,
+            delay: 0.1,
+          }}
           className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-2 z-40"
         >
           <div className="flex justify-around px-4">
@@ -159,23 +165,25 @@ export function withLayout<T extends object>(
                   {/* Icon */}
                   <motion.div
                     animate={{
-                      scale: isActive ? 1.1 : 1
+                      scale: isActive ? 1.1 : 1,
                     }}
                     transition={{ duration: 0.2 }}
-                    className={`text-2xl transition-colors duration-200 ${isActive
-                      ? 'text-amber-500'
-                      : 'text-gray-500 group-hover:text-gray-700'
-                      }`}
+                    className={`text-2xl transition-colors duration-200 ${
+                      isActive
+                        ? "text-amber-500"
+                        : "text-gray-500 group-hover:text-gray-700"
+                    }`}
                   >
                     {icon}
                   </motion.div>
 
                   {/* Label */}
                   <motion.span
-                    className={`mt-1.5 font-medium transition-colors duration-200 ${isActive
-                      ? 'text-amber-500 font-semibold'
-                      : 'text-gray-500 group-hover:text-gray-700'
-                      }`}
+                    className={`mt-1.5 font-medium transition-colors duration-200 ${
+                      isActive
+                        ? "text-amber-500 font-semibold"
+                        : "text-gray-500 group-hover:text-gray-700"
+                    }`}
                   >
                     {label}
                   </motion.span>

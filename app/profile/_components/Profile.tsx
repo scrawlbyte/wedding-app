@@ -19,7 +19,6 @@ import Loader from "../../loader/page";
 
 export default function Profile() {
   const [popupVisible, setPopupVisible] = useState(false);
-  const [loader, setLoader] = useState(false);
   const [user, setUser] = useState({} as any);
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -34,7 +33,6 @@ export default function Profile() {
     const fetchUser = async () => {
       try {
         const response = await axios.get("/api/user");
-        console.log("response.data.user", response.data.user);
         setUser(response.data.user);
       } catch (error) {
         console.error("Error fetching user:", error);
@@ -111,7 +109,11 @@ export default function Profile() {
                   <div className="relative w-24 h-24 md:w-28 md:h-28">
                     <Image
                       className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
-                      src={user?.profile && user?.profile !== "" ? user.profile : "/user-picture.png"}
+                      src={
+                        user?.profile && user?.profile !== ""
+                          ? user.profile
+                          : "/user-picture.png"
+                      }
                       alt="User Profile"
                       fill
                     />
