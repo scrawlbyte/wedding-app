@@ -6,11 +6,12 @@ import {
   HiUser,
   HiHeart,
   HiLogout,
-  HiInformationCircle
+  HiInformationCircle,
 } from "react-icons/hi";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import { useState } from "react";
+import { FaVideo } from "react-icons/fa";
 
 interface NavbarProps {
   isVisible: boolean;
@@ -36,7 +37,7 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
       onClick: () => {
         router.push("/profile");
         onClose();
-      }
+      },
     },
     {
       icon: <HiHeart className="text-xl" />,
@@ -45,7 +46,7 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
         // TODO: Create wedding info form page
         router.push("/wedding-info");
         onClose();
-      }
+      },
     },
     {
       icon: <HiInformationCircle className="text-xl" />,
@@ -53,8 +54,16 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
       onClick: () => {
         router.push("/short-notice");
         onClose();
-      }
-    }
+      },
+    },
+    {
+      icon: <FaVideo className="text-xl" />,
+      label: "Videos",
+      onClick: () => {
+        router.push("/video-history");
+        onClose();
+      },
+    },
   ];
 
   return (
@@ -173,7 +182,8 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
 
                       {/* Message */}
                       <p className="text-gray-600 text-sm mb-6">
-                        Are you sure you want to logout? You&apos;ll need to sign in again to access your account.
+                        Are you sure you want to logout? You&apos;ll need to
+                        sign in again to access your account.
                       </p>
 
                       {/* Buttons */}

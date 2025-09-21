@@ -3,11 +3,20 @@ import { useState, useEffect, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiPhotograph, HiCollection, HiSparkles, HiDownload, HiExternalLink, HiCheckCircle, HiExclamationCircle, HiX } from "react-icons/hi";
+import {
+  HiPhotograph,
+  HiCollection,
+  HiSparkles,
+  HiDownload,
+  HiExternalLink,
+  HiCheckCircle,
+  HiExclamationCircle,
+  HiX,
+} from "react-icons/hi";
 import Image from "next/image";
 
 type GalleryImage = {
-  id: string;
+  _id: string;
   imagePath: string;
 };
 
@@ -18,10 +27,10 @@ function CreateVideoContent() {
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [notification, setNotification] = useState<{
-    type: 'success' | 'error' | null;
+    type: "success" | "error" | null;
     message: string;
-  }>({ type: null, message: '' });
-  const [renderingProgress, setRenderingProgress] = useState<string>('');
+  }>({ type: null, message: "" });
+  const [renderingProgress, setRenderingProgress] = useState<string>("");
 
   const videoRef = useRef<HTMLDivElement>(null);
 
@@ -30,10 +39,10 @@ function CreateVideoContent() {
   const userId = searchParams.get("userId") || "";
 
   // Show notification function
-  const showNotification = (type: 'success' | 'error', message: string) => {
+  const showNotification = (type: "success" | "error", message: string) => {
     setNotification({ type, message });
     setTimeout(() => {
-      setNotification({ type: null, message: '' });
+      setNotification({ type: null, message: "" });
     }, 5000);
   };
 
@@ -41,8 +50,8 @@ function CreateVideoContent() {
   const scrollToVideo = () => {
     if (videoRef.current) {
       videoRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
+        behavior: "smooth",
+        block: "center",
       });
     }
   };
@@ -55,7 +64,7 @@ function CreateVideoContent() {
       const response = await fetch(videoUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `wedding-video-${templateId}-${Date.now()}.mp4`;
       document.body.appendChild(a);
@@ -63,21 +72,28 @@ function CreateVideoContent() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (error) {
-      console.error('Download failed:', error);
-      showNotification('error', 'Download failed. Please try again.');
+      console.error("Download failed:", error);
+      showNotification("error", "Download failed. Please try again.");
     }
   };
 
   // Preview in new tab function
   const previewInNewTab = () => {
     if (!videoUrl) return;
-    window.open(videoUrl, '_blank');
+    window.open(videoUrl, "_blank");
   };
 
   // Remove image function
-  const removeImage = (imageId: string) => {
-    setImages(prevImages => prevImages.filter(img => img.id !== imageId));
-    showNotification('success', 'Image removed from gallery');
+  const removeImage = (imageId: string | number) => {
+    setImages((prevImages) => {
+      const updated = prevImages.filter(
+        (img) => String(img._id) !== String(imageId)
+      );
+
+      return updated;
+    });
+
+    showNotification("success", "Image removed from gallery");
   };
 
   // Fetch images
@@ -90,7 +106,7 @@ function CreateVideoContent() {
         setImages(data.images || []);
       } catch (err) {
         console.error("Error fetching images:", err);
-        showNotification('error', 'Failed to load images');
+        showNotification("error", "Failed to load images");
       } finally {
         setLoading(false);
       }
@@ -102,16 +118,16 @@ function CreateVideoContent() {
     try {
       setRendering(true);
       setVideoUrl(null);
-      setRenderingProgress('Preparing video creation...');
+      setRenderingProgress("Preparing video creation...");
 
       const fileUrls = images.map((img) => img.imagePath);
 
       // 1. Start render
-      setRenderingProgress('Sending request to video service...');
+      setRenderingProgress("Sending request to video service...");
       const res = await fetch("/api/create-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: fileUrls, templateId }),
+        body: JSON.stringify({ files: fileUrls, templateId, userId }),
       });
 
       const data = await res.json();
@@ -122,14 +138,20 @@ function CreateVideoContent() {
 
       if (!renderId) throw new Error("No renderId returned from Shotstack");
 
-      setRenderingProgress('Video is being rendered...');
+      setRenderingProgress("Video is being rendered...");
       let status = "queued";
       let url = null;
       let attempts = 0;
       const maxAttempts = 60; // 5 minutes max
 
-      while (status !== "done" && status !== "failed" && attempts < maxAttempts) {
-        setRenderingProgress(`Rendering in progress... (${attempts + 1}/${maxAttempts})`);
+      while (
+        status !== "done" &&
+        status !== "failed" &&
+        attempts < maxAttempts
+      ) {
+        setRenderingProgress(
+          `Rendering in progress... (${attempts + 1}/${maxAttempts})`
+        );
 
         const check = await fetch("/api/render-status", {
           method: "POST",
@@ -142,8 +164,11 @@ function CreateVideoContent() {
 
         if (status === "done") {
           setVideoUrl(url);
-          setRenderingProgress('Video rendering completed!');
-          showNotification('success', 'Video successfully generated! Please preview the video below.');
+          setRenderingProgress("Video rendering completed!");
+          showNotification(
+            "success",
+            "Video successfully generated! Please preview the video below."
+          );
 
           // Auto-scroll to video after a short delay
           setTimeout(() => {
@@ -164,8 +189,11 @@ function CreateVideoContent() {
       }
     } catch (err: any) {
       console.error("Video creation error:", err);
-      showNotification('error', err.message || 'Video creation failed. Please try again.');
-      setRenderingProgress('');
+      showNotification(
+        "error",
+        err.message || "Video creation failed. Please try again."
+      );
+      setRenderingProgress("");
     } finally {
       setRendering(false);
     }
@@ -190,11 +218,14 @@ function CreateVideoContent() {
             exit={{ opacity: 0, y: -50 }}
             className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4"
           >
-            <div className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${notification.type === 'success'
-              ? 'bg-green-500/90 text-white border-green-400'
-              : 'bg-red-500/90 text-white border-red-400'
-              }`}>
-              {notification.type === 'success' ? (
+            <div
+              className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${
+                notification.type === "success"
+                  ? "bg-green-500/90 text-white border-green-400"
+                  : "bg-red-500/90 text-white border-red-400"
+              }`}
+            >
+              {notification.type === "success" ? (
                 <HiCheckCircle className="text-xl flex-shrink-0" />
               ) : (
                 <HiExclamationCircle className="text-xl flex-shrink-0" />
@@ -237,10 +268,11 @@ function CreateVideoContent() {
               onClick={() => setActiveTab(tab.key as "album" | "stock")}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${activeTab === tab.key
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
-                }`}
+              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                activeTab === tab.key
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                  : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+              }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
@@ -253,9 +285,7 @@ function CreateVideoContent() {
           {loading ? (
             <div className="flex flex-col items-center space-y-4">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
-              <p className="text-center text-white/70">
-                Loading images...
-              </p>
+              <p className="text-center text-white/70">Loading images...</p>
             </div>
           ) : images.length > 0 ? (
             <>
@@ -267,7 +297,10 @@ function CreateVideoContent() {
                   className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full border border-white/20"
                 >
                   <HiPhotograph className="text-lg" />
-                  <span className="font-semibold">{images.length} {images.length === 1 ? 'Image' : 'Images'} Selected</span>
+                  <span className="font-semibold">
+                    {images.length} {images.length === 1 ? "Image" : "Images"}{" "}
+                    Selected
+                  </span>
                 </motion.div>
               </div>
               <motion.div
@@ -279,7 +312,7 @@ function CreateVideoContent() {
                 <AnimatePresence>
                   {images.map((img, index) => (
                     <motion.div
-                      key={img.id}
+                      key={img._id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.8 }}
@@ -299,7 +332,7 @@ function CreateVideoContent() {
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        onClick={() => removeImage(img.id)}
+                        onClick={() => removeImage(img._id)}
                         className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-30 hover:opacity-100 z-10"
                         title="Remove image from gallery"
                       >
@@ -328,10 +361,11 @@ function CreateVideoContent() {
           <button
             onClick={handleCreateVideo}
             disabled={rendering || images.length === 0}
-            className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${rendering || images.length === 0
-              ? 'opacity-50 cursor-not-allowed'
-              : 'hover:scale-105 hover:shadow-xl'
-              }`}
+            className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
+              rendering || images.length === 0
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:scale-105 hover:shadow-xl"
+            }`}
           >
             {rendering ? (
               <div className="flex items-center space-x-3">
@@ -433,7 +467,13 @@ function CreateVideoContent() {
 
 function CreateVideo() {
   return (
-    <Suspense fallback={<div className="w-full min-h-screen flex items-center justify-center"><div className="text-white text-xl">Loading...</div></div>}>
+    <Suspense
+      fallback={
+        <div className="w-full min-h-screen flex items-center justify-center">
+          <div className="text-white text-xl">Loading...</div>
+        </div>
+      }
+    >
       <CreateVideoContent />
     </Suspense>
   );
