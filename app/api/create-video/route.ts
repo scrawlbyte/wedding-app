@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
 
-    const { files, templateId, userId } = await req.json();
+    const { files, templateId, userId, ratio } = await req.json();
 
     if (!userId) {
       return NextResponse.json(
@@ -50,6 +50,9 @@ export async function POST(req: NextRequest) {
     const domain = process.env.NEXT_PUBLIC_BASE_URL;
     const payload = JSON.parse(JSON.stringify(template.data));
     payload.timeline.tracks = [];
+
+    payload.output = payload.output || {};
+    payload.output.aspectRatio = ratio || "16:9";
 
     payload.timeline.tracks.push({
       clips: files.map((file: string, index: number) => {
@@ -94,7 +97,7 @@ export async function POST(req: NextRequest) {
               color: clipTemplate.asset.color,
             },
             start: 0,
-            length: files.length * (clipTemplate.length || 3), // span all images
+            length: files.length * (clipTemplate.length || 3),
             transition: clipTemplate.transition || { in: "fade", out: "fade" },
             position: clipTemplate.position || "center",
             effect: clipTemplate.effect || "zoomIn",
@@ -122,6 +125,7 @@ export async function POST(req: NextRequest) {
         userId,
         templateId,
         renderId: shotstackData.response.id,
+        ratio: ratio || "16:9",
       });
     }
 

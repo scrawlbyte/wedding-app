@@ -26,6 +26,7 @@ function CreateVideoContent() {
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
   const [notification, setNotification] = useState<{
     type: "success" | "error" | null;
     message: string;
@@ -38,7 +39,7 @@ function CreateVideoContent() {
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
 
-  // Show notification function
+  // Notification handler
   const showNotification = (type: "success" | "error", message: string) => {
     setNotification({ type, message });
     setTimeout(() => {
@@ -46,20 +47,14 @@ function CreateVideoContent() {
     }, 5000);
   };
 
-  // Scroll to video function
   const scrollToVideo = () => {
     if (videoRef.current) {
-      videoRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      videoRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 
-  // Download video function
   const downloadVideo = async () => {
     if (!videoUrl) return;
-
     try {
       const response = await fetch(videoUrl);
       const blob = await response.blob();
@@ -77,7 +72,6 @@ function CreateVideoContent() {
     }
   };
 
-  // Preview in new tab function
   const previewInNewTab = () => {
     if (!videoUrl) return;
     window.open(videoUrl, "_blank");
@@ -96,7 +90,7 @@ function CreateVideoContent() {
     showNotification("success", "Image removed from gallery");
   };
 
-  // Fetch images
+  // Fetch images from API
   useEffect(() => {
     const fetchImages = async () => {
       try {
@@ -122,12 +116,16 @@ function CreateVideoContent() {
 
       const fileUrls = images.map((img) => img.imagePath);
 
-      // 1. Start render
       setRenderingProgress("Sending request to video service...");
       const res = await fetch("/api/create-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: fileUrls, templateId, userId }),
+        body: JSON.stringify({
+          files: fileUrls,
+          templateId,
+          ratio: aspectRatio,
+          userId,
+        }),
       });
 
       const data = await res.json();
@@ -135,14 +133,13 @@ function CreateVideoContent() {
         throw new Error(data.message || "Error creating video");
 
       const renderId = data.data?.response?.id;
-
       if (!renderId) throw new Error("No renderId returned from Shotstack");
 
       setRenderingProgress("Video is being rendered...");
       let status = "queued";
       let url = null;
       let attempts = 0;
-      const maxAttempts = 60; // 5 minutes max
+      const maxAttempts = 60; // ~5 min
 
       while (
         status !== "done" &&
@@ -167,21 +164,16 @@ function CreateVideoContent() {
           setRenderingProgress("Video rendering completed!");
           showNotification(
             "success",
-            "Video successfully generated! Please preview the video below."
+            "Video successfully generated! Please preview below."
           );
-
-          // Auto-scroll to video after a short delay
-          setTimeout(() => {
-            scrollToVideo();
-          }, 1000);
-
+          setTimeout(() => scrollToVideo(), 1000);
           break;
         } else if (status === "failed") {
           throw new Error("Video rendering failed");
         }
 
         attempts++;
-        await new Promise((r) => setTimeout(r, 5000)); // wait 5s
+        await new Promise((r) => setTimeout(r, 5000));
       }
 
       if (attempts >= maxAttempts) {
@@ -201,15 +193,14 @@ function CreateVideoContent() {
 
   return (
     <div className="w-full min-h-screen relative overflow-hidden">
-      {/* Background Image */}
+      {/* Background */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/gallerybanner.png')" }}
       />
-      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/70" />
 
-      {/* Notification */}
+      {/* Notifications */}
       <AnimatePresence>
         {notification.type && (
           <motion.div
@@ -221,9 +212,9 @@ function CreateVideoContent() {
             <div
               className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${
                 notification.type === "success"
-                  ? "bg-green-500/90 text-white border-green-400"
-                  : "bg-red-500/90 text-white border-red-400"
-              }`}
+                  ? "bg-green-500/90 border-green-400"
+                  : "bg-red-500/90 border-red-400"
+              } text-white`}
             >
               {notification.type === "success" ? (
                 <HiCheckCircle className="text-xl flex-shrink-0" />
@@ -327,8 +318,6 @@ function CreateVideoContent() {
                         height={192}
                         className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
                       />
-
-                      {/* Remove Button */}
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
@@ -351,13 +340,24 @@ function CreateVideoContent() {
           )}
         </div>
 
-        {/* Create Video Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mt-8 flex flex-col items-center space-y-4"
-        >
+        <div className="mt-10 flex flex-col items-center space-y-5">
+          <div className="flex space-x-4">
+            {["16:9", "9:16"].map((ratio) => (
+              <motion.button
+                key={ratio}
+                whileHover={{ scale: 1.05 }}
+                onClick={() => setAspectRatio(ratio as "16:9" | "9:16")}
+                className={`px-6 py-2 rounded-xl font-semibold text-sm shadow-md ${
+                  aspectRatio === ratio
+                    ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
+                    : "bg-white/20 text-white/70 hover:bg-white/30"
+                }`}
+              >
+                {ratio}
+              </motion.button>
+            ))}
+          </div>
+
           <button
             onClick={handleCreateVideo}
             disabled={rendering || images.length === 0}
@@ -395,7 +395,7 @@ function CreateVideoContent() {
               </div>
             </motion.div>
           )}
-        </motion.div>
+        </div>
 
         {/* Video Preview */}
         {videoUrl && (
