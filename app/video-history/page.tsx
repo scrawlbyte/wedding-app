@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   HiDownload,
@@ -33,7 +33,7 @@ function VideoRendersPage() {
     setTimeout(() => setNotification({ type: null, message: "" }), 5000);
   };
 
-  const fetchRenders = async () => {
+  const fetchRenders = useCallback(async () => {
     try {
       setLoading(true);
       const userId = localStorage.getItem("userId");
@@ -53,7 +53,7 @@ function VideoRendersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const deleteRender = async (id: string) => {
     if (!confirm("Are you sure you want to delete this render?")) return;
@@ -90,7 +90,7 @@ function VideoRendersPage() {
 
   useEffect(() => {
     fetchRenders();
-  }, []);
+  }, [fetchRenders]);
 
   return (
     <div className="min-h-screen p-6 bg-white/80 text-white">

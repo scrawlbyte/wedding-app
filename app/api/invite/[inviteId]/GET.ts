@@ -3,11 +3,13 @@ import { connectMongoDB } from "../../../../lib/mongodb";
 import Invite from "../../../../models/Invite";
 import User from "../../../../models/User";
 
-export async function GET(req: NextRequest, context:any) {
-  
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ inviteId: string }> }
+) {
   try {
     await connectMongoDB();  
-  const  inviteId  =await context.params.inviteId;  
+    const { inviteId } = await context.params;  
  
     const invite = await Invite.findOne({ inviteId }); 
     const user = await User.findOne({ _id: invite.inviterUserId }).select("firstName lastName");

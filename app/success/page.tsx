@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, Suspense, useState, useEffect } from "react";
+import React, { useRef, Suspense, useState, useEffect, useCallback } from "react";
 import QRCode from "react-qr-code";
 import { withLayout } from "../../components/withLayout";
 import { useSearchParams } from "next/navigation";
@@ -45,7 +45,7 @@ function SuccessPageContent() {
   const [isLoadingWeddingData, setIsLoadingWeddingData] = useState(true);
 
   // Fetch wedding details from API
-  const fetchWeddingDetails = async () => {
+  const fetchWeddingDetails = useCallback(async () => {
     try {
       setIsLoadingWeddingData(true);
       const response = await axios.get("/api/user/marriage");
@@ -89,7 +89,7 @@ function SuccessPageContent() {
     } finally {
       setIsLoadingWeddingData(false);
     }
-  };
+  }, []);
 
   // Generate PDF once when component loads
   useEffect(() => {
@@ -102,7 +102,7 @@ function SuccessPageContent() {
     };
 
     initializeComponent();
-  }, []);
+  }, [fetchWeddingDetails]);
 
   // Regenerate PDF when wedding details change
   useEffect(() => {
