@@ -1,9 +1,29 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { connectMongoDB } from "../../../lib/mongodb";
+import User from "../../../models/User";
 import { localTemplates } from "../../../public/json/templates";
+import VideoRender from "../../../models/VideoRenderer";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const { files, templateId } = await req.json();
+    await connectMongoDB();
+
+    const { files, templateId, userId, ratio } = await req.json();
+
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, message: "UserId is required" },
+        { status: 400 }
+      );
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 }
+      );
+    }
 
     if (!templateId) {
       return NextResponse.json(
@@ -30,6 +50,9 @@ export async function POST(req: Request) {
     const domain = process.env.NEXT_PUBLIC_BASE_URL;
     const payload = JSON.parse(JSON.stringify(template.data));
     payload.timeline.tracks = [];
+
+    payload.output = payload.output || {};
+    payload.output.aspectRatio = ratio || "16:9";
 
     payload.timeline.tracks.push({
       clips: files.map((file: string, index: number) => {
@@ -74,7 +97,7 @@ export async function POST(req: Request) {
               color: clipTemplate.asset.color,
             },
             start: 0,
-            length: files.length * (clipTemplate.length || 3), // span all images
+            length: files.length * (clipTemplate.length || 3),
             transition: clipTemplate.transition || { in: "fade", out: "fade" },
             position: clipTemplate.position || "center",
             effect: clipTemplate.effect || "zoomIn",
@@ -96,11 +119,21 @@ export async function POST(req: Request) {
     );
 
     const shotstackData = await shotstackRes.json();
+
+    if (shotstackData?.response?.id) {
+      await VideoRender.create({
+        userId,
+        templateId,
+        renderId: shotstackData.response.id,
+        ratio: ratio || "16:9",
+      });
+    }
+
     return NextResponse.json({ success: true, data: shotstackData });
-  } catch (err) {
+  } catch (err: any) {
     console.error("Shotstack render error:", err);
     return NextResponse.json(
-      { success: false, message: "Error rendering video" },
+      { success: false, message: err.message || "Error rendering video" },
       { status: 500 }
     );
   }

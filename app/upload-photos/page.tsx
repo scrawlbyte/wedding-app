@@ -1,6 +1,6 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState, Suspense } from "react";
+import { useRef, useState, Suspense, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,7 +10,6 @@ import {
   HiCheckCircle,
   HiX,
 } from "react-icons/hi";
-import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
 
 function UploadPhotosContent() {
@@ -26,6 +25,13 @@ function UploadPhotosContent() {
 
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
+
+  useEffect(() => {
+    if (userId) {
+      localStorage.removeItem("userId");
+      localStorage.setItem("userId", userId);
+    }
+  }, [userId]);
 
   /** File selection handlers */
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -290,7 +296,13 @@ function UploadPhotosContent() {
 
 function UploadPhotos() {
   return (
-    <Suspense fallback={<div className="w-full min-h-screen flex items-center justify-center"><div className="text-white text-xl">Loading...</div></div>}>
+    <Suspense
+      fallback={
+        <div className="w-full min-h-screen flex items-center justify-center">
+          <div className="text-white text-xl">Loading...</div>
+        </div>
+      }
+    >
       <UploadPhotosContent />
     </Suspense>
   );

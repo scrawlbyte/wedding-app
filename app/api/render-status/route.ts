@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
+import { connectMongoDB } from "../../../lib/mongodb";
+import VideoRender from "../../../models/VideoRenderer";
 
 export async function POST(req: Request) {
   try {
     const { renderId } = await req.json();
+
+    if (!renderId) {
+      return NextResponse.json(
+        { success: false, message: "renderId is required" },
+        { status: 400 }
+      );
+    }
 
     const res = await fetch(
       `${process.env.SHOTSTACK_API_URL}/render/${renderId}`,
@@ -13,13 +22,31 @@ export async function POST(req: Request) {
     );
 
     const data = await res.json();
-    console.log({ data });
+
+    await connectMongoDB();
+
+    const status = data?.response?.status || "error";
+    const url = data?.response?.url || "";
+
+    await VideoRender.findOneAndUpdate(
+      { renderId },
+      {
+        status,
+        videoUrl: url,
+      },
+      { new: true }
+    );
+
     return NextResponse.json({
-      status: data.response?.status,
-      url: data.response?.url,
+      success: true,
+      status,
+      url,
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error("Shotstack status error:", err);
-    return NextResponse.json({ status: "error", url: null });
+    return NextResponse.json(
+      { success: false, status: "error", url: null, message: err.message },
+      { status: 500 }
+    );
   }
 }
