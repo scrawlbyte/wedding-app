@@ -4,16 +4,17 @@ import mongoose, { Schema, model, models } from "mongoose";
 import User from "../../../../../models/User";
 import cloudinary from "../../../../../lib/cloudinary";
 
-const ImageSchema = new Schema(
+const MediaSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     templateId: { type: String, required: true },
-    imagePath: { type: String, required: true },
+    mediaPath: { type: String, required: true },
+    mediaType: { type: String, enum: ["image", "video"], required: true },
   },
   { timestamps: true }
 );
 
-const ImageModel = models.Image || model("Image", ImageSchema);
+const MediaModel = models.Media || model("Media", MediaSchema);
 
 export async function POST(
   request: NextRequest,
@@ -31,7 +32,6 @@ export async function POST(
       );
     }
 
-    // ✅ Ensure user exists
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json(
@@ -50,66 +50,81 @@ export async function POST(
       );
     }
 
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif"];
+    const maxImageSize = 5 * 1024 * 1024;
+    const maxVideoSize = 100 * 1024 * 1024;
+    const allowedImageTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/jpg",
+      "image/gif",
+    ];
+    const allowedVideoTypes = [
+      "video/mp4",
+      "video/mov",
+      "video/webm",
+      "video/avi",
+    ];
 
-    const imageDocs: any[] = [];
+    const mediaDocs: any[] = [];
 
     for (const file of files) {
       if (!(file instanceof File)) continue;
 
-      // ✅ Validate file
-      if (!allowedTypes.includes(file.type)) {
+      const isImage = allowedImageTypes.includes(file.type);
+      const isVideo = allowedVideoTypes.includes(file.type);
+
+      if (!isImage && !isVideo) {
         return NextResponse.json(
           { success: false, message: `Invalid file type: ${file.type}` },
           { status: 400 }
         );
       }
-      if (file.size > maxSize) {
+
+      if (isImage && file.size > maxImageSize) {
         return NextResponse.json(
           { success: false, message: `${file.name} exceeds 5MB limit` },
           { status: 400 }
         );
       }
 
-      // Convert file to buffer for Cloudinary upload
-      const byteData = await file.arrayBuffer();
-      const buffer = Buffer.from(byteData);
-      
-      // Create unique filename for Cloudinary
+      if (isVideo && file.size > maxVideoSize) {
+        return NextResponse.json(
+          { success: false, message: `${file.name} exceeds 100MB limit` },
+          { status: 400 }
+        );
+      }
+
+      const buffer = Buffer.from(await file.arrayBuffer());
       const timestamp = Date.now();
       const sanitizedFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, "-");
-      const fileName = `gallery-${templateId}-${userId}-${timestamp}-${sanitizedFileName}`;
-      
-      // Upload to Cloudinary
+      const fileName = `media-${templateId}-${userId}-${timestamp}-${sanitizedFileName}`;
+
       const result = await cloudinary.uploader.upload(
         `data:${file.type};base64,${buffer.toString("base64")}`,
         {
           folder: "wedding_gallery",
           public_id: fileName,
-          resource_type: "image",
-          quality: "auto",
-          format: "jpg",
+          resource_type: isVideo ? "video" : "image",
         }
       );
 
-      imageDocs.push({
+      mediaDocs.push({
         userId: user._id,
         templateId,
-        imagePath: result.secure_url,
+        mediaPath: result.secure_url,
+        mediaType: isVideo ? "video" : "image",
       });
     }
 
-    // ✅ Save all docs in one go
-    const insertedDocs = await ImageModel.insertMany(imageDocs);
+    const inserted = await MediaModel.insertMany(mediaDocs);
 
     return NextResponse.json({
       success: true,
-      message: "Images uploaded successfully",
-      images: insertedDocs,
+      message: "Media uploaded successfully",
+      media: inserted,
     });
   } catch (error: any) {
-    console.error("Error uploading images:", error);
+    console.error("Upload error:", error);
     return NextResponse.json(
       { success: false, message: error.message },
       { status: 500 }
@@ -133,7 +148,6 @@ export async function GET(
       );
     }
 
-    // ✅ Ensure user exists
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json(
@@ -142,14 +156,13 @@ export async function GET(
       );
     }
 
-    // ✅ Fetch images for this user + template
-    const images = await ImageModel.find({ userId, templateId }).sort({
+    const media = await MediaModel.find({ userId, templateId }).sort({
       createdAt: -1,
     });
 
-    return NextResponse.json({ success: true, images });
+    return NextResponse.json({ success: true, media });
   } catch (error: any) {
-    console.error("Error fetching images:", error);
+    console.error("Fetch error:", error);
     return NextResponse.json(
       { success: false, message: error.message },
       { status: 500 }

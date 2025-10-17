@@ -15,18 +15,22 @@ import {
 } from "react-icons/hi";
 import Image from "next/image";
 
-type GalleryImage = {
+type GalleryMedia = {
   _id: string;
-  imagePath: string;
+  mediaPath: string;
+  mediaType: "image" | "video";
 };
 
 function CreateVideoContent() {
   const [activeTab, setActiveTab] = useState<"album" | "stock">("album");
-  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [media, setMedia] = useState<GalleryMedia[]>([]);
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
+  const [selectedType, setSelectedType] = useState<"all" | "image" | "video">(
+    "all"
+  );
   const [notification, setNotification] = useState<{
     type: "success" | "error" | null;
     message: string;
@@ -39,18 +43,18 @@ function CreateVideoContent() {
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
 
-  // Notification handler
+  // Notifications
   const showNotification = (type: "success" | "error", message: string) => {
     setNotification({ type, message });
-    setTimeout(() => {
-      setNotification({ type: null, message: "" });
-    }, 5000);
+    setTimeout(() => setNotification({ type: null, message: "" }), 5000);
   };
 
-  const scrollToVideo = () => {
-    if (videoRef.current) {
-      videoRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+  const scrollToVideo = () =>
+    videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const removeMedia = (mediaId: string | number) => {
+    setMedia((prev) => prev.filter((m) => String(m._id) !== String(mediaId)));
+    showNotification("success", "Item removed from gallery");
   };
 
   const downloadVideo = async () => {
@@ -77,35 +81,22 @@ function CreateVideoContent() {
     window.open(videoUrl, "_blank");
   };
 
-  // Remove image function
-  const removeImage = (imageId: string | number) => {
-    setImages((prevImages) => {
-      const updated = prevImages.filter(
-        (img) => String(img._id) !== String(imageId)
-      );
-
-      return updated;
-    });
-
-    showNotification("success", "Image removed from gallery");
-  };
-
-  // Fetch images from API
+  // Fetch media
   useEffect(() => {
-    const fetchImages = async () => {
+    const fetchMedia = async () => {
       try {
         setLoading(true);
         const res = await fetch(`/api/gallery/${templateId}/${userId}`);
         const data = await res.json();
-        setImages(data.images || []);
+        setMedia(data.media || []);
       } catch (err) {
-        console.error("Error fetching images:", err);
-        showNotification("error", "Failed to load images");
+        console.error("Error fetching media:", err);
+        showNotification("error", "Failed to load gallery");
       } finally {
         setLoading(false);
       }
     };
-    fetchImages();
+    fetchMedia();
   }, [templateId, userId]);
 
   const handleCreateVideo = async () => {
@@ -114,18 +105,30 @@ function CreateVideoContent() {
       setVideoUrl(null);
       setRenderingProgress("Preparing video creation...");
 
-      const fileUrls = images.map((img) => img.imagePath);
+      const selectedMedia = media.filter(
+        (m) => selectedType === "all" || m.mediaType === selectedType
+      );
+      if (selectedMedia.length === 0) {
+        showNotification(
+          "error",
+          `No ${
+            selectedType === "all" ? "media" : selectedType + "s"
+          } selected.`
+        );
+        setRendering(false);
+        return;
+      }
+
+      const files = selectedMedia.map((m) => ({
+        mediaPath: m.mediaPath,
+        mediaType: m.mediaType,
+      }));
 
       setRenderingProgress("Sending request to video service...");
       const res = await fetch("/api/create-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          files: fileUrls,
-          templateId,
-          ratio: aspectRatio,
-          userId,
-        }),
+        body: JSON.stringify({ files, templateId, ratio: aspectRatio, userId }),
       });
 
       const data = await res.json();
@@ -139,7 +142,7 @@ function CreateVideoContent() {
       let status = "queued";
       let url = null;
       let attempts = 0;
-      const maxAttempts = 60; // ~5 min
+      const maxAttempts = 60;
 
       while (
         status !== "done" &&
@@ -149,7 +152,6 @@ function CreateVideoContent() {
         setRenderingProgress(
           `Rendering in progress... (${attempts + 1}/${maxAttempts})`
         );
-
         const check = await fetch("/api/render-status", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -176,20 +178,20 @@ function CreateVideoContent() {
         await new Promise((r) => setTimeout(r, 5000));
       }
 
-      if (attempts >= maxAttempts) {
+      if (attempts >= maxAttempts)
         throw new Error("Video rendering timeout. Please try again.");
-      }
     } catch (err: any) {
       console.error("Video creation error:", err);
-      showNotification(
-        "error",
-        err.message || "Video creation failed. Please try again."
-      );
+      showNotification("error", err.message || "Video creation failed.");
       setRenderingProgress("");
     } finally {
       setRendering(false);
     }
   };
+
+  const filteredMedia = media.filter(
+    (m) => selectedType === "all" || m.mediaType === selectedType
+  );
 
   return (
     <div className="w-full min-h-screen relative overflow-hidden">
@@ -227,7 +229,6 @@ function CreateVideoContent() {
         )}
       </AnimatePresence>
 
-      {/* Content */}
       <div className="relative z-10 w-full min-h-screen flex flex-col items-center px-6 py-6">
         {/* Heading */}
         <motion.div
@@ -250,23 +251,19 @@ function CreateVideoContent() {
 
         {/* Tabs */}
         <div className="flex space-x-4 mb-12">
-          {[
-            { key: "album", label: "Album", icon: <HiPhotograph /> },
-            { key: "stock", label: "Stock", icon: <HiCollection /> },
-          ].map((tab) => (
+          {["all", "image", "video"].map((type) => (
             <motion.button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as "album" | "stock")}
+              key={type}
+              onClick={() => setSelectedType(type as "all" | "image" | "video")}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
-                activeTab === tab.key
-                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                  : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+              className={`px-6 py-3 rounded-xl font-semibold text-white shadow-md ${
+                selectedType === type
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500"
+                  : "bg-white/20 text-white/70 hover:bg-white/30"
               }`}
             >
-              {tab.icon}
-              <span>{tab.label}</span>
+              {type === "all" ? "All" : type === "image" ? "Images" : "Videos"}
             </motion.button>
           ))}
         </div>
@@ -276,67 +273,58 @@ function CreateVideoContent() {
           {loading ? (
             <div className="flex flex-col items-center space-y-4">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
-              <p className="text-center text-white/70">Loading images...</p>
+              <p className="text-center text-white/70">Loading media...</p>
             </div>
-          ) : images.length > 0 ? (
-            <>
-              {/* Image Counter */}
-              <div className="text-center mb-6">
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full border border-white/20"
-                >
-                  <HiPhotograph className="text-lg" />
-                  <span className="font-semibold">
-                    {images.length} {images.length === 1 ? "Image" : "Images"}{" "}
-                    Selected
-                  </span>
-                </motion.div>
-              </div>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8 }}
-                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
-              >
-                <AnimatePresence>
-                  {images.map((img, index) => (
-                    <motion.div
-                      key={img._id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.6, delay: index * 0.05 }}
-                      whileHover={{ scale: 1.05 }}
-                      className="relative rounded-xl overflow-hidden shadow-lg group"
-                    >
+          ) : filteredMedia.length > 0 ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8 }}
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
+            >
+              <AnimatePresence>
+                {filteredMedia.map((item, index) => (
+                  <motion.div
+                    key={item._id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.6, delay: index * 0.05 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="relative rounded-xl overflow-hidden shadow-lg group"
+                  >
+                    {item.mediaType === "image" ? (
                       <Image
-                        src={`${img.imagePath}`}
-                        alt={`gallery-${img.imagePath.split("/").pop()}`}
+                        src={item.mediaPath}
+                        alt={`media-${item._id}`}
                         width={300}
                         height={192}
                         className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
                       />
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => removeImage(img._id)}
-                        className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-30 hover:opacity-100 z-10"
-                        title="Remove image from gallery"
-                      >
-                        <HiX className="text-lg font-bold" />
-                      </motion.button>
-
-                      {/* Image Overlay on Hover */}
-                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-            </>
+                    ) : (
+                      <video
+                        src={item.mediaPath}
+                        className="w-full h-48 object-cover rounded-xl"
+                        controls
+                      />
+                    )}
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => removeMedia(item._id)}
+                      className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-30 hover:opacity-100 z-10"
+                      title="Remove image from gallery"
+                    >
+                      <HiX className="text-lg font-bold" />
+                    </motion.button>
+                    {/* Image Overlay on Hover */}
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           ) : (
-            <p className="text-center text-white/70">Keine Bilder gefunden</p>
+            <p className="text-center text-white/70">Keine Medien gefunden</p>
           )}
         </div>
 
@@ -360,9 +348,9 @@ function CreateVideoContent() {
 
           <button
             onClick={handleCreateVideo}
-            disabled={rendering || images.length === 0}
+            disabled={rendering || filteredMedia.length === 0}
             className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
-              rendering || images.length === 0
+              rendering || filteredMedia.length === 0
                 ? "opacity-50 cursor-not-allowed"
                 : "hover:scale-105 hover:shadow-xl"
             }`}
