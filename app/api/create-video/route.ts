@@ -50,36 +50,45 @@ export async function POST(req: NextRequest) {
     const domain = process.env.NEXT_PUBLIC_BASE_URL;
     const payload = JSON.parse(JSON.stringify(template.data));
     payload.timeline.tracks = [];
-
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
 
+    // Add media clips using frontend-provided mediaType
     payload.timeline.tracks.push({
-      clips: files.map((file: string, index: number) => {
-        const templateClip = template.data.timeline.tracks.find((t: any) =>
-          t.clips.some((clip: any) => clip.asset.type === "image")
-        )?.clips[0] || {
-          length: 3,
-          transition: { in: "fade", out: "fade" },
-          effect: "zoomIn",
-        };
+      clips: files
+        .filter((f: any) => f?.mediaPath && f?.mediaType) // ensure both are provided
+        .map((fileObj: any, index: number) => {
+          const { mediaPath, mediaType } = fileObj;
 
-        return {
-          asset: {
-            type: "image",
-            src: file.startsWith("http") ? file : `${domain}${file}`,
-          },
-          start: index * (templateClip.length || 3),
-          length: templateClip.length || 3,
-          transition: templateClip.transition || { in: "fade", out: "fade" },
-          effect: templateClip.effect || "zoomIn",
-          fit: templateClip.fit || "cover",
-          position: templateClip.position || "center",
-          scale: templateClip.scale || 1,
-        };
-      }),
+          const type = mediaType; // now fully controlled by frontend
+
+          const templateClip = template.data.timeline.tracks.find((t: any) =>
+            t.clips.some((clip: any) => clip.asset.type === type)
+          )?.clips[0] || {
+            length: type === "image" ? 3 : 5,
+            transition: { in: "fade", out: "fade" },
+            effect: "zoomIn",
+          };
+
+          return {
+            asset: {
+              type,
+              src: mediaPath.startsWith("http")
+                ? mediaPath
+                : `${domain}${mediaPath}`,
+            },
+            start: index * (templateClip.length || (type === "image" ? 3 : 5)),
+            length: templateClip.length || (type === "image" ? 3 : 5),
+            transition: templateClip.transition || { in: "fade", out: "fade" },
+            effect: templateClip.effect || "zoomIn",
+            fit: templateClip.fit || "cover",
+            position: templateClip.position || "center",
+            scale: templateClip.scale || 1,
+          };
+        }),
     });
 
+    // Title track
     const titleTrackTemplate = template.data.timeline.tracks.find((t: any) =>
       t.clips.some((clip: any) => clip.asset.type === "title")
     );
@@ -106,6 +115,7 @@ export async function POST(req: NextRequest) {
         ],
       });
     }
+
     const shotstackRes = await fetch(
       `${process.env.SHOTSTACK_API_URL}/render`,
       {

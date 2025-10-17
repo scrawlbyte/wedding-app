@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   HiCamera,
   HiPhotograph,
-  HiUpload,
   HiCheckCircle,
   HiX,
 } from "react-icons/hi";
@@ -50,7 +49,7 @@ function UploadPhotosContent() {
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  /** ✅ Real Upload Logic (from old code) */
+  /** Upload Logic */
   const handleUpload = async () => {
     if (!selectedFiles.length) return;
     setIsUploading(true);
@@ -82,7 +81,7 @@ function UploadPhotosContent() {
     }
   };
 
-  /** Helpers for UI clicks */
+  /** UI click helpers */
   const handleGalleryClick = () => fileInputRef.current?.click();
   const handleCameraClick = () => cameraInputRef.current?.click();
 
@@ -126,7 +125,7 @@ function UploadPhotosContent() {
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
           >
-            Foto-Upload ✨
+            Foto & Video Upload ✨
           </motion.h1>
           <motion.p
             className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed px-4 drop-shadow-lg"
@@ -134,7 +133,7 @@ function UploadPhotosContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Teile deine schönsten Hochzeitsfotos mit der Braut und dem
+            Teile deine schönsten Hochzeitsfotos und Videos mit der Braut und dem
             Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto!
           </motion.p>
         </motion.div>
@@ -166,45 +165,29 @@ function UploadPhotosContent() {
                   Aus Galerie auswählen
                 </h3>
                 <p className="text-white/90 text-base sm:text-lg">
-                  Wähle Fotos aus deiner Fotogalerie aus
+                  Wähle Fotos oder Videos aus deiner Galerie aus
                 </p>
               </div>
             </div>
           </motion.div>
 
-          {/* Instagram + Camera */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-            {/* Instagram (disabled) */}
-            {/* <motion.div className="group bg-gradient-to-r from-pink-500/20 to-purple-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-pink-300/30 cursor-not-allowed opacity-80">
-              <div className="flex items-center space-x-4">
-                <FaInstagram className="text-2xl sm:text-3xl text-white" />
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold text-white mb-1">
-                    Von Instagram importieren
-                  </h3>
-                  <p className="text-white/90 text-sm">Bald verfügbar</p>
-                </div>
+          {/* Camera */}
+          <motion.div
+            whileHover={{ scale: 1.03, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCameraClick}
+            className="group bg-gradient-to-r from-blue-500/20 to-teal-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-blue-300/30 cursor-pointer"
+          >
+            <div className="flex items-center space-x-4">
+              <HiCamera className="text-2xl sm:text-3xl text-white" />
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-white mb-1">
+                  Foto aufnehmen
+                </h3>
+                <p className="text-white/90 text-sm">Mache ein neues Foto</p>
               </div>
-            </motion.div> */}
-
-            {/* Camera */}
-            <motion.div
-              whileHover={{ scale: 1.03, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={handleCameraClick}
-              className="group bg-gradient-to-r from-blue-500/20 to-teal-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-blue-300/30 cursor-pointer"
-            >
-              <div className="flex items-center space-x-4">
-                <HiCamera className="text-2xl sm:text-3xl text-white" />
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold text-white mb-1">
-                    Foto aufnehmen
-                  </h3>
-                  <p className="text-white/90 text-sm">Mache ein neues Foto</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </motion.div>
 
         {/* Selected Files Preview */}
@@ -215,7 +198,7 @@ function UploadPhotosContent() {
             className="w-full max-w-4xl mt-8"
           >
             <h3 className="text-xl font-semibold text-white mb-4 text-center">
-              Ausgewählte Fotos ({selectedFiles.length})
+              Ausgewählte Dateien ({selectedFiles.length})
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -226,13 +209,21 @@ function UploadPhotosContent() {
                   className="relative group"
                 >
                   <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                    <Image
-                      src={URL.createObjectURL(file)}
-                      alt={`Selected ${index + 1}`}
-                      width={200}
-                      height={200}
-                      className="w-full h-full object-cover"
-                    />
+                    {file.type.startsWith("image/") ? (
+                      <Image
+                        src={URL.createObjectURL(file)}
+                        alt={`Selected ${index + 1}`}
+                        width={200}
+                        height={200}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <video
+                        src={URL.createObjectURL(file)}
+                        controls
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    )}
                   </div>
                   <button
                     onClick={() => removeFile(index)}
@@ -252,7 +243,7 @@ function UploadPhotosContent() {
               disabled={isUploading}
               className="w-full mt-6 py-4 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white text-lg font-semibold rounded-2xl shadow-lg"
             >
-              {isUploading ? "Wird hochgeladen..." : "Fotos hochladen"}
+              {isUploading ? "Wird hochgeladen..." : "Dateien hochladen"}
             </motion.button>
           </motion.div>
         )}
@@ -260,7 +251,7 @@ function UploadPhotosContent() {
         {/* Hidden Inputs */}
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
           multiple
           ref={fileInputRef}
           onChange={handleFileChange}
@@ -268,7 +259,7 @@ function UploadPhotosContent() {
         />
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
           capture="environment"
           ref={cameraInputRef}
           onChange={handleCameraCapture}
@@ -286,7 +277,9 @@ function UploadPhotosContent() {
             className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center space-x-2"
           >
             <HiCheckCircle className="text-xl" />
-            <span className="font-medium">Fotos erfolgreich hochgeladen!</span>
+            <span className="font-medium">
+              Dateien erfolgreich hochgeladen!
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
