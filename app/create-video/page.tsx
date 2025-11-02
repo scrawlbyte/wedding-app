@@ -17,7 +17,7 @@ import {
 import Image from "next/image";
 import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
 
-type GalleryImage = {
+type GalleryMedia = {
   _id: string;
   imagePath: string;
   userId?: string;
@@ -26,12 +26,15 @@ type GalleryImage = {
 
 function CreateVideoContent() {
   const [activeTab, setActiveTab] = useState<"album" | "stock">("album");
-  const [allImages, setAllImages] = useState<GalleryImage[]>([]);
+  const [allImages, setAllImages] = useState<GalleryMedia[]>([]);
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
+  const [selectedType, setSelectedType] = useState<"all" | "image" | "video">(
+    "all"
+  );
   const [notification, setNotification] = useState<{
     type: "success" | "error" | null;
     message: string;
@@ -68,16 +71,12 @@ function CreateVideoContent() {
   // Notification handler
   const showNotification = (type: "success" | "error", message: string) => {
     setNotification({ type, message });
-    setTimeout(() => {
-      setNotification({ type: null, message: "" });
-    }, 5000);
+    setTimeout(() => setNotification({ type: null, message: "" }), 5000);
   };
 
-  const scrollToVideo = () => {
-    if (videoRef.current) {
-      videoRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
+  const scrollToVideo = () =>
+    videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
 
   const downloadVideo = async () => {
     if (!videoUrl) return;
@@ -154,7 +153,7 @@ function CreateVideoContent() {
 
   // Fetch images from API
   useEffect(() => {
-    const fetchImages = async () => {
+    const fetchMedia = async () => {
       try {
         setLoading(true);
         const res = await fetch(`/api/gallery/${templateId}/${userId}`);
@@ -166,12 +165,12 @@ function CreateVideoContent() {
         const now = new Date();
         const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
         const recentPhotoIds = images
-          .filter((img: GalleryImage) => {
+          .filter((img: GalleryMedia) => {
             if (!img.createdAt) return false;
             const photoDate = new Date(img.createdAt);
             return photoDate >= oneDayAgo;
           })
-          .map((img: GalleryImage) => img._id);
+          .map((img: GalleryMedia) => img._id);
         setSelectedImages(new Set(recentPhotoIds));
       } catch (err) {
         console.error("Error fetching images:", err);
@@ -180,7 +179,7 @@ function CreateVideoContent() {
         setLoading(false);
       }
     };
-    fetchImages();
+    fetchMedia();
   }, [templateId, userId]);
 
   const handleMusicSelect = (track: JamendoTrack) => {
@@ -230,7 +229,7 @@ function CreateVideoContent() {
       let status = "queued";
       let url = null;
       let attempts = 0;
-      const maxAttempts = 60; // ~5 min
+      const maxAttempts = 60;
 
       while (
         status !== "done" &&
@@ -240,7 +239,6 @@ function CreateVideoContent() {
         setRenderingProgress(
           `Rendering in progress... (${attempts + 1}/${maxAttempts})`
         );
-
         const check = await fetch("/api/render-status", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -280,15 +278,11 @@ function CreateVideoContent() {
         await new Promise((r) => setTimeout(r, 5000));
       }
 
-      if (attempts >= maxAttempts) {
+      if (attempts >= maxAttempts)
         throw new Error("Video rendering timeout. Please try again.");
-      }
     } catch (err: any) {
       console.error("Video creation error:", err);
-      showNotification(
-        "error",
-        err.message || "Video creation failed. Please try again."
-      );
+      showNotification("error", err.message || "Video creation failed.");
       setRenderingProgress("");
     } finally {
       setRendering(false);
@@ -331,7 +325,6 @@ function CreateVideoContent() {
         )}
       </AnimatePresence>
 
-      {/* Content */}
       <div className="relative z-10 w-full min-h-screen flex flex-col items-center px-6 py-6">
         {/* Heading */}
         <motion.div
