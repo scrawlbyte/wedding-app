@@ -12,17 +12,22 @@ import {
   HiCheckCircle,
   HiExclamationCircle,
   HiX,
+  HiMusicNote,
 } from "react-icons/hi";
 import Image from "next/image";
+import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
 
 type GalleryImage = {
   _id: string;
   imagePath: string;
+  userId?: string;
+  createdAt?: string;
 };
 
 function CreateVideoContent() {
   const [activeTab, setActiveTab] = useState<"album" | "stock">("album");
-  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [allImages, setAllImages] = useState<GalleryImage[]>([]);
+  const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -32,12 +37,33 @@ function CreateVideoContent() {
     message: string;
   }>({ type: null, message: "" });
   const [renderingProgress, setRenderingProgress] = useState<string>("");
+  const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
+  const [showMusicPicker, setShowMusicPicker] = useState(false);
 
   const videoRef = useRef<HTMLDivElement>(null);
 
   const searchParams = useSearchParams();
   const templateId = searchParams.get("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || "";
+
+  // Filter images based on active tab and session
+  // Consider photos from last 24 hours as "recent upload"
+  const now = new Date();
+  const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  
+  const recentPhotos = allImages.filter((img) => {
+    if (!img.createdAt) return false;
+    const photoDate = new Date(img.createdAt);
+    return photoDate >= oneDayAgo;
+  });
+  
+  const libraryPhotos = allImages.filter((img) => {
+    if (!img.createdAt) return true; // If no date, consider it library
+    const photoDate = new Date(img.createdAt);
+    return photoDate < oneDayAgo;
+  });
+  
+  const displayedImages = activeTab === "album" ? recentPhotos : libraryPhotos;
 
   // Notification handler
   const showNotification = (type: "success" | "error", message: string) => {
@@ -77,9 +103,38 @@ function CreateVideoContent() {
     window.open(videoUrl, "_blank");
   };
 
+  // Toggle image selection
+  const toggleImageSelection = (imageId: string) => {
+    setSelectedImages((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(imageId)) {
+        newSet.delete(imageId);
+      } else {
+        newSet.add(imageId);
+      }
+      return newSet;
+    });
+  };
+
+  // Select all images in current tab
+  const selectAllImages = () => {
+    const newSet = new Set(selectedImages);
+    displayedImages.forEach((img) => newSet.add(img._id));
+    setSelectedImages(newSet);
+    showNotification("success", `${displayedImages.length} Fotos ausgewählt`);
+  };
+
+  // Deselect all images in current tab
+  const deselectAllImages = () => {
+    const newSet = new Set(selectedImages);
+    displayedImages.forEach((img) => newSet.delete(img._id));
+    setSelectedImages(newSet);
+    showNotification("success", "Alle Fotos abgewählt");
+  };
+
   // Remove image function
   const removeImage = (imageId: string | number) => {
-    setImages((prevImages) => {
+    setAllImages((prevImages) => {
       const updated = prevImages.filter(
         (img) => String(img._id) !== String(imageId)
       );
@@ -87,7 +142,14 @@ function CreateVideoContent() {
       return updated;
     });
 
-    showNotification("success", "Image removed from gallery");
+    // Also remove from selected
+    setSelectedImages((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(String(imageId));
+      return newSet;
+    });
+
+    showNotification("success", "Foto aus Galerie entfernt");
   };
 
   // Fetch images from API
@@ -97,10 +159,23 @@ function CreateVideoContent() {
         setLoading(true);
         const res = await fetch(`/api/gallery/${templateId}/${userId}`);
         const data = await res.json();
-        setImages(data.images || []);
+        const images = data.images || [];
+        setAllImages(images);
+        
+        // Auto-select recent photos by default (priority to latest uploads)
+        const now = new Date();
+        const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const recentPhotoIds = images
+          .filter((img: GalleryImage) => {
+            if (!img.createdAt) return false;
+            const photoDate = new Date(img.createdAt);
+            return photoDate >= oneDayAgo;
+          })
+          .map((img: GalleryImage) => img._id);
+        setSelectedImages(new Set(recentPhotoIds));
       } catch (err) {
         console.error("Error fetching images:", err);
-        showNotification("error", "Failed to load images");
+        showNotification("error", "Fehler beim Laden der Bilder");
       } finally {
         setLoading(false);
       }
@@ -108,13 +183,28 @@ function CreateVideoContent() {
     fetchImages();
   }, [templateId, userId]);
 
+  const handleMusicSelect = (track: JamendoTrack) => {
+    setSelectedMusic(track);
+    setShowMusicPicker(false);
+    showNotification("success", `Musik ausgewählt: ${track.name} von ${track.artist_name}`);
+  };
+
   const handleCreateVideo = async () => {
+    if (selectedImages.size === 0) {
+      showNotification("error", "Bitte wählen Sie mindestens ein Foto aus");
+      return;
+    }
+
     try {
       setRendering(true);
       setVideoUrl(null);
       setRenderingProgress("Preparing video creation...");
 
-      const fileUrls = images.map((img) => img.imagePath);
+      // Get only selected images
+      const selectedImageObjects = allImages.filter((img) =>
+        selectedImages.has(img._id)
+      );
+      const fileUrls = selectedImageObjects.map((img) => img.imagePath);
 
       setRenderingProgress("Sending request to video service...");
       const res = await fetch("/api/create-video", {
@@ -125,6 +215,7 @@ function CreateVideoContent() {
           templateId,
           ratio: aspectRatio,
           userId,
+          musicUrl: selectedMusic?.audio || selectedMusic?.audiodownload || null,
         }),
       });
 
@@ -160,16 +251,29 @@ function CreateVideoContent() {
         url = result.url;
 
         if (status === "done") {
+          // Update video render with the URL
+          await fetch(`/api/video-history/${renderId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ videoUrl: url, status: "done" }),
+          });
+
           setVideoUrl(url);
           setRenderingProgress("Video rendering completed!");
           showNotification(
             "success",
-            "Video successfully generated! Please preview below."
+            "Video erfolgreich erstellt! Bitte sehen Sie sich die Vorschau unten an."
           );
           setTimeout(() => scrollToVideo(), 1000);
           break;
         } else if (status === "failed") {
-          throw new Error("Video rendering failed");
+          // Update video render with failed status
+          await fetch(`/api/video-history/${renderId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "failed" }),
+          });
+          throw new Error("Video-Rendering fehlgeschlagen");
         }
 
         attempts++;
@@ -249,26 +353,61 @@ function CreateVideoContent() {
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex space-x-4 mb-12">
-          {[
-            { key: "album", label: "Album", icon: <HiPhotograph /> },
-            { key: "stock", label: "Stock", icon: <HiCollection /> },
-          ].map((tab) => (
-            <motion.button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as "album" | "stock")}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
-                activeTab === tab.key
-                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                  : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </motion.button>
-          ))}
+        <div className="flex flex-col items-center gap-4 mb-8">
+          <div className="flex space-x-4">
+            {[
+              { key: "album", label: "Neue Uploads", icon: <HiSparkles />, count: recentPhotos.length, desc: "Letzte 24 Stunden" },
+              { key: "stock", label: "Meine Galerie", icon: <HiCollection />, count: libraryPhotos.length, desc: "Ältere Fotos" },
+            ].map((tab) => (
+              <motion.button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key as "album" | "stock")}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={`flex flex-col items-center px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                  activeTab === tab.key
+                    ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                    : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                }`}
+              >
+                <div className="flex items-center space-x-2">
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">
+                    {tab.count}
+                  </span>
+                </div>
+                <span className="text-xs opacity-75 mt-1">{tab.desc}</span>
+              </motion.button>
+            ))}
+          </div>
+
+          {/* Selection Controls */}
+          {displayedImages.length > 0 && (
+            <div className="flex items-center gap-4 flex-wrap justify-center">
+              <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                <span className="text-white font-semibold">
+                  {selectedImages.size} von {allImages.length} Fotos ausgewählt
+                </span>
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={selectAllImages}
+                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+              >
+                Alle auswählen in {activeTab === "album" ? "Neue Uploads" : "Meine Galerie"}
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={deselectAllImages}
+                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+              >
+                Alle abwählen
+              </motion.button>
+            </div>
+          )}
         </div>
 
         {/* Gallery */}
@@ -276,24 +415,10 @@ function CreateVideoContent() {
           {loading ? (
             <div className="flex flex-col items-center space-y-4">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
-              <p className="text-center text-white/70">Loading images...</p>
+              <p className="text-center text-white/70">Bilder werden geladen...</p>
             </div>
-          ) : images.length > 0 ? (
+          ) : displayedImages.length > 0 ? (
             <>
-              {/* Image Counter */}
-              <div className="text-center mb-6">
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full border border-white/20"
-                >
-                  <HiPhotograph className="text-lg" />
-                  <span className="font-semibold">
-                    {images.length} {images.length === 1 ? "Image" : "Images"}{" "}
-                    Selected
-                  </span>
-                </motion.div>
-              </div>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -301,46 +426,94 @@ function CreateVideoContent() {
                 className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"
               >
                 <AnimatePresence>
-                  {images.map((img, index) => (
-                    <motion.div
-                      key={img._id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.6, delay: index * 0.05 }}
-                      whileHover={{ scale: 1.05 }}
-                      className="relative rounded-xl overflow-hidden shadow-lg group"
-                    >
-                      <Image
-                        src={`${img.imagePath}`}
-                        alt={`gallery-${img.imagePath.split("/").pop()}`}
-                        width={300}
-                        height={192}
-                        className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-300"
-                      />
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => removeImage(img._id)}
-                        className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-30 hover:opacity-100 z-10"
-                        title="Remove image from gallery"
+                  {displayedImages.map((img, index) => {
+                    const isSelected = selectedImages.has(img._id);
+                    return (
+                      <motion.div
+                        key={img._id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.6, delay: index * 0.05 }}
+                        className="relative rounded-xl overflow-hidden shadow-lg group cursor-pointer"
+                        onClick={() => toggleImageSelection(img._id)}
                       >
-                        <HiX className="text-lg font-bold" />
-                      </motion.button>
+                        <Image
+                          src={`${img.imagePath}`}
+                          alt={`gallery-${img.imagePath.split("/").pop()}`}
+                          width={300}
+                          height={192}
+                          className={`w-full h-48 object-cover transition duration-300 ${
+                            isSelected ? "scale-95" : "group-hover:scale-110"
+                          }`}
+                        />
 
-                      {/* Image Overlay on Hover */}
-                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-                    </motion.div>
-                  ))}
+                        {/* Selection Checkbox */}
+                        <div className="absolute top-2 left-2 z-20">
+                          <motion.div
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                              isSelected
+                                ? "bg-amber-500 border-amber-500"
+                                : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
+                            }`}
+                          >
+                            {isSelected && (
+                              <HiCheckCircle className="text-white text-xl" />
+                            )}
+                          </motion.div>
+                        </div>
+
+                        {/* Remove Button */}
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeImage(img._id);
+                          }}
+                          className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-0 group-hover:opacity-100 z-20"
+                          title="Remove image from gallery"
+                        >
+                          <HiX className="text-lg font-bold" />
+                        </motion.button>
+
+                        {/* Selection Overlay */}
+                        <div
+                          className={`absolute inset-0 transition-all duration-300 rounded-xl ${
+                            isSelected
+                              ? "border-4 border-amber-500"
+                              : "bg-black/20 opacity-0 group-hover:opacity-100"
+                          }`}
+                        />
+                      </motion.div>
+                    );
+                  })}
                 </AnimatePresence>
               </motion.div>
             </>
           ) : (
-            <p className="text-center text-white/70">Keine Bilder gefunden</p>
+            <div className="text-center text-white/70 py-12">
+              {activeTab === "album" ? (
+                <div>
+                  <HiSparkles className="text-5xl mx-auto mb-4 opacity-50" />
+                  <p className="text-lg">Keine neuen Uploads</p>
+                  <p className="text-sm mt-2">Fotos, die in den letzten 24 Stunden hochgeladen wurden, werden hier angezeigt</p>
+                </div>
+              ) : (
+                <div>
+                  <HiCollection className="text-5xl mx-auto mb-4 opacity-50" />
+                  <p className="text-lg">Ihre Galerie ist leer</p>
+                  <p className="text-sm mt-2">Ältere Fotos werden hier angezeigt</p>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
         <div className="mt-10 flex flex-col items-center space-y-5">
+          {/* Aspect Ratio Selection */}
           <div className="flex space-x-4">
             {["16:9", "9:16"].map((ratio) => (
               <motion.button
@@ -358,11 +531,47 @@ function CreateVideoContent() {
             ))}
           </div>
 
+          {/* Music Selection Section */}
+          <div className="w-full max-w-md">
+            {selectedMusic ? (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <HiMusicNote className="text-2xl text-amber-400" />
+                  <div className="flex-1">
+                    <p className="text-white font-semibold">{selectedMusic.name}</p>
+                    <p className="text-white/70 text-sm">{selectedMusic.artist_name}</p>
+                  </div>
+                  <button
+                    onClick={() => setShowMusicPicker(true)}
+                    className="px-3 py-1 bg-white/20 hover:bg-white/30 text-white text-sm rounded-lg transition-colors"
+                  >
+                    Ändern
+                  </button>
+                </div>
+                <audio src={selectedMusic.audio} controls className="w-full" />
+              </motion.div>
+            ) : (
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowMusicPicker(true)}
+                className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white rounded-xl border border-white/20 transition-all"
+              >
+                <HiMusicNote className="text-xl" />
+                <span>Hintergrundmusik hinzufügen (Optional)</span>
+              </motion.button>
+            )}
+          </div>
+
           <button
             onClick={handleCreateVideo}
-            disabled={rendering || images.length === 0}
+            disabled={rendering || selectedImages.size === 0}
             className={`px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
-              rendering || images.length === 0
+              rendering || selectedImages.size === 0
                 ? "opacity-50 cursor-not-allowed"
                 : "hover:scale-105 hover:shadow-xl"
             }`}
@@ -373,7 +582,7 @@ function CreateVideoContent() {
                 <span>Generiere Video...</span>
               </div>
             ) : (
-              "Generiere Video"
+              `Generiere Video (${selectedImages.size} ${selectedImages.size === 1 ? "Foto" : "Fotos"})`
             )}
           </button>
 
@@ -408,10 +617,10 @@ function CreateVideoContent() {
           >
             <div className="text-center mb-6">
               <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 drop-shadow-lg">
-                Your Wedding Video
+                Ihr Hochzeitsvideo
               </h2>
               <p className="text-white/80 text-lg">
-                Your video has been successfully generated!
+                Ihr Video wurde erfolgreich erstellt!
               </p>
             </div>
 
@@ -434,7 +643,7 @@ function CreateVideoContent() {
                   className="flex items-center justify-center space-x-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-colors shadow-lg"
                 >
                   <HiExternalLink className="text-lg" />
-                  <span>Preview in New Tab</span>
+                  <span>Vorschau in neuem Tab</span>
                 </motion.button>
 
                 <motion.button
@@ -444,7 +653,7 @@ function CreateVideoContent() {
                   className="flex items-center justify-center space-x-2 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold transition-colors shadow-lg"
                 >
                   <HiDownload className="text-lg" />
-                  <span>Download Video</span>
+                  <span>Video herunterladen</span>
                 </motion.button>
               </div>
             </div>
@@ -461,6 +670,53 @@ function CreateVideoContent() {
           <HiSparkles className="text-2xl animate-pulse" />
         </motion.div>
       </div>
+
+      {/* Music Picker Modal */}
+      <AnimatePresence>
+        {showMusicPicker && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            onClick={() => setShowMusicPicker(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between p-6 border-b border-amber-200 bg-white/50 backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                  <HiMusicNote className="text-3xl text-amber-600" />
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-800">
+                      Hintergrundmusik auswählen
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      Wählen Sie einen Titel aus unserer lizenzfreien Bibliothek
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowMusicPicker(false)}
+                  className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                >
+                  <HiX className="text-2xl text-gray-600" />
+                </button>
+              </div>
+
+              {/* Modal Content */}
+              <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                <MusicPicker onPick={handleMusicSelect} defaultTab="featured" />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

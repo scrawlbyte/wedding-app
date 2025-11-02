@@ -118,6 +118,16 @@ function HomePage() {
         {/* Optional: Add a decorative element */}
         <div className="w-16 sm:w-24 h-0.5 sm:h-1 bg-white/60 mx-auto rounded-full"></div>
       </div>
+
+      {/* Test Music Picker Link */}
+      {/* <button
+        onClick={() => router.push("/music-picker-test")}
+        className="fixed bottom-24 right-6 z-[100] group flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+        title="Test Music Picker"
+      >
+        <span className="text-xl">🎵</span>
+        <span className="hidden sm:inline">Music Test</span>
+      </button> */}
     </div>
   );
 }

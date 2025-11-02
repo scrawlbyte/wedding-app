@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
 
-    const { files, templateId, userId, ratio } = await req.json();
+    const { files, templateId, userId, ratio, musicUrl } = await req.json();
 
     if (!userId) {
       return NextResponse.json(
@@ -106,6 +106,25 @@ export async function POST(req: NextRequest) {
         ],
       });
     }
+
+    // Add background music if provided
+    if (musicUrl) {
+      const videoLength = files.length * 3; // Total video duration
+      payload.timeline.tracks.push({
+        clips: [
+          {
+            asset: {
+              type: "audio",
+              src: musicUrl,
+              volume: 0.5, // 50% volume so it doesn't overpower
+            },
+            start: 0,
+            length: videoLength,
+          },
+        ],
+      });
+    }
+
     const shotstackRes = await fetch(
       `${process.env.SHOTSTACK_API_URL}/render`,
       {

@@ -142,12 +142,21 @@ export async function GET(
       );
     }
 
-    // ✅ Fetch images for this user + template
+    // ✅ Fetch images for this user + template (privacy: only user's own photos)
     const images = await ImageModel.find({ userId, templateId }).sort({
       createdAt: -1,
     });
 
-    return NextResponse.json({ success: true, images });
+    // Convert to plain objects with string IDs and include timestamps
+    const imagesWithStringId = images.map((img) => ({
+      _id: img._id.toString(),
+      userId: img.userId.toString(),
+      templateId: img.templateId,
+      imagePath: img.imagePath,
+      createdAt: img.createdAt,
+    }));
+
+    return NextResponse.json({ success: true, images: imagesWithStringId });
   } catch (error: any) {
     console.error("Error fetching images:", error);
     return NextResponse.json(
