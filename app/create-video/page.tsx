@@ -42,6 +42,8 @@ function CreateVideoContent() {
   const [renderingProgress, setRenderingProgress] = useState<string>("");
   const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
   const [showMusicPicker, setShowMusicPicker] = useState(false);
+  const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
+  const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
 
   const videoRef = useRef<HTMLDivElement>(null);
 
@@ -184,6 +186,8 @@ function CreateVideoContent() {
 
   const handleMusicSelect = (track: JamendoTrack) => {
     setSelectedMusic(track);
+    setMusicTrimStart(0);
+    setMusicTrimEnd(track.duration || 30); // Set to full track duration
     setShowMusicPicker(false);
     showNotification("success", `Musik ausgewählt: ${track.name} von ${track.artist_name}`);
   };
@@ -220,6 +224,8 @@ function CreateVideoContent() {
           ratio: aspectRatio,
           userId,
           musicUrl: selectedMusic?.audio || selectedMusic?.audiodownload || null,
+          musicTrimStart: musicTrimStart,
+          musicTrimEnd: musicTrimEnd,
         }),
       });
 
@@ -530,14 +536,14 @@ function CreateVideoContent() {
           </div>
 
           {/* Music Selection Section */}
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-2xl">
             {selectedMusic ? (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20"
+                className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20"
               >
-                <div className="flex items-center gap-3 mb-2">
+                <div className="flex items-center gap-3 mb-3">
                   <HiMusicNote className="text-2xl text-amber-400" />
                   <div className="flex-1">
                     <p className="text-white font-semibold">{selectedMusic.name}</p>
@@ -550,7 +556,88 @@ function CreateVideoContent() {
                     Ändern
                   </button>
                 </div>
-                <audio src={selectedMusic.audio} controls className="w-full" />
+                <audio src={selectedMusic.audio} controls className="w-full mb-4" />
+
+                {/* Music Trim Controls */}
+                <div className="space-y-4 mt-4 pt-4 border-t border-white/20">
+                  <div>
+                    <label className="text-white text-sm font-medium mb-2 block">
+                      🎵 Musik zuschneiden
+                    </label>
+                    <p className="text-white/60 text-xs mb-3">
+                      Wählen Sie den Teil des Liedes, der im Video verwendet werden soll
+                    </p>
+                  </div>
+
+                  {/* Start Time */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-white/80 text-sm">Startzeit</label>
+                      <span className="text-white/60 text-sm">{musicTrimStart}s</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max={selectedMusic.duration || 30}
+                      step="1"
+                      value={musicTrimStart}
+                      onChange={(e) => {
+                        const value = Number(e.target.value);
+                        if (value < musicTrimEnd) {
+                          setMusicTrimStart(value);
+                        }
+                      }}
+                      className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                    />
+                  </div>
+
+                  {/* End Time */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-white/80 text-sm">Endzeit</label>
+                      <span className="text-white/60 text-sm">{musicTrimEnd}s</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max={selectedMusic.duration || 30}
+                      step="1"
+                      value={musicTrimEnd}
+                      onChange={(e) => {
+                        const value = Number(e.target.value);
+                        if (value > musicTrimStart) {
+                          setMusicTrimEnd(value);
+                        }
+                      }}
+                      className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                    />
+                  </div>
+
+                  {/* Visual Timeline */}
+                  <div className="relative h-8 bg-white/10 rounded-lg overflow-hidden">
+                    <div className="absolute inset-0 flex items-center px-2">
+                      <span className="text-white/40 text-xs">0s</span>
+                      <span className="ml-auto text-white/40 text-xs">
+                        {selectedMusic.duration}s
+                      </span>
+                    </div>
+                    <div
+                      className="absolute top-0 bottom-0 bg-gradient-to-r from-amber-400 to-orange-400 opacity-70"
+                      style={{
+                        left: `${(musicTrimStart / (selectedMusic.duration || 30)) * 100}%`,
+                        width: `${((musicTrimEnd - musicTrimStart) / (selectedMusic.duration || 30)) * 100}%`,
+                      }}
+                    />
+                  </div>
+
+                  {/* Duration Display */}
+                  <div className="bg-white/10 rounded-lg p-3 flex items-center justify-between">
+                    <span className="text-white/80 text-sm">Ausgewählte Dauer:</span>
+                    <span className="text-white font-semibold">
+                      {musicTrimStart}s - {musicTrimEnd}s ({(musicTrimEnd - musicTrimStart).toFixed(0)}s)
+                    </span>
+                  </div>
+                </div>
               </motion.div>
             ) : (
               <motion.button

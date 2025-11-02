@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
 
-    const { files, templateId, userId, ratio, musicUrl } = await req.json();
+    const { files, templateId, userId, ratio, musicUrl, musicTrimStart, musicTrimEnd } = await req.json();
 
     if (!userId) {
       return NextResponse.json(
@@ -144,18 +144,28 @@ export async function POST(req: NextRequest) {
     // Add background music if provided
     if (musicUrl) {
       const videoLength = files.length * 3; // Total video duration
+      const trimDuration = musicTrimEnd && musicTrimStart !== undefined 
+        ? musicTrimEnd - musicTrimStart 
+        : null;
+      
+      const audioClip: any = {
+        asset: {
+          type: "audio",
+          src: musicUrl,
+          volume: 0.5, // 50% volume so it doesn't overpower
+        },
+        start: 0,
+        length: trimDuration || videoLength,
+      };
+
+      // Add trim parameters if provided
+      if (musicTrimStart !== undefined && musicTrimEnd) {
+        audioClip.asset.trim = musicTrimStart; // Start position in the audio file
+        audioClip.length = Math.min(trimDuration || videoLength, videoLength); // Don't exceed video length
+      }
+
       payload.timeline.tracks.push({
-        clips: [
-          {
-            asset: {
-              type: "audio",
-              src: musicUrl,
-              volume: 0.5, // 50% volume so it doesn't overpower
-            },
-            start: 0,
-            length: videoLength,
-          },
-        ],
+        clips: [audioClip],
       });
     }
 
