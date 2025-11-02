@@ -203,14 +203,19 @@ function CreateVideoContent() {
       const selectedImageObjects = allImages.filter((img) =>
         selectedImages.has(img._id)
       );
-      const fileUrls = selectedImageObjects.map((img) => img.imagePath);
+      
+      // Map to proper format for API (backwards compatible: check if mediaType exists)
+      const files = selectedImageObjects.map((img: any) => ({
+        mediaPath: img.imagePath || img.mediaPath,
+        mediaType: img.mediaType || "image", // Default to image for backwards compatibility
+      }));
 
       setRenderingProgress("Sending request to video service...");
       const res = await fetch("/api/create-video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          files: fileUrls,
+          files,
           templateId,
           ratio: aspectRatio,
           userId,

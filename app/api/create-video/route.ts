@@ -47,46 +47,71 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    console.log("Received files:", JSON.stringify(files, null, 2));
+
     const domain = process.env.NEXT_PUBLIC_BASE_URL;
     const payload = JSON.parse(JSON.stringify(template.data));
     payload.timeline.tracks = [];
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
 
-    // Add media clips using frontend-provided mediaType
-    payload.timeline.tracks.push({
-      clips: files
-        .filter((f: any) => f?.mediaPath && f?.mediaType) // ensure both are provided
-        .map((fileObj: any, index: number) => {
-          const { mediaPath, mediaType } = fileObj;
-
-          const type = mediaType; // now fully controlled by frontend
-
-          const templateClip = template.data.timeline.tracks.find((t: any) =>
-            t.clips.some((clip: any) => clip.asset.type === type)
-          )?.clips[0] || {
-            length: type === "image" ? 3 : 5,
-            transition: { in: "fade", out: "fade" },
-            effect: "zoomIn",
-          };
-
-          return {
-            asset: {
-              type,
-              src: mediaPath.startsWith("http")
-                ? mediaPath
-                : `${domain}${mediaPath}`,
-            },
-            start: index * (templateClip.length || (type === "image" ? 3 : 5)),
-            length: templateClip.length || (type === "image" ? 3 : 5),
-            transition: templateClip.transition || { in: "fade", out: "fade" },
-            effect: templateClip.effect || "zoomIn",
-            fit: templateClip.fit || "cover",
-            position: templateClip.position || "center",
-            scale: templateClip.scale || 1,
-          };
-        }),
+    // Normalize files - support both old format (string URLs) and new format (objects)
+    const normalizedFiles = files.map((f: any) => {
+      if (typeof f === "string") {
+        // Old format: just URL string
+        return { mediaPath: f, mediaType: "image" };
+      } else {
+        // New format: object with mediaPath and mediaType
+        return { 
+          mediaPath: f.mediaPath || f.imagePath, 
+          mediaType: f.mediaType || "image" 
+        };
+      }
     });
+
+    console.log("Normalized files:", JSON.stringify(normalizedFiles, null, 2));
+
+    // Add media clips
+    const clips = normalizedFiles
+      .filter((f: any) => f?.mediaPath) // ensure mediaPath exists
+      .map((fileObj: any, index: number) => {
+        const { mediaPath, mediaType } = fileObj;
+
+        const templateClip = template.data.timeline.tracks.find((t: any) =>
+          t.clips.some((clip: any) => clip.asset.type === mediaType)
+        )?.clips[0] || {
+          length: mediaType === "image" ? 3 : 5,
+          transition: { in: "fade", out: "fade" },
+          effect: "zoomIn",
+        };
+
+        return {
+          asset: {
+            type: mediaType,
+            src: mediaPath.startsWith("http")
+              ? mediaPath
+              : `${domain}${mediaPath}`,
+          },
+          start: index * (templateClip.length || (mediaType === "image" ? 3 : 5)),
+          length: templateClip.length || (mediaType === "image" ? 3 : 5),
+          transition: templateClip.transition || { in: "fade", out: "fade" },
+          effect: templateClip.effect || "zoomIn",
+          fit: templateClip.fit || "cover",
+          position: templateClip.position || "center",
+          scale: templateClip.scale || 1,
+        };
+      });
+
+    console.log("Generated clips:", clips.length);
+
+    if (clips.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No valid media files to process" },
+        { status: 400 }
+      );
+    }
+
+    payload.timeline.tracks.push({ clips });
 
     // Title track
     const titleTrackTemplate = template.data.timeline.tracks.find((t: any) =>
