@@ -184,6 +184,13 @@ function CreateVideoContent() {
     fetchMedia();
   }, [templateId, userId]);
 
+  // Format seconds to mm:ss
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   const handleMusicSelect = (track: JamendoTrack) => {
     setSelectedMusic(track);
     setMusicTrimStart(0);
@@ -573,7 +580,7 @@ function CreateVideoContent() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-white/80 text-sm">Startzeit</label>
-                      <span className="text-white/60 text-sm">{musicTrimStart}s</span>
+                      <span className="text-white/60 text-sm font-mono">{formatTime(musicTrimStart)}</span>
                     </div>
                     <input
                       type="range"
@@ -595,7 +602,7 @@ function CreateVideoContent() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-white/80 text-sm">Endzeit</label>
-                      <span className="text-white/60 text-sm">{musicTrimEnd}s</span>
+                      <span className="text-white/60 text-sm font-mono">{formatTime(musicTrimEnd)}</span>
                     </div>
                     <input
                       type="range"
@@ -616,9 +623,9 @@ function CreateVideoContent() {
                   {/* Visual Timeline */}
                   <div className="relative h-8 bg-white/10 rounded-lg overflow-hidden">
                     <div className="absolute inset-0 flex items-center px-2">
-                      <span className="text-white/40 text-xs">0s</span>
-                      <span className="ml-auto text-white/40 text-xs">
-                        {selectedMusic.duration}s
+                      <span className="text-white/40 text-xs font-mono">0:00</span>
+                      <span className="ml-auto text-white/40 text-xs font-mono">
+                        {formatTime(selectedMusic.duration)}
                       </span>
                     </div>
                     <div
@@ -633,8 +640,8 @@ function CreateVideoContent() {
                   {/* Duration Display */}
                   <div className="bg-white/10 rounded-lg p-3 flex items-center justify-between">
                     <span className="text-white/80 text-sm">Ausgewählte Dauer:</span>
-                    <span className="text-white font-semibold">
-                      {musicTrimStart}s - {musicTrimEnd}s ({(musicTrimEnd - musicTrimStart).toFixed(0)}s)
+                    <span className="text-white font-semibold font-mono">
+                      {formatTime(musicTrimStart)} - {formatTime(musicTrimEnd)} ({formatTime(musicTrimEnd - musicTrimStart)})
                     </span>
                   </div>
                 </div>
