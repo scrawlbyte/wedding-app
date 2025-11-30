@@ -239,7 +239,7 @@ function AlbumPageContent() {
                   whileTap={{ scale: 0.98 }}
                   className="w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white font-semibold rounded-xl shadow-lg"
                 >
-                  {isUploading ? "Wird hochgeladen..." : "Fotos und Videos hochladen"}
+                  {isUploading ? "Wird hochgeladen..." : "Jetzt hochladen "}
                 </motion.button>
               </motion.div>
             )}
