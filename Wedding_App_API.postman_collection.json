@@ -1,0 +1,585 @@
+{
+	"info": {
+		"_postman_id": "wedding-app-api-collection",
+		"name": "Wedding App API",
+		"description": "API collection for Wedding App - Upload media and generate videos",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Gallery APIs",
+			"item": [
+				{
+					"name": "Upload Media (Photos/Videos)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "files",
+									"type": "file",
+									"src": [],
+									"description": "Image or video files. Can add multiple files."
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/gallery/:templateId/:userId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"gallery",
+								":templateId",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "templateId",
+									"value": "quote",
+									"description": "Template ID (e.g., quote, classic, modern) or 'personal' for album uploads"
+								},
+								{
+									"key": "userId",
+									"value": "68cabd1ac525323515ca9d06",
+									"description": "MongoDB ObjectId of the user"
+								}
+							]
+						},
+						"description": "Upload photos and videos to a specific template for a user.\n\n**File Requirements:**\n- Images: jpeg, png, jpg, gif (max 20MB)\n- Videos: mp4, mov, webm, avi (max 100MB)\n\n**Example:**\n- templateId: `quote`\n- userId: `68cabd1ac525323515ca9d06`"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "files",
+											"type": "file",
+											"src": []
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/gallery/quote/68cabd1ac525323515ca9d06",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"gallery",
+										"quote",
+										"68cabd1ac525323515ca9d06"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Media uploaded successfully\",\n  \"media\": [\n    {\n      \"_id\": \"67a1b2c3d4e5f6g7h8i9j0k1\",\n      \"userId\": \"68cabd1ac525323515ca9d06\",\n      \"templateId\": \"quote\",\n      \"mediaPath\": \"https://res.cloudinary.com/.../wedding_gallery/media-quote-68cabd1ac525323515ca9d06-1234567890-image1.jpg\",\n      \"mediaType\": \"image\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Media",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/gallery/:templateId/:userId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"gallery",
+								":templateId",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "templateId",
+									"value": "quote",
+									"description": "Template ID or 'personal' for album uploads"
+								},
+								{
+									"key": "userId",
+									"value": "68cabd1ac525323515ca9d06",
+									"description": "MongoDB ObjectId of the user"
+								}
+							]
+						},
+						"description": "Fetch all media (photos and videos) for a specific template and user."
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/gallery/quote/68cabd1ac525323515ca9d06",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"gallery",
+										"quote",
+										"68cabd1ac525323515ca9d06"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"images\": [\n    {\n      \"_id\": \"67a1b2c3d4e5f6g7h8i9j0k1\",\n      \"userId\": \"68cabd1ac525323515ca9d06\",\n      \"templateId\": \"quote\",\n      \"imagePath\": \"https://res.cloudinary.com/.../image1.jpg\",\n      \"mediaPath\": \"https://res.cloudinary.com/.../image1.jpg\",\n      \"mediaType\": \"image\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Media",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/gallery/:templateId/:userId/:mediaId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"gallery",
+								":templateId",
+								":userId",
+								":mediaId"
+							],
+							"variable": [
+								{
+									"key": "templateId",
+									"value": "quote",
+									"description": "Template ID or 'personal'"
+								},
+								{
+									"key": "userId",
+									"value": "68cabd1ac525323515ca9d06",
+									"description": "MongoDB ObjectId of the user"
+								},
+								{
+									"key": "mediaId",
+									"value": "67a1b2c3d4e5f6g7h8i9j0k1",
+									"description": "MongoDB ObjectId of the media to delete"
+								}
+							]
+						},
+						"description": "Delete a specific media item (photo or video) from the gallery."
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/gallery/quote/68cabd1ac525323515ca9d06/67a1b2c3d4e5f6g7h8i9j0k1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"gallery",
+										"quote",
+										"68cabd1ac525323515ca9d06",
+										"67a1b2c3d4e5f6g7h8i9j0k1"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"message\": \"Media deleted successfully\"\n}"
+						}
+					]
+				}
+			],
+			"description": "APIs for managing gallery media (upload, fetch, delete)"
+		},
+		{
+			"name": "Video Generation APIs",
+			"item": [
+				{
+					"name": "Create Video",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"files\": [\n    {\n      \"mediaPath\": \"https://res.cloudinary.com/your-cloud/image1.jpg\",\n      \"mediaType\": \"image\"\n    },\n    {\n      \"mediaPath\": \"https://res.cloudinary.com/your-cloud/image2.png\",\n      \"mediaType\": \"image\"\n    },\n    {\n      \"mediaPath\": \"https://res.cloudinary.com/your-cloud/video1.mp4\",\n      \"mediaType\": \"video\"\n    }\n  ],\n  \"templateId\": \"quote\",\n  \"userId\": \"68cabd1ac525323515ca9d06\",\n  \"ratio\": \"16:9\",\n  \"musicUrl\": \"https://www.jamendo.com/track/123456/preview\",\n  \"musicTrimStart\": 0,\n  \"musicTrimEnd\": 30\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/create-video",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"create-video"
+							]
+						},
+						"description": "Generate a video from uploaded media using a template.\n\n**Required Parameters:**\n- `files`: Array of media objects with `mediaPath` and `mediaType`\n- `templateId`: Template ID (e.g., quote, classic, modern)\n- `userId`: MongoDB ObjectId of the user\n\n**Optional Parameters:**\n- `ratio`: Aspect ratio - \"16:9\" (default) or \"9:16\"\n- `musicUrl`: URL of background music track\n- `musicTrimStart`: Start time in seconds for music (default: 0)\n- `musicTrimEnd`: End time in seconds for music"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"files\": [\n    {\n      \"mediaPath\": \"https://res.cloudinary.com/your-cloud/image1.jpg\",\n      \"mediaType\": \"image\"\n    }\n  ],\n  \"templateId\": \"quote\",\n  \"userId\": \"68cabd1ac525323515ca9d06\",\n  \"ratio\": \"16:9\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/create-video",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"create-video"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"success\": true,\n  \"data\": {\n    \"response\": {\n      \"id\": \"abc123def456\",\n      \"status\": \"queued\",\n      \"url\": null\n    },\n    \"message\": \"Video render job created\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Check Render Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"renderId\": \"abc123def456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/render-status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"render-status"
+							]
+						},
+						"description": "Check the status of a video render job.\n\n**Status Values:**\n- `queued`: Video is in the render queue\n- `rendering`: Video is being rendered\n- `done`: Video is ready (URL will be available)\n- `failed`: Video rendering failed\n\n**Note:** Poll this endpoint every 5-10 seconds until status is 'done' or 'failed'."
+					},
+					"response": [
+						{
+							"name": "Success - Queued",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"renderId\": \"abc123def456\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/render-status",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"render-status"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"status\": \"queued\",\n  \"url\": null\n}"
+						},
+						{
+							"name": "Success - Done",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"renderId\": \"abc123def456\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/render-status",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"render-status"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"status\": \"done\",\n  \"url\": \"https://shotstack-api-delivery.s3.amazonaws.com/abc123def456.mp4\"\n}"
+						}
+					]
+				}
+			],
+			"description": "APIs for video generation and status checking"
+		},
+		{
+			"name": "Video History APIs",
+			"item": [
+				{
+					"name": "Get All Videos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/video-history?userId=:userId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"video-history"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "68cabd1ac525323515ca9d06",
+									"description": "MongoDB ObjectId of the user"
+								}
+							]
+						},
+						"description": "Fetch all video renders for a user."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Video Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"videoUrl\": \"https://shotstack-api-delivery.s3.amazonaws.com/abc123def456.mp4\",\n  \"status\": \"done\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/video-history/:renderId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"video-history",
+								":renderId"
+							],
+							"variable": [
+								{
+									"key": "renderId",
+									"value": "abc123def456",
+									"description": "Shotstack render ID"
+								}
+							]
+						},
+						"description": "Update video render status and URL. Use the renderId from Shotstack (not MongoDB _id)."
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle Favorite",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isFavorite\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/video-history/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"video-history",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "67a1b2c3d4e5f6g7h8i9j0k1",
+									"description": "MongoDB ObjectId of the video render"
+								}
+							]
+						},
+						"description": "Toggle favorite status of a video. Use MongoDB _id (not renderId)."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Video",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/video-history/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"video-history",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "67a1b2c3d4e5f6g7h8i9j0k1",
+									"description": "MongoDB ObjectId of the video render"
+								}
+							]
+						},
+						"description": "Delete a video render. Use MongoDB _id (not renderId)."
+					},
+					"response": []
+				}
+			],
+			"description": "APIs for managing video history"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
+

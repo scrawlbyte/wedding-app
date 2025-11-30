@@ -29,7 +29,7 @@ POST /api/gallery/{templateId}/{userId}
 
 **Images:**
 - Allowed types: `image/jpeg`, `image/png`, `image/jpg`, `image/gif`
-- Max size: 5MB per file
+- Max size: 20MB per file
 
 **Videos:**
 - Allowed types: `video/mp4`, `video/mov`, `video/webm`, `video/avi`
@@ -131,7 +131,7 @@ console.log(data);
 ```json
 {
   "success": false,
-  "message": "image1.jpg exceeds 5MB limit"
+  "message": "image1.jpg exceeds 20MB limit"
 }
 ```
 

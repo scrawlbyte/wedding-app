@@ -50,7 +50,7 @@ export async function POST(
       );
     }
 
-    const maxImageSize = 5 * 1024 * 1024;
+    const maxImageSize = 20 * 1024 * 1024; // 20MB
     const maxVideoSize = 100 * 1024 * 1024;
     const allowedImageTypes = [
       "image/jpeg",
@@ -82,7 +82,7 @@ export async function POST(
 
       if (isImage && file.size > maxImageSize) {
         return NextResponse.json(
-          { success: false, message: `${file.name} exceeds 5MB limit` },
+          { success: false, message: `${file.name} exceeds 20MB limit` },
           { status: 400 }
         );
       }
