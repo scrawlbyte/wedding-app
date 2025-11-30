@@ -23,6 +23,7 @@ type GalleryMedia = {
   mediaPath?: string;
   mediaType?: "image" | "video";
   userId?: string;
+  templateId?: string;
   createdAt?: string;
 };
 
@@ -72,12 +73,20 @@ function CreateVideoContent() {
     return true;
   });
 
+  // Separate templateId media and personal media
+  const templateIdMedia = userMedia.filter((img) => 
+    img.templateId && img.templateId !== "personal"
+  );
+  const personalMedia = userMedia.filter((img) => 
+    img.templateId === "personal"
+  );
+
   // Consider photos from last 24 hours as "recent upload"
   const now = new Date();
   const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   
-  // "Neue Uploads" - only shows current user's media from last 24 hours
-  const recentPhotos = userMedia.filter((img) => {
+  // "Neue Uploads" - shows templateId media from last 24 hours
+  const recentPhotos = templateIdMedia.filter((img) => {
     if (!img.createdAt) return false;
     // Handle both string and Date objects
     const photoDate = new Date(img.createdAt);
@@ -86,8 +95,8 @@ function CreateVideoContent() {
     return photoDate >= oneDayAgo;
   });
   
-  // "Meine Galerie" - shows ALL current user's uploaded media (user-specific)
-  const libraryPhotos = userMedia;
+  // "Galerie" - shows ALL personal media (uploaded from album page)
+  const libraryPhotos = personalMedia;
   
   const displayedImages = activeTab === "album" ? recentPhotos : libraryPhotos;
 
@@ -157,8 +166,11 @@ function CreateVideoContent() {
   // Remove image function
   const removeImage = async (imageId: string | number) => {
     try {
-      // Use "personal" templateId for personal gallery media
-      const res = await fetch(`/api/gallery/personal/${userId}/${imageId}`, {
+      // Find the media to determine which templateId to use
+      const mediaToRemove = allImages.find((img) => String(img._id) === String(imageId));
+      const mediaTemplateId = mediaToRemove?.templateId || "personal";
+      
+      const res = await fetch(`/api/gallery/${mediaTemplateId}/${userId}/${imageId}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -197,17 +209,36 @@ function CreateVideoContent() {
       }
       try {
         setLoading(true);
-        // For "Galerie" tab: Always fetch personal uploads (templateId="personal")
-        // This ensures we get media uploaded from album page
-        const res = await fetch(`/api/gallery/personal/${userId}`);
-        const data = await res.json();
-        const images = data.images || [];
-        setAllImages(images);
         
-        // Auto-select recent photos by default (priority to latest uploads)
+        // Fetch from two sources:
+        // 1. Template-specific media (for "Neue Uploads" tab)
+        // 2. Personal gallery media (for "Galerie" tab - album uploads)
+        const [templateRes, personalRes] = await Promise.all([
+          fetch(`/api/gallery/${templateId}/${userId}`),
+          fetch(`/api/gallery/personal/${userId}`)
+        ]);
+        
+        const templateData = await templateRes.json();
+        const personalData = await personalRes.json();
+        
+        const templateImages = (templateData.images || []).map((img: any) => ({
+          ...img,
+          templateId: templateId, // Mark as templateId media
+        }));
+        const personalImages = (personalData.images || []).map((img: any) => ({
+          ...img,
+          templateId: "personal", // Mark as personal media
+        }));
+        
+        // Combine both sources for allImages
+        // For "Neue Uploads": use templateId media
+        // For "Galerie": use personal media
+        setAllImages([...templateImages, ...personalImages]);
+        
+        // Auto-select recent photos from templateId media by default
         const now = new Date();
         const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const recentPhotoIds = images
+        const recentPhotoIds = templateImages
           .filter((img: GalleryMedia) => {
             if (!img.createdAt) return false;
             const photoDate = new Date(img.createdAt);
@@ -223,7 +254,7 @@ function CreateVideoContent() {
       }
     };
     fetchMedia();
-  }, [userId]);
+  }, [templateId, userId]);
 
   // Format seconds to mm:ss
   const formatTime = (seconds: number): string => {
@@ -448,7 +479,7 @@ function CreateVideoContent() {
                 onClick={selectAllImages}
                 className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
               >
-                Alle auswählen in {activeTab === "album" ? "Neue Uploads" : "Meine Galerie"}
+                Alle auswählen in {activeTab === "album" ? "Neue Uploads" : "Galerie"}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
