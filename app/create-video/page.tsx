@@ -54,21 +54,32 @@ function CreateVideoContent() {
   const userId = searchParams.get("userId") || "";
 
   // Filter images based on active tab and session
+  // Ensure only current user's media is shown (user-specific gallery)
+  const userMedia = allImages.filter((img) => {
+    // If userId is available, filter by it to ensure user-specific media only
+    if (userId && img.userId) {
+      return String(img.userId) === String(userId);
+    }
+    // If no userId filter available, show all (API already filters by userId)
+    return true;
+  });
+
   // Consider photos from last 24 hours as "recent upload"
   const now = new Date();
   const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   
-  const recentPhotos = allImages.filter((img) => {
+  // "Neue Uploads" - only shows current user's media from last 24 hours
+  const recentPhotos = userMedia.filter((img) => {
     if (!img.createdAt) return false;
+    // Handle both string and Date objects
     const photoDate = new Date(img.createdAt);
+    // Check if date is valid
+    if (isNaN(photoDate.getTime())) return false;
     return photoDate >= oneDayAgo;
   });
   
-  const libraryPhotos = allImages.filter((img) => {
-    if (!img.createdAt) return true; // If no date, consider it library
-    const photoDate = new Date(img.createdAt);
-    return photoDate < oneDayAgo;
-  });
+  // "Meine Galerie" - shows ALL current user's uploaded media (user-specific)
+  const libraryPhotos = userMedia;
   
   const displayedImages = activeTab === "album" ? recentPhotos : libraryPhotos;
 
@@ -225,8 +236,8 @@ function CreateVideoContent() {
       setVideoUrl(null);
       setRenderingProgress("Preparing video creation...");
 
-      // Get only selected images
-      const selectedImageObjects = allImages.filter((img) =>
+      // Get only selected images from current user's media
+      const selectedImageObjects = userMedia.filter((img) =>
         selectedImages.has(img._id)
       );
       
@@ -383,7 +394,7 @@ function CreateVideoContent() {
           <div className="flex space-x-4">
             {[
               { key: "album", label: "Neue Uploads", icon: <HiSparkles />, count: recentPhotos.length, desc: "Letzte 24 Stunden" },
-              { key: "stock", label: "Meine Galerie", icon: <HiCollection />, count: libraryPhotos.length, desc: "Ältere Fotos" },
+              { key: "stock", label: "Meine Galerie", icon: <HiCollection />, count: libraryPhotos.length, desc: "Alle Fotos & Videos" },
             ].map((tab) => (
               <motion.button
                 key={tab.key}
@@ -413,7 +424,7 @@ function CreateVideoContent() {
             <div className="flex items-center gap-4 flex-wrap justify-center">
               <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
                 <span className="text-white font-semibold">
-                  {selectedImages.size} von {allImages.length} Fotos/Videos ausgewählt
+                  {selectedImages.size} von {userMedia.length} Fotos/Videos ausgewählt
                 </span>
               </div>
               <motion.button
@@ -541,7 +552,7 @@ function CreateVideoContent() {
                 <div>
                   <HiCollection className="text-5xl mx-auto mb-4 opacity-50" />
                   <p className="text-lg">Ihre Galerie ist leer</p>
-                  <p className="text-sm mt-2">Ältere Fotos werden hier angezeigt</p>
+                  <p className="text-sm mt-2">Alle Fotos und Videos werden hier angezeigt</p>
                 </div>
               )}
             </div>
