@@ -17,6 +17,10 @@ function AlbumPageContent() {
   const [uploadedMedia, setUploadedMedia] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAllMediaModal, setShowAllMediaModal] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; mediaId: string | null }>({
+    show: false,
+    mediaId: null,
+  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -112,10 +116,16 @@ function AlbumPageContent() {
     }
   };
 
-  const removeMedia = async (mediaId: string) => {
+  const handleDeleteClick = (mediaId: string) => {
+    setDeleteConfirm({ show: true, mediaId });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirm.mediaId) return;
+    
     try {
       const uploadUserId = userId || "guest";
-      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}/${mediaId}`, {
+      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}/${deleteConfirm.mediaId}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -123,11 +133,21 @@ function AlbumPageContent() {
         fetchMedia(); // Refresh the media list
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 2000);
+        // Close modal if open
+        if (uploadedMedia.length <= 9) {
+          setShowAllMediaModal(false);
+        }
       }
     } catch (err) {
       console.error("Error removing media:", err);
       setError("Fehler beim Entfernen der Datei");
+    } finally {
+      setDeleteConfirm({ show: false, mediaId: null });
     }
+  };
+
+  const cancelDelete = () => {
+    setDeleteConfirm({ show: false, mediaId: null });
   };
 
   const features = [
@@ -310,7 +330,7 @@ function AlbumPageContent() {
                         />
                       )}
                       <button
-                        onClick={() => removeMedia(media._id)}
+                        onClick={() => handleDeleteClick(media._id)}
                         className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <HiX className="text-lg" />
@@ -394,6 +414,57 @@ function AlbumPageContent() {
           )}
         </AnimatePresence>
 
+        {/* Delete Confirmation Modal */}
+        <AnimatePresence>
+          {deleteConfirm.show && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={cancelDelete}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <HiX className="text-red-600 text-3xl" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    Medien löschen?
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-6">
+                    Möchten Sie dieses Foto/Video wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+                  </p>
+                  <div className="flex space-x-3">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={cancelDelete}
+                      className="flex-1 py-3 px-4 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-colors"
+                    >
+                      Abbrechen
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={confirmDelete}
+                      className="flex-1 py-3 px-4 rounded-xl bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors"
+                    >
+                      Löschen
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* All Media Modal */}
         <AnimatePresence>
           {showAllMediaModal && (
@@ -450,12 +521,7 @@ function AlbumPageContent() {
                           />
                         )}
                         <button
-                          onClick={() => {
-                            removeMedia(media._id);
-                            if (uploadedMedia.length <= 9) {
-                              setShowAllMediaModal(false);
-                            }
-                          }}
+                          onClick={() => handleDeleteClick(media._id)}
                           className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           <HiX className="text-lg" />

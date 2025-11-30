@@ -47,6 +47,10 @@ function CreateVideoContent() {
   const [showMusicPicker, setShowMusicPicker] = useState(false);
   const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
   const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ show: boolean; mediaId: string | number | null }>({
+    show: false,
+    mediaId: null,
+  });
 
   const videoRef = useRef<HTMLDivElement>(null);
 
@@ -163,14 +167,21 @@ function CreateVideoContent() {
     showNotification("success", "Alle Fotos abgewählt");
   };
 
-  // Remove image function
-  const removeImage = async (imageId: string | number) => {
+  // Handle delete click - show confirmation
+  const handleDeleteClick = (imageId: string | number) => {
+    setDeleteConfirm({ show: true, mediaId: imageId });
+  };
+
+  // Confirm and delete image
+  const confirmDelete = async () => {
+    if (!deleteConfirm.mediaId) return;
+    
     try {
       // Find the media to determine which templateId to use
-      const mediaToRemove = allImages.find((img) => String(img._id) === String(imageId));
+      const mediaToRemove = allImages.find((img) => String(img._id) === String(deleteConfirm.mediaId));
       const mediaTemplateId = mediaToRemove?.templateId || "personal";
       
-      const res = await fetch(`/api/gallery/${mediaTemplateId}/${userId}/${imageId}`, {
+      const res = await fetch(`/api/gallery/${mediaTemplateId}/${userId}/${deleteConfirm.mediaId}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -178,7 +189,7 @@ function CreateVideoContent() {
       if (data.success) {
         setAllImages((prevImages) => {
           const updated = prevImages.filter(
-            (img) => String(img._id) !== String(imageId)
+            (img) => String(img._id) !== String(deleteConfirm.mediaId)
           );
           return updated;
         });
@@ -186,7 +197,7 @@ function CreateVideoContent() {
         // Also remove from selected
         setSelectedImages((prev) => {
           const newSet = new Set(prev);
-          newSet.delete(String(imageId));
+          newSet.delete(String(deleteConfirm.mediaId));
           return newSet;
         });
 
@@ -197,7 +208,14 @@ function CreateVideoContent() {
     } catch (err) {
       console.error("Error removing media:", err);
       showNotification("error", "Fehler beim Entfernen der Datei");
+    } finally {
+      setDeleteConfirm({ show: false, mediaId: null });
     }
+  };
+
+  // Cancel delete
+  const cancelDelete = () => {
+    setDeleteConfirm({ show: false, mediaId: null });
   };
 
   // Fetch images from API
@@ -564,7 +582,7 @@ function CreateVideoContent() {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            removeImage(img._id);
+                            handleDeleteClick(img._id);
                           }}
                           className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white rounded-full p-2 shadow-lg backdrop-blur-sm border border-red-400/50 transition-all duration-200 opacity-0 group-hover:opacity-100 z-20"
                           title="Remove image from gallery"
@@ -886,6 +904,57 @@ function CreateVideoContent() {
               {/* Modal Content */}
               <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
                 <MusicPicker onPick={handleMusicSelect} defaultTab="featured" />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Confirmation Modal */}
+      <AnimatePresence>
+        {deleteConfirm.show && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={cancelDelete}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <HiX className="text-red-600 text-3xl" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                  Medien löschen?
+                </h3>
+                <p className="text-gray-600 text-sm mb-6">
+                  Möchten Sie dieses Foto/Video wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+                </p>
+                <div className="flex space-x-3">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={cancelDelete}
+                    className="flex-1 py-3 px-4 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-colors"
+                  >
+                    Abbrechen
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={confirmDelete}
+                    className="flex-1 py-3 px-4 rounded-xl bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors"
+                  >
+                    Löschen
+                  </motion.button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

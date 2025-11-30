@@ -94,7 +94,7 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
                     position: 'relative'
                 }}>
                     <div style={{
-                        width: '90px',
+                        width: '100px',
                         height: '90px',
                         position: 'relative',
                         display: 'flex',
@@ -105,9 +105,9 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
                             src="/weddingLogo.png"
                             alt="Wedding Logo"
                             style={{
-                                width: '90px',
+                                width: '100px',
                                 height: '80px',
-                                objectFit: 'contain',
+                                objectFit: 'cover',
                                 // objectPosition: 'center',
                                 // display: 'block',
                                 margin: '0'
