@@ -23,15 +23,15 @@ function UploadPhotosContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const templateId = searchParams.get("templateId") || "defaultTemplate";
-  const userId = searchParams.get("userId") || "";
+  const templateId = searchParams.get("templateId") || localStorage.getItem("templateId") || "defaultTemplate";
+  const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
 
   useEffect(() => {
+    if (templateId) localStorage.setItem("templateId", templateId);
     if (userId) {
-      localStorage.removeItem("userId");
       localStorage.setItem("userId", userId);
     }
-  }, [userId]);
+  }, [templateId, userId]);
 
   /** File selection handlers */
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {

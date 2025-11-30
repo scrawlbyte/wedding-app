@@ -20,23 +20,30 @@ function AlbumPageContent() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const templateId = searchParams.get("templateId") || localStorage.getItem("templateId") || "defaultTemplate";
+  // For personal uploads: use only userId (no templateId needed)
+  // For shared albums: use inviteId from URL if available
+  const inviteId = searchParams.get("inviteId") || "";
   const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
+  
+  // Use inviteId as templateId for shared albums, or "personal" for personal uploads
+  const templateId = inviteId || "personal";
 
   useEffect(() => {
-    if (templateId) localStorage.setItem("templateId", templateId);
     if (userId) localStorage.setItem("userId", userId);
+    if (inviteId) localStorage.setItem("inviteId", inviteId);
     fetchMedia();
-  }, [templateId, userId]);
+  }, [templateId, userId, inviteId]);
 
   const fetchMedia = async () => {
-    if (!userId) {
+    if (!userId && !inviteId) {
       setLoading(false);
       return;
     }
     try {
       setLoading(true);
-      const res = await fetch(`/api/gallery/${templateId}/${userId}`);
+      // For personal uploads: use userId with "personal" templateId
+      // For shared albums: use inviteId as templateId
+      const res = await fetch(`/api/gallery/${templateId}/${userId || "guest"}`);
       const data = await res.json();
       if (data.success) {
         setUploadedMedia(data.images || []);
@@ -68,7 +75,8 @@ function AlbumPageContent() {
 
   const handleUpload = async () => {
     if (!selectedFiles.length) return;
-    if (!userId) {
+    // For personal uploads, userId is required. For shared albums via invite, inviteId is used as templateId
+    if (!userId && !inviteId) {
       setError("Benutzer-ID nicht gefunden. Bitte melden Sie sich erneut an.");
       return;
     }
@@ -80,7 +88,9 @@ function AlbumPageContent() {
       const formData = new FormData();
       selectedFiles.forEach((file) => formData.append("files", file));
 
-      const res = await fetch(`/api/gallery/${templateId}/${userId}`, {
+      // Use userId if available, otherwise use "guest" for shared album uploads
+      const uploadUserId = userId || "guest";
+      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}`, {
         method: "POST",
         body: formData,
       });
@@ -103,7 +113,8 @@ function AlbumPageContent() {
 
   const removeMedia = async (mediaId: string) => {
     try {
-      const res = await fetch(`/api/gallery/${templateId}/${userId}/${mediaId}`, {
+      const uploadUserId = userId || "guest";
+      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}/${mediaId}`, {
         method: "DELETE",
       });
       const data = await res.json();

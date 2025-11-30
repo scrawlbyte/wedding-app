@@ -50,8 +50,16 @@ function CreateVideoContent() {
   const videoRef = useRef<HTMLDivElement>(null);
 
   const searchParams = useSearchParams();
-  const templateId = searchParams.get("templateId") || "defaultTemplate";
-  const userId = searchParams.get("userId") || "";
+  // Use "personal" as default for personal uploads (matches album page)
+  // For shared albums, templateId will be the inviteId
+  const templateId = searchParams.get("templateId") || localStorage.getItem("templateId") || "personal";
+  const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
+
+  // Store in localStorage for consistency with album page
+  useEffect(() => {
+    if (templateId) localStorage.setItem("templateId", templateId);
+    if (userId) localStorage.setItem("userId", userId);
+  }, [templateId, userId]);
 
   // Filter images based on active tab and session
   // Ensure only current user's media is shown (user-specific gallery)
