@@ -20,6 +20,8 @@ import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
 type GalleryMedia = {
   _id: string;
   imagePath: string;
+  mediaPath?: string;
+  mediaType?: "image" | "video";
   userId?: string;
   createdAt?: string;
 };
@@ -134,23 +136,36 @@ function CreateVideoContent() {
   };
 
   // Remove image function
-  const removeImage = (imageId: string | number) => {
-    setAllImages((prevImages) => {
-      const updated = prevImages.filter(
-        (img) => String(img._id) !== String(imageId)
-      );
+  const removeImage = async (imageId: string | number) => {
+    try {
+      const res = await fetch(`/api/gallery/${templateId}/${userId}/${imageId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        setAllImages((prevImages) => {
+          const updated = prevImages.filter(
+            (img) => String(img._id) !== String(imageId)
+          );
+          return updated;
+        });
 
-      return updated;
-    });
+        // Also remove from selected
+        setSelectedImages((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(String(imageId));
+          return newSet;
+        });
 
-    // Also remove from selected
-    setSelectedImages((prev) => {
-      const newSet = new Set(prev);
-      newSet.delete(String(imageId));
-      return newSet;
-    });
-
-    showNotification("success", "Foto aus Galerie entfernt");
+        showNotification("success", "Foto/Video aus Galerie entfernt");
+      } else {
+        showNotification("error", data.message || "Fehler beim Entfernen");
+      }
+    } catch (err) {
+      console.error("Error removing media:", err);
+      showNotification("error", "Fehler beim Entfernen der Datei");
+    }
   };
 
   // Fetch images from API
@@ -398,7 +413,7 @@ function CreateVideoContent() {
             <div className="flex items-center gap-4 flex-wrap justify-center">
               <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
                 <span className="text-white font-semibold">
-                  {selectedImages.size} von {allImages.length} Fotos ausgewählt
+                  {selectedImages.size} von {allImages.length} Fotos/Videos ausgewählt
                 </span>
               </div>
               <motion.button
@@ -449,15 +464,25 @@ function CreateVideoContent() {
                         className="relative rounded-xl overflow-hidden shadow-lg group cursor-pointer"
                         onClick={() => toggleImageSelection(img._id)}
                       >
-                        <Image
-                          src={`${img.imagePath}`}
-                          alt={`gallery-${img.imagePath.split("/").pop()}`}
-                          width={300}
-                          height={192}
-                          className={`w-full h-48 object-cover transition duration-300 ${
-                            isSelected ? "scale-95" : "group-hover:scale-110"
-                          }`}
-                        />
+                        {(img.mediaType === "video" || (!img.mediaType && img.imagePath?.includes("video"))) ? (
+                          <video
+                            src={img.mediaPath || img.imagePath}
+                            className={`w-full h-48 object-cover transition duration-300 ${
+                              isSelected ? "scale-95" : "group-hover:scale-110"
+                            }`}
+                            muted
+                          />
+                        ) : (
+                          <Image
+                            src={img.mediaPath || img.imagePath}
+                            alt={`gallery-${(img.mediaPath || img.imagePath).split("/").pop()}`}
+                            width={300}
+                            height={192}
+                            className={`w-full h-48 object-cover transition duration-300 ${
+                              isSelected ? "scale-95" : "group-hover:scale-110"
+                            }`}
+                          />
+                        )}
 
                         {/* Selection Checkbox */}
                         <div className="absolute top-2 left-2 z-20">

@@ -7,6 +7,7 @@ const VideoRenderSchema = new Schema(
     renderId: { type: String, required: true, unique: true },
     status: { type: String, default: "Queued" },
     videoUrl: { type: String, default: "" },
+    isFavorite: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

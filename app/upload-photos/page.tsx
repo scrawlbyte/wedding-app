@@ -8,6 +8,7 @@ import {
   HiPhotograph,
   HiCheckCircle,
   HiX,
+  HiVideoCamera,
 } from "react-icons/hi";
 import { withLayout } from "../../components/withLayout";
 
@@ -125,7 +126,7 @@ function UploadPhotosContent() {
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
           >
-            Foto & Video Upload ✨
+            Foto- & Video-Upload ✨
           </motion.h1>
           <motion.p
             className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed px-4 drop-shadow-lg"
@@ -134,7 +135,7 @@ function UploadPhotosContent() {
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             Teile deine schönsten Hochzeitsfotos und Videos mit der Braut und dem
-            Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto!
+            Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto oder Video!
           </motion.p>
         </motion.div>
 
@@ -154,18 +155,18 @@ function UploadPhotosContent() {
           >
             <div className="relative flex items-center space-x-5 sm:space-x-6">
               <motion.div
-                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg"
+                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300"
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.6 }}
               >
-                <HiPhotograph className="text-3xl sm:text-4xl text-white" />
+                <HiPhotograph className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
               </motion.div>
               <div className="flex-1">
                 <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
                   Aus Galerie auswählen
                 </h3>
                 <p className="text-white/90 text-base sm:text-lg">
-                  Wähle Fotos oder Videos aus deiner Galerie aus
+                  Wähle Fotos und Videos aus deiner Galerie aus
                 </p>
               </div>
             </div>
@@ -179,12 +180,18 @@ function UploadPhotosContent() {
             className="group bg-gradient-to-r from-blue-500/20 to-teal-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-blue-300/30 cursor-pointer"
           >
             <div className="flex items-center space-x-4">
-              <HiCamera className="text-2xl sm:text-3xl text-white" />
+              <motion.div
+                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 to-teal-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300"
+                whileHover={{ scale: 1.1, rotate: -5 }}
+                transition={{ duration: 0.3 }}
+              >
+                <HiVideoCamera className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+              </motion.div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white mb-1">
-                  Foto aufnehmen
+                  Foto/Video aufnehmen
                 </h3>
-                <p className="text-white/90 text-sm">Mache ein neues Foto</p>
+                <p className="text-white/90 text-sm">Mache ein neues Foto oder Video mit deiner Kamera</p>
               </div>
             </div>
           </motion.div>
@@ -198,7 +205,7 @@ function UploadPhotosContent() {
             className="w-full max-w-4xl mt-8"
           >
             <h3 className="text-xl font-semibold text-white mb-4 text-center">
-              Ausgewählte Dateien ({selectedFiles.length})
+              Ausgewählte Fotos und Videos ({selectedFiles.length})
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -243,7 +250,7 @@ function UploadPhotosContent() {
               disabled={isUploading}
               className="w-full mt-6 py-4 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white text-lg font-semibold rounded-2xl shadow-lg"
             >
-              {isUploading ? "Wird hochgeladen..." : "Dateien hochladen"}
+              {isUploading ? "Wird hochgeladen..." : "Fotos und Videos hochladen"}
             </motion.button>
           </motion.div>
         )}
@@ -278,7 +285,7 @@ function UploadPhotosContent() {
           >
             <HiCheckCircle className="text-xl" />
             <span className="font-medium">
-              Dateien erfolgreich hochgeladen!
+              Fotos und Videos erfolgreich hochgeladen!
             </span>
           </motion.div>
         )}

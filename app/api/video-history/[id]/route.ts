@@ -55,7 +55,7 @@ export async function PUT(
     await connectMongoDB();
 
     const body = await req.json();
-    const { videoUrl, status } = body;
+    const { videoUrl, status, isFavorite } = body;
 
     // Update by renderId (Shotstack ID), not MongoDB _id
     const updated = await VideoRender.findOneAndUpdate(
@@ -63,6 +63,7 @@ export async function PUT(
       { 
         ...(videoUrl && { videoUrl }),
         ...(status && { status }),
+        ...(isFavorite !== undefined && { isFavorite }),
       },
       { new: true }
     );
@@ -83,6 +84,47 @@ export async function PUT(
     console.error("Update VideoRender error:", err);
     return NextResponse.json(
       { success: false, message: err.message || "Error updating render" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    if (!id) {
+      return NextResponse.json(
+        { success: false, message: "Video ID is required" },
+        { status: 400 }
+      );
+    }
+
+    await connectMongoDB();
+
+    // Toggle favorite status
+    const video = await VideoRender.findById(id);
+    if (!video) {
+      return NextResponse.json(
+        { success: false, message: "Video not found" },
+        { status: 404 }
+      );
+    }
+
+    video.isFavorite = !video.isFavorite;
+    await video.save();
+
+    return NextResponse.json({
+      success: true,
+      message: video.isFavorite ? "Video als Favorit markiert" : "Favorit entfernt",
+      data: { isFavorite: video.isFavorite },
+    });
+  } catch (err: any) {
+    console.error("Toggle favorite error:", err);
+    return NextResponse.json(
+      { success: false, message: err.message || "Error toggling favorite" },
       { status: 500 }
     );
   }

@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiCamera, HiPhotograph, HiShare, HiUpload, HiCheckCircle, HiX } from "react-icons/hi";
+import { HiCamera, HiPhotograph, HiShare, HiUpload, HiCheckCircle, HiX, HiVideoCamera } from "react-icons/hi";
 import { FaInstagram } from "react-icons/fa";
 import { withLayout } from "../../components/withLayout";
 import Image from "next/image";
@@ -143,7 +143,7 @@ function UploadGallery() {
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
           >
-            Foto-Upload ✨
+            Foto- & Video-Upload ✨
           </motion.h1>
           <motion.p 
             className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed px-4 drop-shadow-lg"
@@ -151,8 +151,8 @@ function UploadGallery() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Teile deine schönsten Hochzeitsfotos mit der Braut und dem Bräutigam.
-            Wähle aus deiner Galerie oder mache ein neues Foto!
+            Teile deine schönsten Hochzeitsfotos und Videos mit der Braut und dem Bräutigam.
+            Wähle aus deiner Galerie oder mache ein neues Foto oder Video!
           </motion.p>
         </motion.div>
 
@@ -190,7 +190,7 @@ function UploadGallery() {
                   Aus Galerie auswählen
                 </h3>
                 <p className="text-white/90 text-base sm:text-lg leading-tight drop-shadow-md">
-                  Wähle Fotos aus deiner Fotogalerie aus
+                  Wähle Fotos und Videos aus deiner Galerie aus
                 </p>
               </div>
             </div>
@@ -224,7 +224,7 @@ function UploadGallery() {
                     Von Instagram importieren
                   </h3>
                   <p className="text-white/90 text-sm leading-tight drop-shadow-md">
-                    Importiere Fotos von Instagram
+                    Importiere Fotos und Videos von Instagram
                   </p>
                 </div>
               </div>
@@ -246,18 +246,18 @@ function UploadGallery() {
               
               <div className="relative flex items-center space-x-4">
                 <motion.div 
-                  className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-teal-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg"
+                  className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-teal-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300"
                   whileHover={{ scale: 1.1, rotate: -5 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <HiCamera className="text-2xl sm:text-3xl text-white drop-shadow-lg" />
+                  <HiVideoCamera className="text-2xl sm:text-3xl text-white drop-shadow-lg" />
                 </motion.div>
                 <div className="flex-1">
                   <h3 className="text-base sm:text-lg font-bold text-white mb-1 leading-tight drop-shadow-lg group-hover:text-blue-100 transition-colors duration-300">
-                    Foto aufnehmen
+                    Foto/Video aufnehmen
                   </h3>
                   <p className="text-white/90 text-sm leading-tight drop-shadow-md">
-                    Mache ein neues Foto mit deiner Kamera
+                    Mache ein neues Foto oder Video mit deiner Kamera
                   </p>
                 </div>
               </div>
@@ -274,7 +274,7 @@ function UploadGallery() {
             className="w-full max-w-4xl mt-8"
           >
             <h3 className="text-xl font-semibold text-gray-800 mb-4 text-center">
-              Ausgewählte Fotos ({selectedFiles.length})
+              Ausgewählte Fotos und Videos ({selectedFiles.length})
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -320,7 +320,7 @@ function UploadGallery() {
               ) : (
                 <>
                   <HiUpload className="text-2xl" />
-                  <span>Fotos hochladen</span>
+                  <span>Fotos und Videos hochladen</span>
                 </>
               )}
             </motion.button>
@@ -368,7 +368,7 @@ function UploadGallery() {
             className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center space-x-2"
           >
             <HiCheckCircle className="text-xl" />
-            <span className="font-medium">Fotos erfolgreich hochgeladen!</span>
+            <span className="font-medium">Fotos und Videos erfolgreich hochgeladen!</span>
           </motion.div>
         )}
       </AnimatePresence>

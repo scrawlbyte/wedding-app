@@ -11,7 +11,6 @@ import {
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import { useState } from "react";
-import { FaVideo } from "react-icons/fa";
 
 interface NavbarProps {
   isVisible: boolean;
@@ -53,14 +52,6 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
       label: "Short Notice",
       onClick: () => {
         router.push("/short-notice");
-        onClose();
-      },
-    },
-    {
-      icon: <FaVideo className="text-xl" />,
-      label: "Videos",
-      onClick: () => {
-        router.push("/video-history");
         onClose();
       },
     },

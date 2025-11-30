@@ -168,7 +168,7 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
                     color: '#1f2937',
                     marginBottom: '10px'
                 }}>
-                    QR Code für Foto-Upload
+                    QR Code für Foto-Upload und Video-Upload
                 </h2>
                 <div style={{
                     display: 'inline-block',

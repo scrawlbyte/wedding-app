@@ -1,14 +1,121 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
-import { motion } from "framer-motion";
-import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiEye } from "react-icons/hi";
+import { motion, AnimatePresence } from "framer-motion";
+import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle } from "react-icons/hi";
+import { useState, useRef, useEffect, Suspense } from "react";
+import Image from "next/image";
 
-function AlbumPage() {
+function AlbumPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadedMedia, setUploadedMedia] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAllMediaModal, setShowAllMediaModal] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const templateId = searchParams.get("templateId") || localStorage.getItem("templateId") || "defaultTemplate";
+  const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
+
+  useEffect(() => {
+    if (templateId) localStorage.setItem("templateId", templateId);
+    if (userId) localStorage.setItem("userId", userId);
+    fetchMedia();
+  }, [templateId, userId]);
+
+  const fetchMedia = async () => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await fetch(`/api/gallery/${templateId}/${userId}`);
+      const data = await res.json();
+      if (data.success) {
+        setUploadedMedia(data.images || []);
+      }
+    } catch (err) {
+      console.error("Error fetching media:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleNavigate = () => {
     router.push("/template");
+  };
+
+  const handleGalleryClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files?.length) return;
+    const files = Array.from(event.target.files);
+    setSelectedFiles((prev) => [...prev, ...files]);
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFiles.length) return;
+    if (!userId) {
+      setError("Benutzer-ID nicht gefunden. Bitte melden Sie sich erneut an.");
+      return;
+    }
+
+    setIsUploading(true);
+    setError(null);
+
+    try {
+      const formData = new FormData();
+      selectedFiles.forEach((file) => formData.append("files", file));
+
+      const res = await fetch(`/api/gallery/${templateId}/${userId}`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Upload fehlgeschlagen");
+
+      setSelectedFiles([]);
+      setShowSuccess(true);
+      fetchMedia(); // Refresh the media list
+
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err: any) {
+      console.error("Upload error:", err);
+      setError(err.message || "Etwas ist beim Hochladen schief gelaufen.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const removeMedia = async (mediaId: string) => {
+    try {
+      const res = await fetch(`/api/gallery/${templateId}/${userId}/${mediaId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data.success) {
+        fetchMedia(); // Refresh the media list
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 2000);
+      }
+    } catch (err) {
+      console.error("Error removing media:", err);
+      setError("Fehler beim Entfernen der Datei");
+    }
   };
 
   const features = [
@@ -62,29 +169,164 @@ function AlbumPage() {
             per QR Code vereint in einer einzigartigen Erinnerung und ein unvergessliches Videoclip
           </p>
           
-          {/* CTA Button - Now prominently placed */}
+          {/* Upload Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-center mb-8"
+            className="text-center mb-8 w-full max-w-4xl"
           >
+            {/* Single Upload Button */}
             <motion.button
-              onClick={handleNavigate}
+              onClick={handleGalleryClick}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto"
+              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6"
             >
               <HiUpload className="text-2xl group-hover:rotate-12 transition-transform duration-300" />
-              <span>Jetzt hochladen</span>
-              <HiEye className="text-2xl group-hover:scale-110 transition-transform duration-300" />
+              <span>Fotos und Videos hochladen</span>
+              {/* Jetzt hochladen */}
+              <HiPhotograph className="text-2xl group-hover:scale-110 transition-transform duration-300" />
             </motion.button>
-            
-            <p className="text-white/70 text-sm mt-4 max-w-md mx-auto">
-              Erstellt euer persönliches Hochzeitsalbum mit Fotos von allen Gästen
-            </p>
+
+            {/* Selected Files Preview */}
+            {selectedFiles.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-4"
+              >
+                <h3 className="text-white font-semibold mb-4">
+                  Ausgewählte Dateien ({selectedFiles.length})
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+                  {selectedFiles.map((file, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="relative group"
+                    >
+                      <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
+                        {file.type.startsWith("image/") ? (
+                          <Image
+                            src={URL.createObjectURL(file)}
+                            alt={`Selected ${index + 1}`}
+                            width={200}
+                            height={200}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <video
+                            src={URL.createObjectURL(file)}
+                            className="w-full h-full object-cover rounded-lg"
+                          />
+                        )}
+                      </div>
+                      <button
+                        onClick={() => removeFile(index)}
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <HiX className="text-sm" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+                <motion.button
+                  onClick={handleUpload}
+                  disabled={isUploading}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white font-semibold rounded-xl shadow-lg"
+                >
+                  {isUploading ? "Wird hochgeladen..." : "Fotos und Videos hochladen"}
+                </motion.button>
+              </motion.div>
+            )}
+
+            {/* Error Message */}
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-500/90 text-white px-4 py-2 rounded-lg mb-4"
+              >
+                {error}
+              </motion.div>
+            )}
           </motion.div>
         </motion.div>
+
+        {/* Uploaded Media Gallery */}
+        {userId && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="w-full max-w-6xl mb-12"
+          >
+            <h2 className="text-2xl font-bold text-white mb-6 text-center">
+              Meine Galerie ({uploadedMedia.length})
+            </h2>
+            {loading ? (
+              <div className="flex justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
+              </div>
+            ) : uploadedMedia.length > 0 ? (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-4">
+                  {uploadedMedia.slice(0, 8).map((media) => (
+                    <motion.div
+                      key={media._id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="relative group aspect-square rounded-lg overflow-hidden"
+                    >
+                      {media.mediaType === "video" ? (
+                        <video
+                          src={media.mediaPath || media.imagePath}
+                          className="w-full h-full object-cover"
+                          muted
+                        />
+                      ) : (
+                        <Image
+                          src={media.mediaPath || media.imagePath}
+                          alt="Gallery media"
+                          width={200}
+                          height={200}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <button
+                        onClick={() => removeMedia(media._id)}
+                        className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <HiX className="text-lg" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+                {uploadedMedia.length > 8 && (
+                  <div className="text-center">
+                    <motion.button
+                      onClick={() => setShowAllMediaModal(true)}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="bg-white/20 hover:bg-white/30 text-white font-semibold px-6 py-3 rounded-xl backdrop-blur-sm border border-white/30 transition-all"
+                    >
+                      Alle anzeigen ({uploadedMedia.length})
+                    </motion.button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center text-white/70 py-8">
+                <HiPhotograph className="text-5xl mx-auto mb-4 opacity-50" />
+                <p>Noch keine Fotos oder Videos hochgeladen</p>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* Features Grid */}
         <motion.div
@@ -115,6 +357,106 @@ function AlbumPage() {
           ))}
         </motion.div>
 
+        {/* Hidden File Input */}
+        <input
+          type="file"
+          accept="image/*,video/*"
+          multiple
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          style={{ display: "none" }}
+        />
+
+        {/* Success Message */}
+        <AnimatePresence>
+          {showSuccess && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center space-x-2"
+            >
+              <HiCheckCircle className="text-xl" />
+              <span className="font-medium">Fotos und Videos erfolgreich hochgeladen!</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* All Media Modal */}
+        <AnimatePresence>
+          {showAllMediaModal && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={() => setShowAllMediaModal(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between p-6 border-b border-amber-200 bg-white/50 backdrop-blur-sm">
+                  <h2 className="text-2xl font-bold text-gray-800">
+                    Alle Medien ({uploadedMedia.length})
+                  </h2>
+                  <button
+                    onClick={() => setShowAllMediaModal(false)}
+                    className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                  >
+                    <HiX className="text-2xl text-gray-600" />
+                  </button>
+                </div>
+
+                {/* Modal Content */}
+                <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {uploadedMedia.map((media) => (
+                      <motion.div
+                        key={media._id}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="relative group aspect-square rounded-lg overflow-hidden"
+                      >
+                        {media.mediaType === "video" ? (
+                          <video
+                            src={media.mediaPath || media.imagePath}
+                            className="w-full h-full object-cover"
+                            muted
+                          />
+                        ) : (
+                          <Image
+                            src={media.mediaPath || media.imagePath}
+                            alt="Gallery media"
+                            width={200}
+                            height={200}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                        <button
+                          onClick={() => {
+                            removeMedia(media._id);
+                            if (uploadedMedia.length <= 9) {
+                              setShowAllMediaModal(false);
+                            }
+                          }}
+                          className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <HiX className="text-lg" />
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Decorative Elements */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -135,6 +477,20 @@ function AlbumPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+function AlbumPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full min-h-screen flex items-center justify-center">
+          <div className="text-white text-xl">Loading...</div>
+        </div>
+      }
+    >
+      <AlbumPageContent />
+    </Suspense>
   );
 }
 
