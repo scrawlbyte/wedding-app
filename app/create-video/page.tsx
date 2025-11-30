@@ -157,7 +157,8 @@ function CreateVideoContent() {
   // Remove image function
   const removeImage = async (imageId: string | number) => {
     try {
-      const res = await fetch(`/api/gallery/${templateId}/${userId}/${imageId}`, {
+      // Use "personal" templateId for personal gallery media
+      const res = await fetch(`/api/gallery/personal/${userId}/${imageId}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -190,9 +191,15 @@ function CreateVideoContent() {
   // Fetch images from API
   useEffect(() => {
     const fetchMedia = async () => {
+      if (!userId) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
-        const res = await fetch(`/api/gallery/${templateId}/${userId}`);
+        // For "Galerie" tab: Always fetch personal uploads (templateId="personal")
+        // This ensures we get media uploaded from album page
+        const res = await fetch(`/api/gallery/personal/${userId}`);
         const data = await res.json();
         const images = data.images || [];
         setAllImages(images);
@@ -216,7 +223,7 @@ function CreateVideoContent() {
       }
     };
     fetchMedia();
-  }, [templateId, userId]);
+  }, [userId]);
 
   // Format seconds to mm:ss
   const formatTime = (seconds: number): string => {
@@ -402,7 +409,7 @@ function CreateVideoContent() {
           <div className="flex space-x-4">
             {[
               { key: "album", label: "Neue Uploads", icon: <HiSparkles />, count: recentPhotos.length, desc: "Letzte 24 Stunden" },
-              { key: "stock", label: "Meine Galerie", icon: <HiCollection />, count: libraryPhotos.length, desc: "Alle Fotos & Videos" },
+              { key: "stock", label: "Galerie", icon: <HiCollection />, count: libraryPhotos.length, desc: "Alle Fotos & Videos" },
             ].map((tab) => (
               <motion.button
                 key={tab.key}

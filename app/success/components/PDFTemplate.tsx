@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import Image from 'next/image';
 
 interface PDFTemplateProps {
     brideName: string;
@@ -75,9 +74,11 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
             {/* Wedding Logo */}
             <div style={{
                 width: '100%',
-                textAlign: 'center',
                 marginBottom: '16px',
-                marginTop: '12px'
+                marginTop: '12px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center'
             }}>
                 <div style={{
                     width: '100px',
@@ -87,22 +88,32 @@ export const PDFTemplate: React.FC<PDFTemplateProps> = ({
                     padding: '8px',
                     boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
                     border: '2px solid #f59e0b',
-                    margin: '0 auto',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center'
+                    justifyContent: 'center',
+                    position: 'relative'
                 }}>
-                    <Image
-                        src="/weddingLogo.png"
-                        alt="Wedding Logo"
-                        width={84}
-                        height={84}
-                        style={{
-                            maxWidth: '100%',
-                            maxHeight: '100%',
-                            objectFit: 'contain'
-                        }}
-                    />
+                    <div style={{
+                        width: '84px',
+                        height: '84px',
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <img
+                            src="/weddingLogo.png"
+                            alt="Wedding Logo"
+                            style={{
+                                width: '50px',
+                                height: '50px',
+                                objectFit: 'contain',
+                                // objectPosition: 'center',
+                                // display: 'block',
+                                margin: '0'
+                            }}
+                        />
+                    </div>
                 </div>
             </div>
 

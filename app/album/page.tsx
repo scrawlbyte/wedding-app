@@ -43,7 +43,8 @@ function AlbumPageContent() {
       setLoading(true);
       // For personal uploads: use userId with "personal" templateId
       // For shared albums: use inviteId as templateId
-      const res = await fetch(`/api/gallery/${templateId}/${userId || "guest"}`);
+      const uploadUserId = userId || "guest";
+      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}`);
       const data = await res.json();
       if (data.success) {
         setUploadedMedia(data.images || []);
