@@ -21,37 +21,91 @@ function AlbumPageContent() {
     show: false,
     mediaId: null,
   });
+  const [purchasedTemplates, setPurchasedTemplates] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<string>("all"); // "all" or templateId
+  const [mediaByTemplate, setMediaByTemplate] = useState<Record<string, any[]>>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // For personal uploads: use only userId (no templateId needed)
-  // For shared albums: use inviteId from URL if available
-  const inviteId = searchParams.get("inviteId") || "";
   const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
-  
-  // Use inviteId as templateId for shared albums, or "personal" for personal uploads
-  const templateId = inviteId || "personal";
 
   useEffect(() => {
-    if (userId) localStorage.setItem("userId", userId);
-    if (inviteId) localStorage.setItem("inviteId", inviteId);
-    fetchMedia();
-  }, [templateId, userId, inviteId]);
+    if (userId) {
+      localStorage.setItem("userId", userId);
+      fetchPurchasedTemplates();
+    }
+  }, [userId]);
 
-  const fetchMedia = async () => {
-    if (!userId && !inviteId) {
+  useEffect(() => {
+    if (purchasedTemplates.length > 0 || activeTab === "all") {
+      fetchMediaForActiveTab();
+    }
+  }, [activeTab, purchasedTemplates]);
+
+  const fetchPurchasedTemplates = async () => {
+    if (!userId) return;
+    try {
+      const res = await fetch(`/api/purchases/${userId}`);
+      const data = await res.json();
+      if (data.success && data.templates) {
+        setPurchasedTemplates(data.templates);
+        // Set first template as active if available
+        if (data.templates.length > 0) {
+          setActiveTab(data.templates[0].id);
+        }
+      }
+    } catch (err) {
+      console.error("Error fetching purchased templates:", err);
+    }
+  };
+
+  const fetchMediaForActiveTab = async () => {
+    if (!userId) {
       setLoading(false);
       return;
     }
     try {
       setLoading(true);
-      // For personal uploads: use userId with "personal" templateId
-      // For shared albums: use inviteId as templateId
-      const uploadUserId = userId || "guest";
-      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}`);
-      const data = await res.json();
-      if (data.success) {
-        setUploadedMedia(data.images || []);
+      
+      if (activeTab === "all") {
+        // Fetch media for all purchased templates
+        const allMedia: any[] = [];
+        const templateMediaMap: Record<string, any[]> = {};
+        
+        for (const template of purchasedTemplates) {
+          try {
+            const res = await fetch(`/api/gallery/template/${template.id}`);
+            const data = await res.json();
+            if (data.success && data.images) {
+              const media = data.images || [];
+              allMedia.push(...media);
+              templateMediaMap[template.id] = media; // Cache individual template media
+            }
+          } catch (err) {
+            console.error(`Error fetching media for template ${template.id}:`, err);
+          }
+        }
+        // Sort by createdAt descending
+        allMedia.sort((a, b) => {
+          const dateA = new Date(a.createdAt).getTime();
+          const dateB = new Date(b.createdAt).getTime();
+          return dateB - dateA;
+        });
+        setUploadedMedia(allMedia);
+        setMediaByTemplate((prev) => ({ ...prev, all: allMedia, ...templateMediaMap }));
+      } else {
+        // Fetch media for specific template
+        if (mediaByTemplate[activeTab]) {
+          setUploadedMedia(mediaByTemplate[activeTab]);
+        } else {
+          const res = await fetch(`/api/gallery/template/${activeTab}`);
+          const data = await res.json();
+          if (data.success) {
+            const media = data.images || [];
+            setUploadedMedia(media);
+            setMediaByTemplate((prev) => ({ ...prev, [activeTab]: media }));
+          }
+        }
       }
     } catch (err) {
       console.error("Error fetching media:", err);
@@ -80,9 +134,12 @@ function AlbumPageContent() {
 
   const handleUpload = async () => {
     if (!selectedFiles.length) return;
-    // For personal uploads, userId is required. For shared albums via invite, inviteId is used as templateId
-    if (!userId && !inviteId) {
+    if (!userId) {
       setError("Benutzer-ID nicht gefunden. Bitte melden Sie sich erneut an.");
+      return;
+    }
+    if (activeTab === "all") {
+      setError("Bitte wählen Sie ein Template aus, bevor Sie hochladen.");
       return;
     }
 
@@ -93,9 +150,8 @@ function AlbumPageContent() {
       const formData = new FormData();
       selectedFiles.forEach((file) => formData.append("files", file));
 
-      // Use userId if available, otherwise use "guest" for shared album uploads
-      const uploadUserId = userId || "guest";
-      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}`, {
+      // Upload to the active template
+      const res = await fetch(`/api/gallery/${activeTab}/${userId}`, {
         method: "POST",
         body: formData,
       });
@@ -105,7 +161,13 @@ function AlbumPageContent() {
 
       setSelectedFiles([]);
       setShowSuccess(true);
-      fetchMedia(); // Refresh the media list
+      // Refresh media for the active tab
+      setMediaByTemplate((prev) => {
+        const updated = { ...prev };
+        delete updated[activeTab]; // Clear cache to force refresh
+        return updated;
+      });
+      fetchMediaForActiveTab();
 
       setTimeout(() => setShowSuccess(false), 3000);
     } catch (err: any) {
@@ -124,13 +186,32 @@ function AlbumPageContent() {
     if (!deleteConfirm.mediaId) return;
     
     try {
-      const uploadUserId = userId || "guest";
-      const res = await fetch(`/api/gallery/${templateId}/${uploadUserId}/${deleteConfirm.mediaId}`, {
+      // Find which template this media belongs to
+      const mediaItem = uploadedMedia.find(m => m._id === deleteConfirm.mediaId);
+      const mediaTemplateId = mediaItem?.templateId || activeTab;
+      
+      if (mediaTemplateId === "all") {
+        setError("Kann nicht aus 'Alle Fotos & Videos' löschen. Bitte wählen Sie ein Template aus.");
+        setDeleteConfirm({ show: false, mediaId: null });
+        return;
+      }
+
+      const res = await fetch(`/api/gallery/${mediaTemplateId}/${userId}/${deleteConfirm.mediaId}`, {
         method: "DELETE",
       });
       const data = await res.json();
       if (data.success) {
-        fetchMedia(); // Refresh the media list
+        // Refresh media for the active tab
+        setMediaByTemplate((prev) => {
+          const updated = { ...prev };
+          delete updated[activeTab]; // Clear cache to force refresh
+          if (activeTab === "all") {
+            // Clear all template caches
+            purchasedTemplates.forEach(t => delete updated[t.id]);
+          }
+          return updated;
+        });
+        fetchMediaForActiveTab();
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 2000);
         // Close modal if open
@@ -200,6 +281,63 @@ function AlbumPageContent() {
             Spart euch den Fotografen – eure Gäste halten die schönsten Momente fest, 
             per QR Code vereint in einer einzigartigen Erinnerung und ein unvergessliches Videoclip
           </p>
+
+          {/* Template Tabs */}
+          {purchasedTemplates.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="w-full max-w-6xl mb-8"
+            >
+              <div className="flex flex-wrap gap-3 justify-center">
+                {/* All Photos & Videos Tab */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setActiveTab("all")}
+                  className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                    activeTab === "all"
+                      ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                      : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                  }`}
+                >
+                  <span>Alle Fotos & Videos</span>
+                  {activeTab === "all" && uploadedMedia.length > 0 && (
+                    <span className="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-sm">
+                      {uploadedMedia.length}
+                    </span>
+                  )}
+                </motion.button>
+
+                {/* Template Tabs */}
+                {purchasedTemplates.map((template, index) => {
+                  const templateMedia = mediaByTemplate[template.id] || [];
+                  const mediaCount = activeTab === template.id ? uploadedMedia.length : templateMedia.length;
+                  return (
+                    <motion.button
+                      key={template.id}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setActiveTab(template.id)}
+                      className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                        activeTab === template.id
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                          : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                      }`}
+                    >
+                      <span>{template.name}</span>
+                      {mediaCount > 0 && (
+                        <span className="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-sm">
+                          {mediaCount}
+                        </span>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
           
           {/* Upload Section */}
           <motion.div
@@ -211,13 +349,16 @@ function AlbumPageContent() {
             {/* Single Upload Button */}
             <motion.button
               onClick={handleGalleryClick}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6"
+              disabled={activeTab === "all"}
+              whileHover={activeTab !== "all" ? { scale: 1.05 } : {}}
+              whileTap={activeTab !== "all" ? { scale: 0.95 } : {}}
+              className={`group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6 ${
+                activeTab === "all" ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              title={activeTab === "all" ? "Bitte wählen Sie ein Template aus" : ""}
             >
               <HiUpload className="text-2xl group-hover:rotate-12 transition-transform duration-300" />
               <span>Fotos und Videos hochladen</span>
-              {/* Jetzt hochladen */}
               <HiPhotograph className="text-2xl group-hover:scale-110 transition-transform duration-300" />
             </motion.button>
 
@@ -298,7 +439,10 @@ function AlbumPageContent() {
             className="w-full max-w-6xl mb-12"
           >
             <h2 className="text-2xl font-bold text-white mb-6 text-center">
-              Meine Galerie ({uploadedMedia.length})
+              {activeTab === "all" 
+                ? `Alle Fotos & Videos (${uploadedMedia.length})`
+                : `${purchasedTemplates.find(t => t.id === activeTab)?.name || "Galerie"} (${uploadedMedia.length})`
+              }
             </h2>
             {loading ? (
               <div className="flex justify-center">
