@@ -8,6 +8,7 @@ const MediaSchema = new Schema(
     templateId: { type: String, required: true },
     mediaPath: { type: String, required: true },
     mediaType: { type: String, enum: ["image", "video"], required: true },
+    inviterUserId: { type: Schema.Types.ObjectId, ref: "User", required: false },
   },
   { timestamps: true }
 );
@@ -43,6 +44,7 @@ export async function GET(
       imagePath: item.mediaPath, // Keep as imagePath for backwards compatibility
       mediaPath: item.mediaPath,
       mediaType: item.mediaType,
+      inviterUserId: item.inviterUserId ? item.inviterUserId.toString() : null,
       createdAt: item.createdAt,
     }));
 

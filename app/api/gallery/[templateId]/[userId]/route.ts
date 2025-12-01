@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../../../lib/mongodb";
 import mongoose, { Schema, model, models } from "mongoose";
 import User from "../../../../../models/User";
+import Invite from "../../../../../models/Invite";
 import cloudinary from "../../../../../lib/cloudinary";
 
 const MediaSchema = new Schema(
@@ -10,6 +11,7 @@ const MediaSchema = new Schema(
     templateId: { type: String, required: true },
     mediaPath: { type: String, required: true },
     mediaType: { type: String, enum: ["image", "video"], required: true },
+    inviterUserId: { type: Schema.Types.ObjectId, ref: "User", required: false }, // Optional: for guest uploads via invite
   },
   { timestamps: true }
 );
@@ -48,6 +50,14 @@ export async function POST(
         { success: false, message: "No files uploaded" },
         { status: 400 }
       );
+    }
+
+    // Check if templateId is an inviteId and get inviterUserId
+    let inviterUserId = null;
+    const invite = await Invite.findOne({ inviteId: templateId });
+    if (invite) {
+      inviterUserId = invite.inviterUserId;
+      console.log("📧 Found invite, inviterUserId:", inviterUserId);
     }
 
     const maxImageSize = 20 * 1024 * 1024; // 20MB
@@ -113,6 +123,7 @@ export async function POST(
         templateId,
         mediaPath: result.secure_url,
         mediaType: isVideo ? "video" : "image",
+        ...(inviterUserId && { inviterUserId }), // Add inviterUserId if it exists
       });
     }
 

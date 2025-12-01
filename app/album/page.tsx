@@ -79,31 +79,19 @@ function AlbumPageContent() {
       setLoading(true);
       
       if (activeTab === "all") {
-        // Fetch media for all purchased templates
-        const allMedia: any[] = [];
-        const templateMediaMap: Record<string, any[]> = {};
-        
-        for (const template of purchasedTemplates) {
-          try {
-            const res = await fetch(`/api/gallery/template/${template.id}`);
-            const data = await res.json();
-            if (data.success && data.images) {
-              const media = data.images || [];
-              allMedia.push(...media);
-              templateMediaMap[template.id] = media; // Cache individual template media
-            }
-          } catch (err) {
-            console.error(`Error fetching media for template ${template.id}:`, err);
+        // Fetch ALL media where inviterUserId equals current userId (all guest uploads)
+        try {
+          const res = await fetch(`/api/gallery/inviter/${userId}`);
+          const data = await res.json();
+          if (data.success) {
+            const allMedia = data.images || [];
+            setUploadedMedia(allMedia);
+            setMediaByTemplate((prev) => ({ ...prev, all: allMedia }));
           }
+        } catch (err) {
+          console.error("Error fetching all media by inviterUserId:", err);
+          setUploadedMedia([]);
         }
-        // Sort by createdAt descending
-        allMedia.sort((a, b) => {
-          const dateA = new Date(a.createdAt).getTime();
-          const dateB = new Date(b.createdAt).getTime();
-          return dateB - dateA;
-        });
-        setUploadedMedia(allMedia);
-        setMediaByTemplate((prev) => ({ ...prev, all: allMedia, ...templateMediaMap }));
       } else {
         // Fetch media for specific template
         if (mediaByTemplate[activeTab]) {

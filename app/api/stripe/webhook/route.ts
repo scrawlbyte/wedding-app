@@ -37,9 +37,21 @@ export async function POST(req: NextRequest) {
         const email = session.customer_email ?? "";
         const paymentMethod = session.payment_method_types?.[0] ?? "unknown";
 
+        console.log("🔔 Webhook received - checkout.session.completed");
+        console.log("📋 Session metadata:", { templateId, userId, email });
+        console.log("💳 Transaction ID:", transactionId);
+
+        if (!templateId || !userId) {
+            console.error("❌ Missing required fields:", { templateId, userId });
+            return NextResponse.json(
+                { error: "Missing templateId or userId in metadata" },
+                { status: 400 }
+            );
+        }
+
         try {
             await connectMongoDB();
-            await Purchase.create({
+            const purchase = await Purchase.create({
                 userId,
                 email,
                 templateId,
@@ -47,14 +59,26 @@ export async function POST(req: NextRequest) {
                 paymentMethod,
             });
 
-            console.log("✅ Purchase saved:", { userId, email, templateId });
-        } catch (err) {
-            console.error("❌ DB error:", err);
+            console.log("✅ Purchase saved successfully:", { 
+                purchaseId: purchase._id,
+                userId: purchase.userId, 
+                email: purchase.email, 
+                templateId: purchase.templateId 
+            });
+        } catch (err: any) {
+            console.error("❌ DB error saving purchase:", err);
+            console.error("❌ Error details:", {
+                message: err.message,
+                code: err.code,
+                name: err.name,
+            });
             return NextResponse.json(
-                { error: "Database Error" },
+                { error: "Database Error", details: err.message },
                 { status: 500 }
             );
         }
+    } else {
+        console.log("ℹ️ Webhook event type:", event.type);
     }
 
     return NextResponse.json({ success: true });
