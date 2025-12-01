@@ -79,21 +79,33 @@ function AlbumPageContent() {
       setLoading(true);
       
       if (activeTab === "all") {
-        // Fetch ALL media where inviterUserId equals current userId (all guest uploads)
+        // Fetch ALL media where inviterUserId or userId matches, BUT only for purchased templates
         try {
           const res = await fetch(`/api/gallery/inviter/${userId}`);
           const data = await res.json();
           if (data.success) {
             const allMedia = data.images || [];
-            setUploadedMedia(allMedia);
-            setMediaByTemplate((prev) => ({ ...prev, all: allMedia }));
+            // Filter to only show media for purchased templates
+            const purchasedTemplateIds = purchasedTemplates.map(t => t.id);
+            const filteredMedia = allMedia.filter((media: any) => 
+              purchasedTemplateIds.includes(media.templateId)
+            );
+            setUploadedMedia(filteredMedia);
+            setMediaByTemplate((prev) => ({ ...prev, all: filteredMedia }));
           }
         } catch (err) {
           console.error("Error fetching all media by inviterUserId:", err);
           setUploadedMedia([]);
         }
       } else {
-        // Fetch media for specific template
+        // Fetch media for specific template (only if it's a purchased template)
+        const isPurchased = purchasedTemplates.some(t => t.id === activeTab);
+        if (!isPurchased) {
+          console.warn(`Template ${activeTab} is not purchased, skipping fetch`);
+          setUploadedMedia([]);
+          return;
+        }
+
         if (mediaByTemplate[activeTab]) {
           setUploadedMedia(mediaByTemplate[activeTab]);
         } else {

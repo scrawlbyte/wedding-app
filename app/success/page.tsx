@@ -91,6 +91,32 @@ function SuccessPageContent() {
     }
   }, []);
 
+  // Ensure purchase is created in database (fallback if webhook didn't fire)
+  useEffect(() => {
+    const ensurePurchase = async () => {
+      if (userId && templateId) {
+        try {
+          const response = await fetch("/api/purchases/ensure", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId,
+              templateId,
+            }),
+          });
+          const data = await response.json();
+          if (data.success) {
+            console.log("✅ Purchase ensured:", data.isNew ? "Created" : "Already exists");
+          }
+        } catch (error) {
+          console.error("Error ensuring purchase:", error);
+        }
+      }
+    };
+
+    ensurePurchase();
+  }, [userId, templateId]);
+
   // Generate PDF once when component loads
   useEffect(() => {
     const initializeComponent = async () => {

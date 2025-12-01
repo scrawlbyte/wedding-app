@@ -51,6 +51,26 @@ export async function POST(req: NextRequest) {
 
         try {
             await connectMongoDB();
+            
+            // Check if purchase already exists (avoid duplicates)
+            const existingPurchase = await Purchase.findOne({
+                userId,
+                templateId,
+            });
+
+            if (existingPurchase) {
+                console.log("ℹ️ Purchase already exists, skipping creation:", {
+                    purchaseId: existingPurchase._id,
+                    userId: existingPurchase.userId,
+                    templateId: existingPurchase.templateId,
+                });
+                return NextResponse.json({ 
+                    success: true, 
+                    message: "Purchase already exists",
+                    purchaseId: existingPurchase._id,
+                });
+            }
+
             const purchase = await Purchase.create({
                 userId,
                 email,
