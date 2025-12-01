@@ -24,14 +24,25 @@ function AlbumPageContent() {
   const [purchasedTemplates, setPurchasedTemplates] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<string>("all"); // "all" or templateId
   const [mediaByTemplate, setMediaByTemplate] = useState<Record<string, any[]>>({});
+  const [userId, setUserId] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
+  // Get userId from searchParams or localStorage (client-side only)
+  useEffect(() => {
+    const searchParamUserId = searchParams.get("userId");
+    const storedUserId = typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+    const finalUserId = searchParamUserId || storedUserId || "";
+    
+    setUserId(finalUserId);
+    
+    if (finalUserId && typeof window !== "undefined") {
+      localStorage.setItem("userId", finalUserId);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (userId) {
-      localStorage.setItem("userId", userId);
       fetchPurchasedTemplates();
     }
   }, [userId]);
