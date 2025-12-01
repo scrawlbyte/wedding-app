@@ -23,6 +23,8 @@ export async function GET(
     await connectMongoDB();
 
     const { templateId } = await params;
+    const { searchParams } = new URL(request.url);
+    const userId = searchParams.get("userId"); // Optional: filter by user
 
     if (!templateId) {
       return NextResponse.json(
@@ -31,10 +33,28 @@ export async function GET(
       );
     }
 
-    // Fetch ALL media for this templateId (all guest uploads)
-    const media = await MediaModel.find({ templateId }).sort({
+    // Build query: filter by templateId and optionally by userId/inviterUserId
+    let query: any = { templateId };
+    
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      // Only show media where:
+      // 1. inviterUserId matches (guest uploads via user's invite)
+      // 2. OR userId matches (user's own uploads)
+      query = {
+        templateId,
+        $or: [
+          { inviterUserId: new mongoose.Types.ObjectId(userId) },
+          { userId: new mongoose.Types.ObjectId(userId) }
+        ]
+      };
+    }
+
+    // Fetch media for this templateId (filtered by user if userId provided)
+    const media = await MediaModel.find(query).sort({
       createdAt: -1,
     });
+
+    console.log(`📸 Found ${media.length} media items for templateId: ${templateId}${userId ? `, userId: ${userId}` : ''}`);
 
     // Convert to plain objects with string IDs and include timestamps
     const mediaWithStringId = media.map((item) => ({

@@ -79,22 +79,26 @@ function AlbumPageContent() {
       setLoading(true);
       
       if (activeTab === "all") {
-        // Fetch ALL media where inviterUserId or userId matches, BUT only for purchased templates
+        // Fetch ALL media from ALL users for purchased templates
         try {
-          const res = await fetch(`/api/gallery/inviter/${userId}`);
+          const purchasedTemplateIds = purchasedTemplates.map(t => t.id);
+          if (purchasedTemplateIds.length === 0) {
+            setUploadedMedia([]);
+            setMediaByTemplate((prev) => ({ ...prev, all: [] }));
+            return;
+          }
+          
+          // Fetch all media for purchased templates (from all users)
+          const templateIdsParam = purchasedTemplateIds.join(",");
+          const res = await fetch(`/api/gallery/all?templateIds=${templateIdsParam}`);
           const data = await res.json();
           if (data.success) {
             const allMedia = data.images || [];
-            // Filter to only show media for purchased templates
-            const purchasedTemplateIds = purchasedTemplates.map(t => t.id);
-            const filteredMedia = allMedia.filter((media: any) => 
-              purchasedTemplateIds.includes(media.templateId)
-            );
-            setUploadedMedia(filteredMedia);
-            setMediaByTemplate((prev) => ({ ...prev, all: filteredMedia }));
+            setUploadedMedia(allMedia);
+            setMediaByTemplate((prev) => ({ ...prev, all: allMedia }));
           }
         } catch (err) {
-          console.error("Error fetching all media by inviterUserId:", err);
+          console.error("Error fetching all media:", err);
           setUploadedMedia([]);
         }
       } else {
@@ -109,7 +113,8 @@ function AlbumPageContent() {
         if (mediaByTemplate[activeTab]) {
           setUploadedMedia(mediaByTemplate[activeTab]);
         } else {
-          const res = await fetch(`/api/gallery/template/${activeTab}`);
+          // Pass userId to filter media - only show user's own uploads + guest uploads via their invite
+          const res = await fetch(`/api/gallery/template/${activeTab}?userId=${userId}`);
           const data = await res.json();
           if (data.success) {
             const media = data.images || [];

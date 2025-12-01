@@ -42,16 +42,26 @@ export async function GET(
     // 1. inviterUserId matches (guest uploads via invite)
     // 2. OR userId matches (user's own uploads)
     // This gets all media the user has access to (their own + guest uploads)
+    const userIdObjectId = new mongoose.Types.ObjectId(inviterUserId);
     const media = await MediaModel.find({
       $or: [
-        { inviterUserId: inviterUserId },
-        { userId: inviterUserId }
+        { inviterUserId: userIdObjectId },
+        { userId: userIdObjectId }
       ]
     }).sort({
       createdAt: -1,
     });
 
     console.log(`📸 Found ${media.length} media items for userId: ${inviterUserId} (own uploads + guest uploads)`);
+    console.log(`🔍 Query filter: inviterUserId=${inviterUserId} OR userId=${inviterUserId}`);
+    if (media.length > 0) {
+      console.log(`📋 Sample media userIds:`, media.slice(0, 3).map(m => ({
+        mediaId: m._id,
+        userId: m.userId?.toString(),
+        inviterUserId: m.inviterUserId?.toString(),
+        templateId: m.templateId
+      })));
+    }
 
     // Convert to plain objects with string IDs and include timestamps
     const mediaWithStringId = media.map((item) => ({
