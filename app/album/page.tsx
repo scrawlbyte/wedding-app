@@ -93,12 +93,12 @@ function AlbumPageContent() {
           const data = await res.json();
           if (data.success) {
             const allMedia = data.images || [];
-            // Filter to only show media for purchased templates
-            const filteredMedia = allMedia.filter((media: any) => 
-              purchasedTemplateIds.includes(media.templateId)
-            );
-            setUploadedMedia(filteredMedia);
-            setMediaByTemplate((prev) => ({ ...prev, all: filteredMedia }));
+            // // Filter to only show media for purchased templates
+            // const filteredMedia = allMedia.filter((media: any) => 
+            //   purchasedTemplateIds.includes(media.templateId)
+            // );
+            setUploadedMedia(allMedia);
+            setMediaByTemplate((prev) => ({ ...prev, all: allMedia }));
           }
         } catch (err) {
           console.error("Error fetching all media:", err);
