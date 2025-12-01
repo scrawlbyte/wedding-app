@@ -2,9 +2,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle } from "react-icons/hi";
+import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle, HiMusicNote, HiDownload, HiExternalLink, HiExclamationCircle } from "react-icons/hi";
 import { useState, useRef, useEffect, Suspense } from "react";
 import Image from "next/image";
+import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
 
 function AlbumPageContent() {
   const router = useRouter();
@@ -25,8 +26,25 @@ function AlbumPageContent() {
   const [activeTab, setActiveTab] = useState<string>("all"); // "all" or templateId
   const [mediaByTemplate, setMediaByTemplate] = useState<Record<string, any[]>>({});
   const [userId, setUserId] = useState<string>("");
+  
+  // Video generation state
+  const [selectedMediaIds, setSelectedMediaIds] = useState<Set<string>>(new Set());
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [rendering, setRendering] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
+  const [renderingProgress, setRenderingProgress] = useState<string>("");
+  const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
+  const [showMusicPicker, setShowMusicPicker] = useState(false);
+  const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
+  const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
+  const [notification, setNotification] = useState<{
+    type: "success" | "error" | null;
+    message: string;
+  }>({ type: null, message: "" });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLDivElement>(null);
 
   // Get userId from searchParams or localStorage (client-side only)
   useEffect(() => {
@@ -52,6 +70,17 @@ function AlbumPageContent() {
       fetchMediaForActiveTab();
     }
   }, [activeTab, purchasedTemplates]);
+
+  // Set default template when templates are loaded
+  useEffect(() => {
+    if (purchasedTemplates.length === 1) {
+      // If only one template, set it as default
+      setSelectedTemplateId(purchasedTemplates[0].id);
+    } else if (purchasedTemplates.length > 1) {
+      // If multiple templates, leave empty (user must select)
+      setSelectedTemplateId("");
+    }
+  }, [purchasedTemplates]);
 
   const fetchPurchasedTemplates = async () => {
     if (!userId) return;
@@ -250,6 +279,196 @@ function AlbumPageContent() {
     setDeleteConfirm({ show: false, mediaId: null });
   };
 
+  // Video Generation Functions
+  const showNotification = (type: "success" | "error", message: string) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification({ type: null, message: "" }), 5000);
+  };
+
+  const scrollToVideo = () =>
+    videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  // Format seconds to mm:ss
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Toggle media selection
+  const toggleMediaSelection = (mediaId: string) => {
+    setSelectedMediaIds((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(mediaId)) {
+        newSet.delete(mediaId);
+      } else {
+        newSet.add(mediaId);
+      }
+      return newSet;
+    });
+  };
+
+  // Select all media in current view
+  const selectAllMedia = () => {
+    const newSet = new Set(selectedMediaIds);
+    uploadedMedia.forEach((media) => newSet.add(media._id));
+    setSelectedMediaIds(newSet);
+    showNotification("success", `${uploadedMedia.length} Medien ausgewählt`);
+  };
+
+  // Deselect all media
+  const deselectAllMedia = () => {
+    setSelectedMediaIds(new Set());
+    showNotification("success", "Alle Medien abgewählt");
+  };
+
+  // Music selection handler
+  const handleMusicSelect = (track: JamendoTrack) => {
+    setSelectedMusic(track);
+    setMusicTrimStart(0);
+    setMusicTrimEnd(track.duration || 30);
+    setShowMusicPicker(false);
+    showNotification("success", `Musik ausgewählt: ${track.name} von ${track.artist_name}`);
+  };
+
+  // Video generation handler
+  const handleCreateVideo = async () => {
+    if (selectedMediaIds.size === 0) {
+      showNotification("error", "Bitte wählen Sie mindestens ein Foto/Video aus");
+      return;
+    }
+
+    if (!selectedTemplateId) {
+      showNotification("error", "Bitte wählen Sie ein Template aus");
+      return;
+    }
+
+    try {
+      setRendering(true);
+      setVideoUrl(null);
+      setRenderingProgress("Video-Erstellung wird vorbereitet...");
+
+      // Get selected media objects
+      const selectedMediaObjects = uploadedMedia.filter((media) =>
+        selectedMediaIds.has(media._id)
+      );
+
+      // Map to proper format for API
+      const files = selectedMediaObjects.map((media: any) => ({
+        mediaPath: media.mediaPath || media.imagePath,
+        mediaType: media.mediaType || "image",
+      }));
+
+      setRenderingProgress("Anfrage wird an Video-Service gesendet...");
+      const res = await fetch("/api/create-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          files,
+          templateId: selectedTemplateId,
+          ratio: aspectRatio,
+          userId,
+          musicUrl: selectedMusic?.audio || selectedMusic?.audiodownload || null,
+          musicTrimStart: musicTrimStart,
+          musicTrimEnd: musicTrimEnd,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data.success)
+        throw new Error(data.message || "Fehler beim Erstellen des Videos");
+
+      const renderId = data.data?.response?.id;
+      if (!renderId) throw new Error("Keine Render-ID von Shotstack erhalten");
+
+      setRenderingProgress("Video wird gerendert...");
+      let status = "queued";
+      let url = null;
+      let attempts = 0;
+      const maxAttempts = 60;
+
+      while (
+        status !== "done" &&
+        status !== "failed" &&
+        attempts < maxAttempts
+      ) {
+        setRenderingProgress(
+          `Rendering läuft... (${attempts + 1}/${maxAttempts})`
+        );
+        const check = await fetch("/api/render-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ renderId }),
+        });
+        const result = await check.json();
+        status = result.status;
+        url = result.url;
+
+        if (status === "done") {
+          // Update video render with the URL
+          await fetch(`/api/video-history/${renderId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ videoUrl: url, status: "done" }),
+          });
+
+          setVideoUrl(url);
+          setRenderingProgress("Video-Rendering abgeschlossen!");
+          showNotification(
+            "success",
+            "Video erfolgreich erstellt! Bitte sehen Sie sich die Vorschau unten an."
+          );
+          setTimeout(() => scrollToVideo(), 1000);
+          break;
+        } else if (status === "failed") {
+          // Update video render with failed status
+          await fetch(`/api/video-history/${renderId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "failed" }),
+          });
+          throw new Error("Video-Rendering fehlgeschlagen");
+        }
+
+        attempts++;
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+
+      if (attempts >= maxAttempts)
+        throw new Error("Video-Rendering-Timeout. Bitte versuchen Sie es erneut.");
+    } catch (err: any) {
+      console.error("Video creation error:", err);
+      showNotification("error", err.message || "Fehler beim Erstellen des Videos");
+      setRenderingProgress("");
+    } finally {
+      setRendering(false);
+    }
+  };
+
+  const downloadVideo = async () => {
+    if (!videoUrl) return;
+    try {
+      const response = await fetch(videoUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wedding-video-${selectedTemplateId}-${Date.now()}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Download failed:", error);
+      showNotification("error", "Download fehlgeschlagen. Bitte versuchen Sie es erneut.");
+    }
+  };
+
+  const previewInNewTab = () => {
+    if (!videoUrl) return;
+    window.open(videoUrl, "_blank");
+  };
+
   const features = [
     {
       icon: <HiPhotograph className="text-3xl" />,
@@ -283,6 +502,33 @@ function AlbumPageContent() {
       
       {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60" />
+
+      {/* Notifications */}
+      <AnimatePresence>
+        {notification.type && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4"
+          >
+            <div
+              className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${
+                notification.type === "success"
+                  ? "bg-green-500/90 border-green-400"
+                  : "bg-red-500/90 border-red-400"
+              } text-white`}
+            >
+              {notification.type === "success" ? (
+                <HiCheckCircle className="text-xl flex-shrink-0" />
+              ) : (
+                <HiExclamationCircle className="text-xl flex-shrink-0" />
+              )}
+              <span className="font-medium">{notification.message}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       {/* Content */}
       <div className="relative z-10 w-full min-h-screen flex flex-col items-center justify-center px-6 py-20">
@@ -463,6 +709,34 @@ function AlbumPageContent() {
                 : `${purchasedTemplates.find(t => t.id === activeTab)?.name || "Galerie"} (${uploadedMedia.length})`
               }
             </h2>
+            
+            {/* Selection Controls */}
+            {uploadedMedia.length > 0 && (
+              <div className="flex items-center gap-4 flex-wrap justify-center mb-4">
+                <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                  <span className="text-white font-semibold">
+                    {selectedMediaIds.size} von {uploadedMedia.length} Medien ausgewählt
+                  </span>
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={selectAllMedia}
+                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+                >
+                  Alle auswählen
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={deselectAllMedia}
+                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+                >
+                  Alle abwählen
+                </motion.button>
+              </div>
+            )}
+
             {loading ? (
               <div className="flex justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
@@ -470,36 +744,74 @@ function AlbumPageContent() {
             ) : uploadedMedia.length > 0 ? (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-4">
-                  {uploadedMedia.slice(0, 8).map((media) => (
-                    <motion.div
-                      key={media._id}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="relative group aspect-square rounded-lg overflow-hidden"
-                    >
-                      {media.mediaType === "video" ? (
-                        <video
-                          src={media.mediaPath || media.imagePath}
-                          className="w-full h-full object-cover"
-                          muted
-                        />
-                      ) : (
-                        <Image
-                          src={media.mediaPath || media.imagePath}
-                          alt="Gallery media"
-                          width={200}
-                          height={200}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                      <button
-                        onClick={() => handleDeleteClick(media._id)}
-                        className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  {uploadedMedia.slice(0, 8).map((media) => {
+                    const isSelected = selectedMediaIds.has(media._id);
+                    return (
+                      <motion.div
+                        key={media._id}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="relative group aspect-square rounded-lg overflow-hidden cursor-pointer"
+                        onClick={() => toggleMediaSelection(media._id)}
                       >
-                        <HiX className="text-lg" />
-                      </button>
-                    </motion.div>
-                  ))}
+                        {media.mediaType === "video" ? (
+                          <video
+                            src={media.mediaPath || media.imagePath}
+                            className={`w-full h-full object-cover transition duration-300 ${
+                              isSelected ? "scale-95" : "group-hover:scale-110"
+                            }`}
+                            muted
+                          />
+                        ) : (
+                          <Image
+                            src={media.mediaPath || media.imagePath}
+                            alt="Gallery media"
+                            width={200}
+                            height={200}
+                            className={`w-full h-full object-cover transition duration-300 ${
+                              isSelected ? "scale-95" : "group-hover:scale-110"
+                            }`}
+                          />
+                        )}
+                        
+                        {/* Selection Checkbox */}
+                        <div className="absolute top-2 left-2 z-20">
+                          <motion.div
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                              isSelected
+                                ? "bg-amber-500 border-amber-500"
+                                : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
+                            }`}
+                          >
+                            {isSelected && (
+                              <HiCheckCircle className="text-white text-xl" />
+                            )}
+                          </motion.div>
+                        </div>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteClick(media._id);
+                          }}
+                          className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                        >
+                          <HiX className="text-lg" />
+                        </button>
+
+                        {/* Selection Overlay */}
+                        <div
+                          className={`absolute inset-0 transition-all duration-300 rounded-lg ${
+                            isSelected
+                              ? "border-4 border-amber-500"
+                              : "bg-black/20 opacity-0 group-hover:opacity-100"
+                          }`}
+                        />
+                      </motion.div>
+                    );
+                  })}
                 </div>
                 {uploadedMedia.length > 8 && (
                   <div className="text-center">
@@ -520,6 +832,287 @@ function AlbumPageContent() {
                 <p>Noch keine Fotos oder Videos hochgeladen</p>
               </div>
             )}
+          </motion.div>
+        )}
+
+        {/* Video Generation Section */}
+        {uploadedMedia.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="w-full max-w-4xl mb-12"
+          >
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+              <h2 className="text-2xl font-bold text-white mb-6 text-center">
+                Video erstellen
+              </h2>
+
+              {/* Template Selection */}
+              <div className="mb-6">
+                <label className="block text-white font-semibold mb-2">
+                  Template auswählen {purchasedTemplates.length > 1 && <span className="text-red-400">*</span>}
+                </label>
+                <select
+                  value={selectedTemplateId}
+                  onChange={(e) => setSelectedTemplateId(e.target.value)}
+                  className={`w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 text-white ${
+                    !selectedTemplateId && purchasedTemplates.length > 1
+                      ? "border-red-400"
+                      : "border-white/30"
+                  } focus:outline-none focus:ring-2 focus:ring-amber-500`}
+                >
+                  {purchasedTemplates.length > 1 && (
+                    <option value="" className="text-gray-800">
+                      Bitte wählen Sie ein Template
+                    </option>
+                  )}
+                  {purchasedTemplates.map((template) => (
+                    <option key={template.id} value={template.id} className="text-gray-800">
+                      {template.name}
+                    </option>
+                  ))}
+                </select>
+                {!selectedTemplateId && purchasedTemplates.length > 1 && (
+                  <p className="text-red-400 text-sm mt-1">Template-Auswahl ist erforderlich</p>
+                )}
+              </div>
+
+              {/* Aspect Ratio Selection */}
+              <div className="mb-6">
+                <label className="block text-white font-semibold mb-2">
+                  Seitenverhältnis
+                </label>
+                <div className="flex space-x-4">
+                  {["16:9", "9:16"].map((ratio) => (
+                    <motion.button
+                      key={ratio}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setAspectRatio(ratio as "16:9" | "9:16")}
+                      className={`px-6 py-2 rounded-xl font-semibold text-sm shadow-md ${
+                        aspectRatio === ratio
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
+                          : "bg-white/20 text-white/70 hover:bg-white/30"
+                      }`}
+                    >
+                      {ratio}
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Music Selection */}
+              <div className="mb-6">
+                {selectedMusic ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20"
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <HiMusicNote className="text-2xl text-amber-400" />
+                      <div className="flex-1">
+                        <p className="text-white font-semibold">{selectedMusic.name}</p>
+                        <p className="text-white/70 text-sm">{selectedMusic.artist_name}</p>
+                      </div>
+                      <button
+                        onClick={() => setShowMusicPicker(true)}
+                        className="px-3 py-1 bg-white/20 hover:bg-white/30 text-white text-sm rounded-lg transition-colors"
+                      >
+                        Ändern
+                      </button>
+                    </div>
+                    <audio src={selectedMusic.audio} controls className="w-full mb-4" />
+
+                    {/* Music Trim Controls */}
+                    <div className="space-y-4 mt-4 pt-4 border-t border-white/20">
+                      <div>
+                        <label className="text-white text-sm font-medium mb-2 block">
+                          🎵 Musik zuschneiden
+                        </label>
+                        <p className="text-white/60 text-xs mb-3">
+                          Wählen Sie den Teil des Liedes, der im Video verwendet werden soll
+                        </p>
+                      </div>
+
+                      {/* Start Time */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-white/80 text-sm">Startzeit</label>
+                          <span className="text-white/60 text-sm font-mono">{formatTime(musicTrimStart)}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0"
+                          max={selectedMusic.duration || 30}
+                          step="1"
+                          value={musicTrimStart}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (value < musicTrimEnd) {
+                              setMusicTrimStart(value);
+                            }
+                          }}
+                          className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                        />
+                      </div>
+
+                      {/* End Time */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-white/80 text-sm">Endzeit</label>
+                          <span className="text-white/60 text-sm font-mono">{formatTime(musicTrimEnd)}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0"
+                          max={selectedMusic.duration || 30}
+                          step="1"
+                          value={musicTrimEnd}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (value > musicTrimStart) {
+                              setMusicTrimEnd(value);
+                            }
+                          }}
+                          className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                        />
+                      </div>
+
+                      {/* Visual Timeline */}
+                      <div className="relative h-8 bg-white/10 rounded-lg overflow-hidden">
+                        <div className="absolute inset-0 flex items-center px-2">
+                          <span className="text-white/40 text-xs font-mono">0:00</span>
+                          <span className="ml-auto text-white/40 text-xs font-mono">
+                            {formatTime(selectedMusic.duration)}
+                          </span>
+                        </div>
+                        <div
+                          className="absolute top-0 bottom-0 bg-gradient-to-r from-amber-400 to-orange-400 opacity-70"
+                          style={{
+                            left: `${(musicTrimStart / (selectedMusic.duration || 30)) * 100}%`,
+                            width: `${((musicTrimEnd - musicTrimStart) / (selectedMusic.duration || 30)) * 100}%`,
+                          }}
+                        />
+                      </div>
+
+                      {/* Duration Display */}
+                      <div className="bg-white/10 rounded-lg p-3 flex items-center justify-between">
+                        <span className="text-white/80 text-sm">Ausgewählte Dauer:</span>
+                        <span className="text-white font-semibold font-mono">
+                          {formatTime(musicTrimStart)} - {formatTime(musicTrimEnd)} ({formatTime(musicTrimEnd - musicTrimStart)})
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowMusicPicker(true)}
+                    className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white rounded-xl border border-white/20 transition-all"
+                  >
+                    <HiMusicNote className="text-xl" />
+                    <span>Hintergrundmusik hinzufügen (Optional)</span>
+                  </motion.button>
+                )}
+              </div>
+
+              {/* Generate Video Button */}
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleCreateVideo}
+                disabled={rendering || selectedMediaIds.size === 0 || !selectedTemplateId}
+                className={`w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
+                  rendering || selectedMediaIds.size === 0 || !selectedTemplateId
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:scale-105 hover:shadow-xl"
+                }`}
+              >
+                {rendering ? (
+                  <div className="flex items-center justify-center space-x-3">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Generiere Video...</span>
+                  </div>
+                ) : (
+                  `Generiere Video (${selectedMediaIds.size} ${selectedMediaIds.size === 1 ? "Medium" : "Medien"})`
+                )}
+              </motion.button>
+
+              {/* Rendering Progress */}
+              {rendering && renderingProgress && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center mt-4"
+                >
+                  <p className="text-white/80 text-sm mb-2">{renderingProgress}</p>
+                  <div className="w-full bg-white/20 rounded-full h-2">
+                    <motion.div
+                      className="bg-gradient-to-r from-amber-400 to-orange-400 h-2 rounded-full"
+                      initial={{ width: "0%" }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: 30, ease: "linear" }}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Video Preview */}
+        {videoUrl && (
+          <motion.div
+            ref={videoRef}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="w-full max-w-4xl mb-12"
+          >
+            <div className="text-center mb-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 drop-shadow-lg">
+                Ihr Hochzeitsvideo
+              </h2>
+              <p className="text-white/80 text-lg">
+                Ihr Video wurde erfolgreich erstellt!
+              </p>
+            </div>
+
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+              <video
+                controls
+                className="w-full rounded-xl shadow-2xl mb-6"
+              >
+                <source src={videoUrl} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+
+              {/* Video Actions */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={previewInNewTab}
+                  className="flex items-center justify-center space-x-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-colors shadow-lg"
+                >
+                  <HiExternalLink className="text-lg" />
+                  <span>Vorschau in neuem Tab</span>
+                </motion.button>
+
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={downloadVideo}
+                  className="flex items-center justify-center space-x-2 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold transition-colors shadow-lg"
+                >
+                  <HiDownload className="text-lg" />
+                  <span>Video herunterladen</span>
+                </motion.button>
+              </div>
+            </div>
           </motion.div>
         )}
 
@@ -661,37 +1254,122 @@ function AlbumPageContent() {
                 {/* Modal Content */}
                 <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {uploadedMedia.map((media) => (
-                      <motion.div
-                        key={media._id}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="relative group aspect-square rounded-lg overflow-hidden"
-                      >
-                        {media.mediaType === "video" ? (
-                          <video
-                            src={media.mediaPath || media.imagePath}
-                            className="w-full h-full object-cover"
-                            muted
-                          />
-                        ) : (
-                          <Image
-                            src={media.mediaPath || media.imagePath}
-                            alt="Gallery media"
-                            width={200}
-                            height={200}
-                            className="w-full h-full object-cover"
-                          />
-                        )}
-                        <button
-                          onClick={() => handleDeleteClick(media._id)}
-                          className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    {uploadedMedia.map((media) => {
+                      const isSelected = selectedMediaIds.has(media._id);
+                      return (
+                        <motion.div
+                          key={media._id}
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className="relative group aspect-square rounded-lg overflow-hidden cursor-pointer"
+                          onClick={() => toggleMediaSelection(media._id)}
                         >
-                          <HiX className="text-lg" />
-                        </button>
-                      </motion.div>
-                    ))}
+                          {media.mediaType === "video" ? (
+                            <video
+                              src={media.mediaPath || media.imagePath}
+                              className={`w-full h-full object-cover transition duration-300 ${
+                                isSelected ? "scale-95" : "group-hover:scale-110"
+                              }`}
+                              muted
+                            />
+                          ) : (
+                            <Image
+                              src={media.mediaPath || media.imagePath}
+                              alt="Gallery media"
+                              width={200}
+                              height={200}
+                              className={`w-full h-full object-cover transition duration-300 ${
+                                isSelected ? "scale-95" : "group-hover:scale-110"
+                              }`}
+                            />
+                          )}
+                          
+                          {/* Selection Checkbox */}
+                          <div className="absolute top-2 left-2 z-20">
+                            <motion.div
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                                isSelected
+                                  ? "bg-amber-500 border-amber-500"
+                                  : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
+                              }`}
+                            >
+                              {isSelected && (
+                                <HiCheckCircle className="text-white text-xl" />
+                              )}
+                            </motion.div>
+                          </div>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteClick(media._id);
+                            }}
+                            className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                          >
+                            <HiX className="text-lg" />
+                          </button>
+
+                          {/* Selection Overlay */}
+                          <div
+                            className={`absolute inset-0 transition-all duration-300 rounded-lg ${
+                              isSelected
+                                ? "border-4 border-amber-500"
+                                : "bg-black/20 opacity-0 group-hover:opacity-100"
+                            }`}
+                          />
+                        </motion.div>
+                      );
+                    })}
                   </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Music Picker Modal */}
+        <AnimatePresence>
+          {showMusicPicker && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={() => setShowMusicPicker(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, y: 20 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 20 }}
+                className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between p-6 border-b border-amber-200 bg-white/50 backdrop-blur-sm">
+                  <div className="flex items-center gap-3">
+                    <HiMusicNote className="text-3xl text-amber-600" />
+                    <div>
+                      <h2 className="text-2xl font-bold text-gray-800">
+                        Hintergrundmusik auswählen
+                      </h2>
+                      <p className="text-sm text-gray-600">
+                        Wählen Sie einen Titel aus unserer lizenzfreien Bibliothek
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowMusicPicker(false)}
+                    className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                  >
+                    <HiX className="text-2xl text-gray-600" />
+                  </button>
+                </div>
+
+                {/* Modal Content */}
+                <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                  <MusicPicker onPick={handleMusicSelect} defaultTab="featured" />
                 </div>
               </motion.div>
             </motion.div>
