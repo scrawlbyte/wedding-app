@@ -38,12 +38,20 @@ export async function GET(
       );
     }
 
-    // Fetch ALL media where inviterUserId matches (all guest uploads for this inviter)
-    const media = await MediaModel.find({ inviterUserId }).sort({
+    // Fetch ALL media where:
+    // 1. inviterUserId matches (guest uploads via invite)
+    // 2. OR userId matches (user's own uploads)
+    // This gets all media the user has access to (their own + guest uploads)
+    const media = await MediaModel.find({
+      $or: [
+        { inviterUserId: inviterUserId },
+        { userId: inviterUserId }
+      ]
+    }).sort({
       createdAt: -1,
     });
 
-    console.log(`📸 Found ${media.length} media items for inviterUserId: ${inviterUserId}`);
+    console.log(`📸 Found ${media.length} media items for userId: ${inviterUserId} (own uploads + guest uploads)`);
 
     // Convert to plain objects with string IDs and include timestamps
     const mediaWithStringId = media.map((item) => ({
