@@ -39,7 +39,7 @@ function CreateVideoContent() {
   });
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(true); // Show by default
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -136,7 +136,7 @@ function CreateVideoContent() {
       if (!res.ok) throw new Error(data.message || "Upload fehlgeschlagen");
 
       setSelectedFiles([]);
-      setShowSuccess(true);
+      setShowSuccess(false); // Hide success message when new upload happens
       showNotification("success", "Medien erfolgreich hochgeladen!");
       
       // Refresh media
@@ -165,8 +165,6 @@ function CreateVideoContent() {
         }
       };
       fetchMedia();
-
-      setTimeout(() => setShowSuccess(false), 3000);
     } catch (err: any) {
       console.error("Upload error:", err);
       showNotification("error", err.message || "Etwas ist beim Hochladen schief gelaufen.");
@@ -329,7 +327,7 @@ function CreateVideoContent() {
           </h1>
           <p className="text-lg sm:text-xl text-white/90 max-w-3xl mx-auto leading-relaxed drop-shadow-lg">
             Entdeckt die schönsten Momente, gesammelt in eurem persönlichen
-            Album
+            Album. Der Kontoinhaber wird aus Ihren hochgeladenen Medien ein wunderschönes Video erstellen.
           </p>
         </motion.div>
 
