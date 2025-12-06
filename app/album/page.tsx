@@ -6,6 +6,7 @@ import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle, HiMusi
 import { useState, useRef, useEffect, Suspense } from "react";
 import Image from "next/image";
 import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
+import { localTemplates } from "../../public/json/templates";
 
 function AlbumPageContent() {
   const router = useRouter();
@@ -907,20 +908,25 @@ function AlbumPageContent() {
                   <label className="block text-white font-semibold">
                     Template auswählen
                   </label>
-                  {selectedTemplateId && (
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        setPreviewVideoUrl("https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4");
-                        setShowVideoPreview(true);
-                      }}
-                      className="flex items-center space-x-1 text-amber-400 hover:text-amber-300 text-sm font-medium transition-colors"
-                    >
-                      <HiPlay className="text-base" />
-                      <span>Preview Sample Video</span>
-                    </motion.button>
-                  )}
+                  {selectedTemplateId && (() => {
+                    // Find the template in localTemplates to get its preview URL
+                    const template = localTemplates.find(t => t.id === selectedTemplateId);
+                    const previewUrl = template?.previewVideoUrl || "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4";
+                    return (
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          setPreviewVideoUrl(previewUrl);
+                          setShowVideoPreview(true);
+                        }}
+                        className="flex items-center space-x-1 text-amber-400 hover:text-amber-300 text-sm font-medium transition-colors"
+                      >
+                        <HiPlay className="text-base" />
+                        <span>Preview Sample Video</span>
+                      </motion.button>
+                    );
+                  })()}
                 </div>
                 <select
                   value={selectedTemplateId}

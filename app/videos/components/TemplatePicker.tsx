@@ -76,11 +76,12 @@ export default function TemplatePicker({
     setSelectedTemplate(null);
   };
 
-  const handlePreviewVideo = (e: React.MouseEvent) => {
+  const handlePreviewVideo = (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    // For now, use the provided sample video URL
-    // This will be changed later to use template-specific URLs
-    setPreviewVideoUrl("https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4");
+    // Find the template and use its previewVideoUrl
+    const template = templates.find(t => t.id === templateId);
+    const videoUrl = template?.previewVideoUrl || "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4";
+    setPreviewVideoUrl(videoUrl);
     setShowVideoPreview(true);
   };
 
@@ -249,7 +250,7 @@ export default function TemplatePicker({
                       onClick={(e) => {
                         e.stopPropagation();
                         e.preventDefault();
-                        handlePreviewVideo(e);
+                        handlePreviewVideo(template.id, e);
                       }}
                       type="button"
                       className="flex items-center space-x-1 text-amber-600 hover:text-amber-700 font-medium transition-colors duration-200 cursor-pointer"

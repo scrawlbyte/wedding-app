@@ -4,6 +4,7 @@ export type Template = {
   description: string;
   img: string;
   price: number;
+  previewVideoUrl?: string; // Optional preview video URL for each template
   data?: any;
 };
 
@@ -14,6 +15,7 @@ export const localTemplates: Template[] = [
     description: "A dynamic image slideshow with zoom and fade transitions.",
     img: "/templates/template1.jpg",
     price: 34.99,
+    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4",
     data: {
       timeline: {
         background: "#000000",
@@ -45,6 +47,7 @@ export const localTemplates: Template[] = [
     description:
       "Promo-style template with sliding images and smooth transitions.",
     img: "/templates/template2.jpg",
+    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/151b1840-b9f5-475b-9161-b6afef581716.mp4",
     data: {
       timeline: {
         background: "#ffffff",
@@ -75,6 +78,7 @@ export const localTemplates: Template[] = [
     description: "Image slideshow with an animated text title overlay.",
     img: "/templates/template3.jpg",
     price: 54.99,
+    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/8153fae1-7b55-4e29-b558-903fd661736b.mp4",
     data: {
       timeline: {
         background: "#111111",
@@ -109,6 +113,7 @@ export const localTemplates: Template[] = [
     description: "Quote card with animated title and author text.",
     img: "/templates/template4.jpg",
     price: 64.99,
+    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/39107d6d-feb1-4643-9893-30bf39400d21.mp4",
     data: {
       timeline: {
         background: "#222222",
