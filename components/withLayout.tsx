@@ -76,122 +76,130 @@ export function withLayout<T extends object>(
       },
     ];
 
+    // Guest-only pages: hide navigation elements
+    const guestOnlyPages = ["/upload-photos", "/create-video"];
+    const isGuestPage = guestOnlyPages.some(page => pathname.startsWith(page));
+
     return (
-      <div className="min-h-screen pb-20 relative bg-gray-50">
-        {/* Top Header */}
-        <motion.header
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
-          className="fixed top-0 left-0 w-full flex justify-between items-center p-2 z-40 bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-b border-amber-200/50"
-        >
-          {/* Menu Button */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="relative p-2 cursor-pointer"
-            onClick={() => setShowNavbar(true)}
+      <div className={`min-h-screen relative bg-gray-50 ${!isGuestPage ? "pb-20" : ""}`}>
+        {/* Top Header - Hidden for guest pages */}
+        {!isGuestPage && (
+          <motion.header
+            initial={{ y: -100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
+            className="fixed top-0 left-0 w-full flex justify-between items-center p-2 z-40 bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-b border-amber-200/50"
           >
-            <MdOutlineSegment className="text-xl sm:text-2xl text-amber-700 hover:text-amber-800 transition-colors duration-200" />
-          </motion.div>
+            {/* Menu Button */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative p-2 cursor-pointer"
+              onClick={() => setShowNavbar(true)}
+            >
+              <MdOutlineSegment className="text-xl sm:text-2xl text-amber-700 hover:text-amber-800 transition-colors duration-200" />
+            </motion.div>
 
-          {/* Profile Picture */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="relative cursor-pointer p-2"
-            onClick={() => router.push("/profile")}
-          >
-            <div className="w-8 h-8 rounded-full border-2 border-amber-200 shadow-sm overflow-hidden bg-gradient-to-br from-amber-100 to-orange-100">
-              {!loading && user?.profile ? (
-                <Image
-                  src={`${user.profile}`}
-                  alt="Profile"
-                  fill
-                  className="object-cover rounded-full"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <FaRegCircleUser className="text-sm text-amber-600" />
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </motion.header>
+            {/* Profile Picture */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative cursor-pointer p-2"
+              onClick={() => router.push("/profile")}
+            >
+              <div className="w-8 h-8 rounded-full border-2 border-amber-200 shadow-sm overflow-hidden bg-gradient-to-br from-amber-100 to-orange-100">
+                {!loading && user?.profile ? (
+                  <Image
+                    src={`${user.profile}`}
+                    alt="Profile"
+                    fill
+                    className="object-cover rounded-full"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <FaRegCircleUser className="text-sm text-amber-600" />
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.header>
+        )}
 
-        <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />
+        {!isGuestPage && <Navbar isVisible={showNavbar} onClose={() => setShowNavbar(false)} />}
 
         <main
-          className="overflow-hidden pt-16"
-          style={{ minHeight: "calc(100vh - 80px)" }}
+          className={`overflow-hidden ${!isGuestPage ? "pt-16" : ""}`}
+          style={{ minHeight: isGuestPage ? "100vh" : "calc(100vh - 80px)" }}
         >
           <WrappedComponent {...props} />
         </main>
 
-        {/* Bottom Navigation */}
-        <motion.nav
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{
-            duration: 0.6,
-            type: "spring",
-            stiffness: 100,
-            delay: 0.1,
-          }}
-          className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-2 z-40"
-        >
-          <div className="flex justify-around px-4">
-            {icons.map(({ path, icon, label, activeIcon }) => {
-              const isActive = pathname === path;
-              return (
-                <motion.button
-                  key={path}
-                  onClick={() => router.push(path)}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`flex flex-col items-center text-xs p-2 transition-all duration-200 relative group min-w-[70px]`}
-                >
-                  {/* Active indicator dot */}
-                  {isActive && (
+        {/* Bottom Navigation - Hidden for guest pages */}
+        {!isGuestPage && (
+          <motion.nav
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{
+              duration: 0.6,
+              type: "spring",
+              stiffness: 100,
+              delay: 0.1,
+            }}
+            className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-2 z-40"
+          >
+            <div className="flex justify-around px-4">
+              {icons.map(({ path, icon, label, activeIcon }) => {
+                const isActive = pathname === path;
+                return (
+                  <motion.button
+                    key={path}
+                    onClick={() => router.push(path)}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.98 }}
+                    className={`flex flex-col items-center text-xs p-2 transition-all duration-200 relative group min-w-[70px]`}
+                  >
+                    {/* Active indicator dot */}
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeTab"
+                        className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-amber-500 rounded-full"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 0.2 }}
+                      />
+                    )}
+
+                    {/* Icon */}
                     <motion.div
-                      layoutId="activeTab"
-                      className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-amber-500 rounded-full"
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
+                      animate={{
+                        scale: isActive ? 1.1 : 1,
+                      }}
                       transition={{ duration: 0.2 }}
-                    />
-                  )}
+                      className={`text-2xl transition-colors duration-200 ${
+                        isActive
+                          ? "text-amber-500"
+                          : "text-gray-500 group-hover:text-gray-700"
+                      }`}
+                    >
+                      {icon}
+                    </motion.div>
 
-                  {/* Icon */}
-                  <motion.div
-                    animate={{
-                      scale: isActive ? 1.1 : 1,
-                    }}
-                    transition={{ duration: 0.2 }}
-                    className={`text-2xl transition-colors duration-200 ${
-                      isActive
-                        ? "text-amber-500"
-                        : "text-gray-500 group-hover:text-gray-700"
-                    }`}
-                  >
-                    {icon}
-                  </motion.div>
-
-                  {/* Label */}
-                  <motion.span
-                    className={`mt-1.5 font-medium transition-colors duration-200 ${
-                      isActive
-                        ? "text-amber-500 font-semibold"
-                        : "text-gray-500 group-hover:text-gray-700"
-                    }`}
-                  >
-                    {label}
-                  </motion.span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </motion.nav>
+                    {/* Label */}
+                    <motion.span
+                      className={`mt-1.5 font-medium transition-colors duration-200 ${
+                        isActive
+                          ? "text-amber-500 font-semibold"
+                          : "text-gray-500 group-hover:text-gray-700"
+                      }`}
+                    >
+                      {label}
+                    </motion.span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.nav>
+        )}
       </div>
     );
   };
