@@ -1,14 +1,30 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import TemplatePicker from "../videos/components/TemplatePicker";
 import TermsModal from "../../components/modals/TermsModal";
 import { motion } from "framer-motion";
 import { HiSparkles, HiHeart, HiStar, HiCheckCircle } from "react-icons/hi";
 
-function TemplatePage() {
+function TemplatePageContent() {
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
+  const [userId, setUserId] = useState<string>("");
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    // Get userId from searchParams or localStorage
+    const searchParamUserId = searchParams.get("userId");
+    const storedUserId = typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+    const finalUserId = searchParamUserId || storedUserId || "";
+    
+    setUserId(finalUserId);
+    
+    if (finalUserId && typeof window !== "undefined") {
+      localStorage.setItem("userId", finalUserId);
+    }
+  }, [searchParams]);
 
   const handleTemplateSelect = (templateId: string, price: number) => {
     setSelectedTemplate(templateId);
@@ -98,7 +114,7 @@ function TemplatePage() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="w-full max-w-6xl mx-auto"
         >
-          <TemplatePicker onSelect={handleTemplateSelect} />
+          <TemplatePicker onSelect={handleTemplateSelect} userId={userId} />
         </motion.div>
 
         {/* Selection Info */}
@@ -130,6 +146,20 @@ function TemplatePage() {
         />
       )}
     </div>
+  );
+}
+
+function TemplatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full min-h-screen flex items-center justify-center">
+          <div className="text-gray-600 text-xl">Loading...</div>
+        </div>
+      }
+    >
+      <TemplatePageContent />
+    </Suspense>
   );
 }
 

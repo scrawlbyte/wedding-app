@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle, HiMusicNote, HiDownload, HiExternalLink, HiExclamationCircle } from "react-icons/hi";
+import { HiPhotograph, HiUpload, HiSparkles, HiHeart, HiX, HiCheckCircle, HiMusicNote, HiDownload, HiExternalLink, HiExclamationCircle, HiPlay } from "react-icons/hi";
 import { useState, useRef, useEffect, Suspense } from "react";
 import Image from "next/image";
 import MusicPicker, { JamendoTrack } from "../../components/MusicPicker";
@@ -42,6 +42,8 @@ function AlbumPageContent() {
     type: "success" | "error" | null;
     message: string;
   }>({ type: null, message: "" });
+  const [showVideoPreview, setShowVideoPreview] = useState(false);
+  const [previewVideoUrl, setPreviewVideoUrl] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLDivElement>(null);
@@ -73,11 +75,10 @@ function AlbumPageContent() {
 
   // Set default template when templates are loaded
   useEffect(() => {
-    if (purchasedTemplates.length === 1) {
-      // If only one template, set it as default
+    if (purchasedTemplates.length > 0) {
+      // Auto-select the first template (whether there's one or multiple)
       setSelectedTemplateId(purchasedTemplates[0].id);
-    } else if (purchasedTemplates.length > 1) {
-      // If multiple templates, leave empty (user must select)
+    } else {
       setSelectedTemplateId("");
     }
   }, [purchasedTemplates]);
@@ -186,10 +187,6 @@ function AlbumPageContent() {
       setError("Benutzer-ID nicht gefunden. Bitte melden Sie sich erneut an.");
       return;
     }
-    if (activeTab === "all") {
-      setError("Bitte wählen Sie ein Template aus, bevor Sie hochladen.");
-      return;
-    }
 
     setIsUploading(true);
     setError(null);
@@ -198,8 +195,11 @@ function AlbumPageContent() {
       const formData = new FormData();
       selectedFiles.forEach((file) => formData.append("files", file));
 
-      // Upload to the active template
-      const res = await fetch(`/api/gallery/${activeTab}/${userId}`, {
+      // Use "personal" templateId if activeTab is "all", otherwise use activeTab
+      const templateIdForUpload = activeTab === "all" ? "personal" : activeTab;
+
+      // Upload to the active template or personal
+      const res = await fetch(`/api/gallery/${templateIdForUpload}/${userId}`, {
         method: "POST",
         body: formData,
       });
@@ -212,7 +212,14 @@ function AlbumPageContent() {
       // Refresh media for the active tab
       setMediaByTemplate((prev) => {
         const updated = { ...prev };
-        delete updated[activeTab]; // Clear cache to force refresh
+        // Clear cache for the uploaded template (or "personal" if "all" tab)
+        delete updated[templateIdForUpload];
+        if (activeTab === "all") {
+          // Also clear "all" cache
+          delete updated.all;
+        } else {
+          delete updated[activeTab];
+        }
         return updated;
       });
       fetchMediaForActiveTab();
@@ -343,6 +350,8 @@ function AlbumPageContent() {
       return;
     }
 
+    // This should not happen since we auto-select, but keeping as safety check
+
     try {
       setRendering(true);
       setVideoUrl(null);
@@ -467,6 +476,41 @@ function AlbumPageContent() {
   const previewInNewTab = () => {
     if (!videoUrl) return;
     window.open(videoUrl, "_blank");
+  };
+
+  // Download individual media item
+  const downloadMedia = async (media: any, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent selection toggle
+    
+    try {
+      const mediaUrl = media.mediaPath || media.imagePath;
+      if (!mediaUrl) {
+        showNotification("error", "Medien-URL nicht gefunden");
+        return;
+      }
+
+      const response = await fetch(mediaUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      
+      // Get file extension from URL or media type
+      const isVideo = media.mediaType === "video";
+      const extension = isVideo ? "mp4" : mediaUrl.split('.').pop()?.split('?')[0] || "jpg";
+      const fileName = `media-${Date.now()}.${extension}`;
+      
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      showNotification("success", "Medien erfolgreich heruntergeladen");
+    } catch (error) {
+      console.error("Download failed:", error);
+      showNotification("error", "Download fehlgeschlagen. Bitte versuchen Sie es erneut.");
+    }
   };
 
   const features = [
@@ -614,13 +658,9 @@ function AlbumPageContent() {
             {/* Single Upload Button */}
             <motion.button
               onClick={handleGalleryClick}
-              disabled={activeTab === "all"}
-              whileHover={activeTab !== "all" ? { scale: 1.05 } : {}}
-              whileTap={activeTab !== "all" ? { scale: 0.95 } : {}}
-              className={`group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6 ${
-                activeTab === "all" ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              title={activeTab === "all" ? "Bitte wählen Sie ein Template aus" : ""}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6"
             >
               <HiUpload className="text-2xl group-hover:rotate-12 transition-transform duration-300" />
               <span>Fotos und Videos hochladen</span>
@@ -791,15 +831,28 @@ function AlbumPageContent() {
                           </motion.div>
                         </div>
 
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteClick(media._id);
-                          }}
-                          className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
-                        >
-                          <HiX className="text-lg" />
-                        </button>
+                        {/* Action Buttons */}
+                        <div className="absolute top-2 right-2 flex gap-2 z-20">
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={(e) => downloadMedia(media, e)}
+                            className="w-8 h-8 bg-blue-500/80 hover:bg-blue-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                            title="Medien herunterladen"
+                          >
+                            <HiDownload className="text-lg" />
+                          </motion.button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteClick(media._id);
+                            }}
+                            className="w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Medien löschen"
+                          >
+                            <HiX className="text-lg" />
+                          </button>
+                        </div>
 
                         {/* Selection Overlay */}
                         <div
@@ -850,32 +903,36 @@ function AlbumPageContent() {
 
               {/* Template Selection */}
               <div className="mb-6">
-                <label className="block text-white font-semibold mb-2">
-                  Template auswählen {purchasedTemplates.length > 1 && <span className="text-red-400">*</span>}
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-white font-semibold">
+                    Template auswählen
+                  </label>
+                  {selectedTemplateId && (
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => {
+                        setPreviewVideoUrl("https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4");
+                        setShowVideoPreview(true);
+                      }}
+                      className="flex items-center space-x-1 text-amber-400 hover:text-amber-300 text-sm font-medium transition-colors"
+                    >
+                      <HiPlay className="text-base" />
+                      <span>Preview Sample Video</span>
+                    </motion.button>
+                  )}
+                </div>
                 <select
                   value={selectedTemplateId}
                   onChange={(e) => setSelectedTemplateId(e.target.value)}
-                  className={`w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 text-white ${
-                    !selectedTemplateId && purchasedTemplates.length > 1
-                      ? "border-red-400"
-                      : "border-white/30"
-                  } focus:outline-none focus:ring-2 focus:ring-amber-500`}
+                  className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
-                  {purchasedTemplates.length > 1 && (
-                    <option value="" className="text-gray-800">
-                      Bitte wählen Sie ein Template
-                    </option>
-                  )}
                   {purchasedTemplates.map((template) => (
                     <option key={template.id} value={template.id} className="text-gray-800">
                       {template.name}
                     </option>
                   ))}
                 </select>
-                {!selectedTemplateId && purchasedTemplates.length > 1 && (
-                  <p className="text-red-400 text-sm mt-1">Template-Auswahl ist erforderlich</p>
-                )}
               </div>
 
               {/* Aspect Ratio Selection */}
@@ -1301,15 +1358,28 @@ function AlbumPageContent() {
                             </motion.div>
                           </div>
 
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteClick(media._id);
-                            }}
-                            className="absolute top-2 right-2 w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
-                          >
-                            <HiX className="text-lg" />
-                          </button>
+                          {/* Action Buttons */}
+                          <div className="absolute top-2 right-2 flex gap-2 z-20">
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              onClick={(e) => downloadMedia(media, e)}
+                              className="w-8 h-8 bg-blue-500/80 hover:bg-blue-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                              title="Medien herunterladen"
+                            >
+                              <HiDownload className="text-lg" />
+                            </motion.button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteClick(media._id);
+                              }}
+                              className="w-8 h-8 bg-red-500/80 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                              title="Medien löschen"
+                            >
+                              <HiX className="text-lg" />
+                            </button>
+                          </div>
 
                           {/* Selection Overlay */}
                           <div
@@ -1370,6 +1440,69 @@ function AlbumPageContent() {
                 {/* Modal Content */}
                 <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
                   <MusicPicker onPick={handleMusicSelect} defaultTab="featured" />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Video Preview Modal */}
+        <AnimatePresence>
+          {showVideoPreview && previewVideoUrl && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={() => {
+                setShowVideoPreview(false);
+                setPreviewVideoUrl("");
+              }}
+            >
+              <motion.div
+                initial={{ scale: 0.9, y: 20 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 20 }}
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-amber-50 to-orange-50">
+                  <div className="flex items-center gap-3">
+                    <HiPlay className="text-2xl text-amber-600" />
+                    <div>
+                      <h2 className="text-2xl font-bold text-gray-800">
+                        Sample Video Preview
+                      </h2>
+                      <p className="text-sm text-gray-600">
+                        Vorschau des Template-Videos
+                      </p>
+                    </div>
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => {
+                      setShowVideoPreview(false);
+                      setPreviewVideoUrl("");
+                    }}
+                    className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                  >
+                    <HiX className="text-2xl text-gray-600" />
+                  </motion.button>
+                </div>
+
+                {/* Video Player */}
+                <div className="p-6 bg-black">
+                  <video
+                    controls
+                    autoPlay
+                    className="w-full rounded-lg"
+                    style={{ maxHeight: "calc(90vh - 200px)" }}
+                  >
+                    <source src={previewVideoUrl} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
                 </div>
               </motion.div>
             </motion.div>

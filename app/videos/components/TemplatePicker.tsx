@@ -6,14 +6,20 @@ import { localTemplates, Template } from "../../../public/json/templates";
 
 export default function TemplatePicker({
   onSelect,
+  userId,
 }: {
   onSelect: (templateId: string, price: number) => void;
+  userId?: string;
 }) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+  const [showVideoPreview, setShowVideoPreview] = useState(false);
+  const [previewVideoUrl, setPreviewVideoUrl] = useState<string>("");
+  const [purchasedTemplateIds, setPurchasedTemplateIds] = useState<string[]>([]);
+  const [loadingPurchases, setLoadingPurchases] = useState(false);
 
   useEffect(() => {
     // Shuffle templates for random display
@@ -21,7 +27,35 @@ export default function TemplatePicker({
     setTemplates(shuffledTemplates);
   }, []);
 
+  // Fetch purchased templates if userId is provided
+  useEffect(() => {
+    const fetchPurchasedTemplates = async () => {
+      if (!userId) return;
+      
+      try {
+        setLoadingPurchases(true);
+        const res = await fetch(`/api/purchases/${userId}`);
+        const data = await res.json();
+        if (data.success && data.templates) {
+          const purchasedIds = data.templates.map((t: any) => t.id);
+          setPurchasedTemplateIds(purchasedIds);
+        }
+      } catch (err) {
+        console.error("Error fetching purchased templates:", err);
+      } finally {
+        setLoadingPurchases(false);
+      }
+    };
+
+    fetchPurchasedTemplates();
+  }, [userId]);
+
   const handleTemplateSelect = (templateId: string) => {
+    // Don't allow selection if already purchased
+    if (purchasedTemplateIds.includes(templateId)) {
+      return;
+    }
+    
     setSelected(templateId);
     const template = templates.find(t => t.id === templateId);
     if (template) {
@@ -40,6 +74,19 @@ export default function TemplatePicker({
   const handleCancelSelection = () => {
     setShowConfirmation(false);
     setSelectedTemplate(null);
+  };
+
+  const handlePreviewVideo = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // For now, use the provided sample video URL
+    // This will be changed later to use template-specific URLs
+    setPreviewVideoUrl("https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4");
+    setShowVideoPreview(true);
+  };
+
+  const closeVideoPreview = () => {
+    setShowVideoPreview(false);
+    setPreviewVideoUrl("");
   };
 
   return (
@@ -89,7 +136,7 @@ export default function TemplatePicker({
 
                 {/* Hover Actions */}
                 <AnimatePresence>
-                  {hoveredTemplate === template.id && (
+                  {hoveredTemplate === template.id && !purchasedTemplateIds.includes(template.id) && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -118,6 +165,19 @@ export default function TemplatePicker({
                       </motion.button>
                     </motion.div>
                   )}
+                  {hoveredTemplate === template.id && purchasedTemplateIds.includes(template.id) && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 20 }}
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <div className="bg-green-500/90 backdrop-blur-sm text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2">
+                        <HiCheckCircle className="text-lg" />
+                        <span>Bereits gekauft</span>
+                      </div>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
 
                 {/* Selection Indicator */}
@@ -138,18 +198,25 @@ export default function TemplatePicker({
                   </span>
                 </div>
 
-                {/* Price Badge */}
+                {/* Price Badge or Already Purchased Badge */}
                 <div className="absolute top-4 right-4">
-                  <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-1 border-2 border-white/20">
-                    {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
-                    <HiCurrencyDollar className="text-lg font-bold" />
-                    <span className="font-bold text-xl">{template.price}</span>
-                  </div>
+                  {purchasedTemplateIds.includes(template.id) ? (
+                    <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-1 border-2 border-white/20">
+                      <HiCheckCircle className="text-lg font-bold" />
+                      <span className="font-bold text-sm">Bereits gekauft</span>
+                    </div>
+                  ) : (
+                    <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-1 border-2 border-white/20">
+                      {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
+                      <HiCurrencyDollar className="text-lg font-bold" />
+                      <span className="font-bold text-xl">{template.price}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Content Section */}
-              <div className="p-6">
+              <div className="p-6 relative z-10">
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-xl font-bold text-gray-800 group-hover:text-amber-600 transition-colors duration-200">
                     {template.name}
@@ -174,30 +241,47 @@ export default function TemplatePicker({
                   {template.description}
                 </p>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4 text-sm text-gray-500">
-                    <div className="flex items-center space-x-1">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center space-x-4 text-sm">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        handlePreviewVideo(e);
+                      }}
+                      type="button"
+                      className="flex items-center space-x-1 text-amber-600 hover:text-amber-700 font-medium transition-colors duration-200 cursor-pointer"
+                    >
                       <HiPlay className="text-xs" />
-                      <span>Video Template</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
+                      <span>Preview Video Template</span>
+                    </motion.button>
+                    <div className="flex items-center space-x-1 text-gray-500">
                       <HiHeart className="text-xs" />
                       <span>4.9/5</span>
                     </div>
                   </div>
 
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => handleTemplateSelect(template.id)}
-                    className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${
-                      selected === template.id
-                        ? "bg-green-500 text-white shadow-lg"
-                        : "bg-amber-500 hover:bg-amber-600 text-white hover:shadow-lg"
-                    }`}
-                  >
-                    {selected === template.id ? "Ausgewählt" : "Auswählen"}
-                  </motion.button>
+                  {purchasedTemplateIds.includes(template.id) ? (
+                    <div className="px-6 py-2 rounded-lg font-medium bg-green-500 text-white shadow-lg flex items-center space-x-2">
+                      <HiCheckCircle className="text-lg" />
+                      <span>Bereits gekauft</span>
+                    </div>
+                  ) : (
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => handleTemplateSelect(template.id)}
+                      className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${
+                        selected === template.id
+                          ? "bg-green-500 text-white shadow-lg"
+                          : "bg-amber-500 hover:bg-amber-600 text-white hover:shadow-lg"
+                      }`}
+                    >
+                      {selected === template.id ? "Ausgewählt" : "Auswählen"}
+                    </motion.button>
+                  )}
                 </div>
               </div>
             </div>
@@ -316,6 +400,63 @@ export default function TemplatePicker({
                 >
                   Bestätigen
                 </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Video Preview Modal */}
+      <AnimatePresence>
+        {showVideoPreview && previewVideoUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            onClick={closeVideoPreview}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-amber-50 to-orange-50">
+                <div className="flex items-center gap-3">
+                  <HiPlay className="text-2xl text-amber-600" />
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-800">
+                      Sample Video Preview
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      Vorschau des Template-Videos
+                    </p>
+                  </div>
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={closeVideoPreview}
+                  className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                >
+                  <HiX className="text-2xl text-gray-600" />
+                </motion.button>
+              </div>
+
+              {/* Video Player */}
+              <div className="p-6 bg-black">
+                <video
+                  controls
+                  autoPlay
+                  className="w-full rounded-lg"
+                  style={{ maxHeight: "calc(90vh - 200px)" }}
+                >
+                  <source src={previewVideoUrl} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
               </div>
             </motion.div>
           </motion.div>
