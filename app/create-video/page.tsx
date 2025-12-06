@@ -312,6 +312,34 @@ function CreateVideoContent() {
       </AnimatePresence>
 
       <div className="relative z-10 w-full min-h-screen flex flex-col items-center px-6 py-6">
+        {/* Exit Button */}
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => {
+            // Try to close the window (works if opened via window.open())
+            // If that fails, try to go back in history
+            if (window.opener) {
+              window.close();
+            } else {
+              // If window.close() doesn't work, try going back
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                // Last resort: redirect to a blank page or show message
+                window.location.href = "about:blank";
+              }
+            }
+          }}
+          className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 w-12 h-12 bg-red-500/90 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg backdrop-blur-sm border-2 border-red-400/50 transition-all duration-200"
+          title="Fenster schließen"
+        >
+          <HiX className="text-2xl font-bold" />
+        </motion.button>
+
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
