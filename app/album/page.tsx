@@ -39,6 +39,9 @@ function AlbumPageContent() {
   const [showMusicPicker, setShowMusicPicker] = useState(false);
   const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
   const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
+  const [customTitle, setCustomTitle] = useState<string>(""); // For Premium (textOverlay) template
+  const [customQuote, setCustomQuote] = useState<string>(""); // For Deluxe (quote) template
+  const [customQuoteAuthor, setCustomQuoteAuthor] = useState<string>(""); // For Deluxe (quote) template author
   const [notification, setNotification] = useState<{
     type: "success" | "error" | null;
     message: string;
@@ -73,6 +76,17 @@ function AlbumPageContent() {
       fetchMediaForActiveTab();
     }
   }, [activeTab, purchasedTemplates]);
+
+  // Reset custom inputs when template changes
+  useEffect(() => {
+    if (selectedTemplateId !== "textOverlay") {
+      setCustomTitle("");
+    }
+    if (selectedTemplateId !== "quote") {
+      setCustomQuote("");
+      setCustomQuoteAuthor("");
+    }
+  }, [selectedTemplateId]);
 
   // Set default template when templates are loaded
   useEffect(() => {
@@ -351,6 +365,17 @@ function AlbumPageContent() {
       return;
     }
 
+    // Validate custom inputs for specific templates
+    if (selectedTemplateId === "textOverlay" && !customTitle.trim()) {
+      showNotification("error", "Bitte geben Sie einen Titel ein");
+      return;
+    }
+
+    if (selectedTemplateId === "quote" && !customQuote.trim()) {
+      showNotification("error", "Bitte geben Sie ein Zitat ein");
+      return;
+    }
+
     // This should not happen since we auto-select, but keeping as safety check
 
     try {
@@ -381,6 +406,9 @@ function AlbumPageContent() {
           musicUrl: selectedMusic?.audio || selectedMusic?.audiodownload || null,
           musicTrimStart: musicTrimStart,
           musicTrimEnd: musicTrimEnd,
+          customTitle: selectedTemplateId === "textOverlay" ? customTitle : null,
+          customQuote: selectedTemplateId === "quote" ? customQuote : null,
+          customQuoteAuthor: selectedTemplateId === "quote" ? customQuoteAuthor : null,
         }),
       });
 
@@ -940,6 +968,72 @@ function AlbumPageContent() {
                   ))}
                 </select>
               </div>
+
+              {/* Custom Title Input for Premium (textOverlay) Template */}
+              {selectedTemplateId === "textOverlay" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6"
+                >
+                  <label className="block text-white font-semibold mb-2">
+                    Titel eingeben <span className="text-amber-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={customTitle}
+                    onChange={(e) => setCustomTitle(e.target.value)}
+                    placeholder="z.B. Unsere Hochzeit 2025"
+                    maxLength={100}
+                    className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                  <p className="text-white/60 text-xs mt-1">
+                    {customTitle.length}/100 Zeichen
+                  </p>
+                </motion.div>
+              )}
+
+              {/* Custom Quote Input for Deluxe (quote) Template */}
+              {selectedTemplateId === "quote" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 space-y-4"
+                >
+                  <div>
+                    <label className="block text-white font-semibold mb-2">
+                      Zitat eingeben <span className="text-amber-400">*</span>
+                    </label>
+                    <textarea
+                      value={customQuote}
+                      onChange={(e) => setCustomQuote(e.target.value)}
+                      placeholder='z.B. "Die schönsten Momente sind die, die wir gemeinsam erleben."'
+                      maxLength={200}
+                      rows={3}
+                      className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    />
+                    <p className="text-white/60 text-xs mt-1">
+                      {customQuote.length}/200 Zeichen
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">
+                      Autor (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={customQuoteAuthor}
+                      onChange={(e) => setCustomQuoteAuthor(e.target.value)}
+                      placeholder="z.B. - Braut & Bräutigam"
+                      maxLength={50}
+                      className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                    <p className="text-white/60 text-xs mt-1">
+                      {customQuoteAuthor.length}/50 Zeichen
+                    </p>
+                  </div>
+                </motion.div>
+              )}
 
               {/* Aspect Ratio Selection */}
               <div className="mb-6">

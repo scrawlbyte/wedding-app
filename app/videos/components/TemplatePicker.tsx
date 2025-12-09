@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle, HiX, HiCurrencyDollar } from "react-icons/hi";
+import { HiPlay, HiHeart, HiStar, HiEye, HiCheckCircle, HiX } from "react-icons/hi";
 import Image from "next/image";
 import { localTemplates, Template } from "../../../public/json/templates";
 
@@ -22,9 +22,8 @@ export default function TemplatePicker({
   const [loadingPurchases, setLoadingPurchases] = useState(false);
 
   useEffect(() => {
-    // Shuffle templates for random display
-    const shuffledTemplates = localTemplates.sort(() => Math.random() - 0.5);
-    setTemplates(shuffledTemplates);
+    // Set templates in order (no shuffle)
+    setTemplates(localTemplates);
   }, []);
 
   // Fetch purchased templates if userId is provided
@@ -209,7 +208,7 @@ export default function TemplatePicker({
                   ) : (
                     <div className="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-1 border-2 border-white/20">
                       {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
-                      <HiCurrencyDollar className="text-lg font-bold" />
+                      <span className="text-lg font-bold">€</span>
                       <span className="font-bold text-xl">{template.price}</span>
                     </div>
                   )}
@@ -220,7 +219,7 @@ export default function TemplatePicker({
               <div className="p-6 relative z-10">
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-xl font-bold text-gray-800 group-hover:text-amber-600 transition-colors duration-200">
-                    {template.name}
+                    {index + 1}. {template.name}
                   </h3>
                   <div className="text-right">
                     <div className="flex items-center space-x-1 text-amber-500 mb-1">
@@ -232,7 +231,7 @@ export default function TemplatePicker({
                     </div>
                     <div className="flex items-center space-x-1 text-green-600">
                       {/* <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Price</span> */}
-                      <HiCurrencyDollar className="text-lg font-bold" />
+                      <span className="text-lg font-bold">€</span>
                       <span className="font-bold text-xl">{template.price}</span>
                     </div>
                   </div>
@@ -355,7 +354,7 @@ export default function TemplatePicker({
                   />
                   <div className="absolute top-2 right-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center space-x-1 border border-white/20">
                     {/* <span className="text-xs font-medium uppercase tracking-wide">Price</span> */}
-                    <HiCurrencyDollar className="text-sm font-bold" />
+                    <span className="text-sm font-bold">€</span>
                     <span className="font-bold text-base">{selectedTemplate.price}</span>
                   </div>
                 </div>
@@ -372,7 +371,7 @@ export default function TemplatePicker({
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-gray-700 font-semibold text-lg">Total Price:</span>
                       <div className="flex items-center space-x-1 text-green-600">
-                        <HiCurrencyDollar className="text-2xl font-bold" />
+                        <span className="text-2xl font-bold">€</span>
                         <span className="font-bold text-3xl">{selectedTemplate.price}</span>
                       </div>
                     </div>

@@ -11,11 +11,11 @@ export type Template = {
 export const localTemplates: Template[] = [
   {
     id: "slideshow",
-    name: "Slideshow Template",
+    name: "Basic",
     description: "A dynamic image slideshow with zoom and fade transitions.",
     img: "/templates/template1.jpg",
-    price: 34.99,
-    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/6ccc79a8-5f8c-48a5-9835-65d491002339.mp4",
+    price: 68.99,
+    previewVideoUrl: "/vidoes/Basic.mp4",
     data: {
       timeline: {
         background: "#000000",
@@ -42,12 +42,12 @@ export const localTemplates: Template[] = [
   },
   {
     id: "promo",
-    name: "Promo Template",
-    price: 44.99,
+    name: "Classic",
+    price: 98.99,
     description:
       "Promo-style template with sliding images and smooth transitions.",
     img: "/templates/template2.jpg",
-    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/151b1840-b9f5-475b-9161-b6afef581716.mp4",
+    previewVideoUrl: "/vidoes/Classic.mp4",
     data: {
       timeline: {
         background: "#ffffff",
@@ -74,11 +74,11 @@ export const localTemplates: Template[] = [
   },
   {
     id: "textOverlay",
-    name: "Text Overlay Template",
+    name: "Premium",
     description: "Image slideshow with an animated text title overlay.",
     img: "/templates/template3.jpg",
-    price: 54.99,
-    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/8153fae1-7b55-4e29-b558-903fd661736b.mp4",
+    price: 128.99,
+    previewVideoUrl: "/vidoes/Premium.mp4",
     data: {
       timeline: {
         background: "#111111",
@@ -109,11 +109,11 @@ export const localTemplates: Template[] = [
   },
   {
     id: "quote",
-    name: "Quote Template",
+    name: "Deluxe",
     description: "Quote card with animated title and author text.",
     img: "/templates/template4.jpg",
-    price: 64.99,
-    previewVideoUrl: "https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/4hty2yev9s/39107d6d-feb1-4643-9893-30bf39400d21.mp4",
+    price: 148.99,
+    previewVideoUrl: "/vidoes/Deluxe.mp4",
     data: {
       timeline: {
         background: "#222222",

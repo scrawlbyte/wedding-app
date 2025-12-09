@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
 
-    const { files, templateId, userId, ratio, musicUrl, musicTrimStart, musicTrimEnd } = await req.json();
+    const { files, templateId, userId, ratio, musicUrl, musicTrimStart, musicTrimEnd, customTitle, customQuote, customQuoteAuthor } = await req.json();
 
     if (!userId) {
       return NextResponse.json(
@@ -113,32 +113,116 @@ export async function POST(req: NextRequest) {
 
     payload.timeline.tracks.push({ clips });
 
-    // Title track
+    // Title track - handle both textOverlay (single title) and quote (title + author)
     const titleTrackTemplate = template.data.timeline.tracks.find((t: any) =>
       t.clips.some((clip: any) => clip.asset.type === "title")
     );
 
     if (titleTrackTemplate) {
       const clipTemplate = titleTrackTemplate.clips[0];
-      payload.timeline.tracks.push({
-        clips: [
-          {
+      
+      // For textOverlay template, use customTitle if provided
+      if (templateId === "textOverlay" && customTitle) {
+        payload.timeline.tracks.push({
+          clips: [
+            {
+              asset: {
+                type: "title",
+                text: customTitle,
+                style: clipTemplate.asset.style,
+                size: clipTemplate.asset.size,
+                color: clipTemplate.asset.color,
+              },
+              start: 0,
+              length: files.length * (clipTemplate.length || 3),
+              transition: clipTemplate.transition || { in: "fade", out: "fade" },
+              position: clipTemplate.position || "center",
+              effect: clipTemplate.effect || "zoomIn",
+              scale: clipTemplate.scale || 1,
+            },
+          ],
+        });
+      }
+      // For quote template, use customQuote and customQuoteAuthor
+      else if (templateId === "quote" && customQuote) {
+        const quoteClips: any[] = [];
+        
+        // Main quote text
+        quoteClips.push({
+          asset: {
+            type: "title",
+            text: customQuote,
+            style: clipTemplate.asset.style,
+            size: clipTemplate.asset.size,
+            color: clipTemplate.asset.color,
+          },
+          start: 0,
+          length: files.length * (clipTemplate.length || 3),
+          transition: clipTemplate.transition || { in: "fade", out: "fade" },
+          position: clipTemplate.position || "center",
+          effect: clipTemplate.effect || "zoomIn",
+          scale: clipTemplate.scale || 1,
+        });
+
+        // Author text - use custom if provided, otherwise use template default
+        if (titleTrackTemplate.clips.length > 1) {
+          const authorClipTemplate = titleTrackTemplate.clips[1];
+          quoteClips.push({
             asset: {
               type: "title",
-              text: clipTemplate.asset.text,
-              style: clipTemplate.asset.style,
-              size: clipTemplate.asset.size,
-              color: clipTemplate.asset.color,
+              text: customQuoteAuthor || authorClipTemplate.asset.text,
+              style: authorClipTemplate.asset.style,
+              size: authorClipTemplate.asset.size,
+              color: authorClipTemplate.asset.color,
             },
-            start: 0,
-            length: files.length * (clipTemplate.length || 3),
-            transition: clipTemplate.transition || { in: "fade", out: "fade" },
-            position: clipTemplate.position || "center",
-            effect: clipTemplate.effect || "zoomIn",
-            scale: clipTemplate.scale || 1,
-          },
-        ],
-      });
+            start: authorClipTemplate.start || 3,
+            length: authorClipTemplate.length || 2,
+            transition: authorClipTemplate.transition || { in: "fade", out: "fade" },
+            position: authorClipTemplate.position || "bottomRight",
+          });
+        } else if (customQuoteAuthor) {
+          // Fallback if no second clip template exists but custom author is provided
+          quoteClips.push({
+            asset: {
+              type: "title",
+              text: customQuoteAuthor,
+              style: "minimal",
+              size: "small",
+              color: "#cccccc",
+            },
+            start: 3,
+            length: 2,
+            transition: { in: "fade", out: "fade" },
+            position: "bottomRight",
+          });
+        }
+
+        payload.timeline.tracks.push({
+          clips: quoteClips,
+        });
+      }
+      // Default: use template's hardcoded text
+      else {
+        payload.timeline.tracks.push({
+          clips: [
+            {
+              asset: {
+                type: "title",
+                text: clipTemplate.asset.text,
+                style: clipTemplate.asset.style,
+                size: clipTemplate.asset.size,
+                color: clipTemplate.asset.color,
+              },
+              start: 0,
+              length: files.length * (clipTemplate.length || 3),
+              transition: clipTemplate.transition || { in: "fade", out: "fade" },
+              position: clipTemplate.position || "center",
+              effect: clipTemplate.effect || "zoomIn",
+              scale: clipTemplate.scale || 1,
+            },
+          ],
+        });
+      }
     }
 
     // Add background music if provided

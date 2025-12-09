@@ -48,9 +48,9 @@ export async function POST(req: Request) {
     line_items: [
       {
         price_data: {
-          currency: "usd",
+          currency: "eur",
           product_data: {
-            name: "Wedding Video Template",
+            name: `${templateId} Template - Your Wedding Album`,
           },
           unit_amount: Math.round(price * 100),
         },
