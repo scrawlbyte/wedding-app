@@ -14,7 +14,7 @@ export const localTemplates: Template[] = [
     name: "Basic",
     description: "A dynamic image slideshow with zoom and fade transitions.",
     img: "/templates/template1.jpg",
-    price: 68.99,
+    price: 69,
     previewVideoUrl: "/vidoes/Basic.mp4",
     data: {
       timeline: {
@@ -43,7 +43,7 @@ export const localTemplates: Template[] = [
   {
     id: "promo",
     name: "Classic",
-    price: 98.99,
+    price: 99,
     description:
       "Promo-style template with sliding images and smooth transitions.",
     img: "/templates/template2.jpg",
@@ -77,7 +77,7 @@ export const localTemplates: Template[] = [
     name: "Premium",
     description: "Image slideshow with an animated text title overlay.",
     img: "/templates/template3.jpg",
-    price: 128.99,
+    price: 129,
     previewVideoUrl: "/vidoes/Premium.mp4",
     data: {
       timeline: {
@@ -112,7 +112,7 @@ export const localTemplates: Template[] = [
     name: "Deluxe",
     description: "Quote card with animated title and author text.",
     img: "/templates/template4.jpg",
-    price: 148.99,
+    price: 149,
     previewVideoUrl: "/vidoes/Deluxe.mp4",
     data: {
       timeline: {
