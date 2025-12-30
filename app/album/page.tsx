@@ -952,7 +952,7 @@ function AlbumPageContent() {
                 }`}>
                   <HiPhotograph className="text-lg" />
                   <span className="text-sm font-medium">
-                    Template "{purchasedTemplates.find(t => t.id === selectedTemplateId)?.name}": {getTemplateMediaRestriction(selectedTemplateId).label}
+                    Template &quot;{purchasedTemplates.find(t => t.id === selectedTemplateId)?.name}&quot;: {getTemplateMediaRestriction(selectedTemplateId).label}
                   </span>
                 </div>
               </motion.div>
@@ -1605,8 +1605,7 @@ function AlbumPageContent() {
                     Template wechseln?
                   </h3>
                   <p className="text-gray-600 text-sm mb-4">
-                    Sie haben bereits Medien ausgewählt. Das neue Template "{purchasedTemplates.find(t => t.id === templateChangeConfirm.newTemplateId)?.name}" 
-                    hat andere Medienanforderungen ({getTemplateMediaRestriction(templateChangeConfirm.newTemplateId).label}).
+                    Sie haben bereits Medien ausgewählt. Das neue Template &quot;{purchasedTemplates.find(t => t.id === templateChangeConfirm.newTemplateId)?.name}&quot; hat andere Medienanforderungen ({getTemplateMediaRestriction(templateChangeConfirm.newTemplateId).label}).
                   </p>
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-6">
                     <p className="text-amber-800 text-sm">
