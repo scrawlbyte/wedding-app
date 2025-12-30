@@ -48,9 +48,40 @@ function AlbumPageContent() {
   }>({ type: null, message: "" });
   const [showVideoPreview, setShowVideoPreview] = useState(false);
   const [previewVideoUrl, setPreviewVideoUrl] = useState<string>("");
+  
+  // Template change confirmation state
+  const [templateChangeConfirm, setTemplateChangeConfirm] = useState<{
+    show: boolean;
+    newTemplateId: string;
+  }>({ show: false, newTemplateId: "" });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLDivElement>(null);
+
+  // Helper function to get allowed media types for each template
+  const getTemplateMediaRestriction = (templateId: string): { imagesAllowed: boolean; videosAllowed: boolean; label: string } => {
+    switch (templateId) {
+      case "slideshow": // Basic - Images only
+        return { imagesAllowed: true, videosAllowed: false, label: "Nur Bilder" };
+      case "promo": // Classic - Videos only
+        return { imagesAllowed: false, videosAllowed: true, label: "Nur Videos" };
+      case "textOverlay": // Premium - Both
+        return { imagesAllowed: true, videosAllowed: true, label: "Bilder & Videos" };
+      default:
+        return { imagesAllowed: true, videosAllowed: true, label: "Bilder & Videos" };
+    }
+  };
+
+  // Check if a media item can be selected based on current template
+  const isMediaAllowedForTemplate = (media: any, templateId: string): boolean => {
+    const restriction = getTemplateMediaRestriction(templateId);
+    const isVideo = media.mediaType === "video";
+    
+    if (isVideo) {
+      return restriction.videosAllowed;
+    }
+    return restriction.imagesAllowed;
+  };
 
   // Get userId from searchParams or localStorage (client-side only)
   useEffect(() => {
@@ -317,8 +348,22 @@ function AlbumPageContent() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Toggle media selection
+  // Toggle media selection with template restriction check
   const toggleMediaSelection = (mediaId: string) => {
+    const media = uploadedMedia.find((m) => m._id === mediaId);
+    if (!media) return;
+
+    // Check if media type is allowed for the selected template
+    if (!isMediaAllowedForTemplate(media, selectedTemplateId)) {
+      const restriction = getTemplateMediaRestriction(selectedTemplateId);
+      const templateName = purchasedTemplates.find((t) => t.id === selectedTemplateId)?.name || selectedTemplateId;
+      showNotification(
+        "error",
+        `Das Template "${templateName}" erlaubt ${restriction.label}. ${media.mediaType === "video" ? "Videos" : "Bilder"} können nicht ausgewählt werden.`
+      );
+      return;
+    }
+
     setSelectedMediaIds((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(mediaId)) {
@@ -330,18 +375,103 @@ function AlbumPageContent() {
     });
   };
 
-  // Select all media in current view
+  // Select all media in current view (only allowed types for the template)
   const selectAllMedia = () => {
     const newSet = new Set(selectedMediaIds);
-    uploadedMedia.forEach((media) => newSet.add(media._id));
+    let addedCount = 0;
+    let skippedCount = 0;
+    
+    uploadedMedia.forEach((media) => {
+      if (isMediaAllowedForTemplate(media, selectedTemplateId)) {
+        newSet.add(media._id);
+        addedCount++;
+      } else {
+        skippedCount++;
+      }
+    });
+    
     setSelectedMediaIds(newSet);
-    showNotification("success", `${uploadedMedia.length} Medien ausgewählt`);
+    
+    if (skippedCount > 0) {
+      const restriction = getTemplateMediaRestriction(selectedTemplateId);
+      showNotification(
+        "success",
+        `${addedCount} Medien ausgewählt. ${skippedCount} nicht kompatible Medien übersprungen (${restriction.label}).`
+      );
+    } else {
+      showNotification("success", `${addedCount} Medien ausgewählt`);
+    }
   };
 
   // Deselect all media
   const deselectAllMedia = () => {
     setSelectedMediaIds(new Set());
     showNotification("success", "Alle Medien abgewählt");
+  };
+
+  // Handle template change with confirmation if media is selected
+  const handleTemplateChange = (newTemplateId: string) => {
+    if (newTemplateId === selectedTemplateId) return;
+
+    // If media is already selected, check if we need to show confirmation
+    if (selectedMediaIds.size > 0) {
+      // Check if any selected media is incompatible with the new template
+      const restriction = getTemplateMediaRestriction(newTemplateId);
+      const selectedMediaObjects = uploadedMedia.filter((media) =>
+        selectedMediaIds.has(media._id)
+      );
+      
+      const hasIncompatibleMedia = selectedMediaObjects.some((media) => {
+        const isVideo = media.mediaType === "video";
+        if (isVideo && !restriction.videosAllowed) return true;
+        if (!isVideo && !restriction.imagesAllowed) return true;
+        return false;
+      });
+
+      if (hasIncompatibleMedia) {
+        // Show confirmation dialog
+        setTemplateChangeConfirm({ show: true, newTemplateId });
+        return;
+      }
+    }
+
+    // No conflicts, just change the template
+    setSelectedTemplateId(newTemplateId);
+  };
+
+  // Confirm template change and clear incompatible selections
+  const confirmTemplateChange = () => {
+    const newTemplateId = templateChangeConfirm.newTemplateId;
+    const restriction = getTemplateMediaRestriction(newTemplateId);
+    
+    // Filter out incompatible media from selection
+    const newSelectedIds = new Set<string>();
+    uploadedMedia.forEach((media) => {
+      if (selectedMediaIds.has(media._id)) {
+        const isVideo = media.mediaType === "video";
+        const isCompatible =
+          (isVideo && restriction.videosAllowed) ||
+          (!isVideo && restriction.imagesAllowed);
+        if (isCompatible) {
+          newSelectedIds.add(media._id);
+        }
+      }
+    });
+
+    setSelectedMediaIds(newSelectedIds);
+    setSelectedTemplateId(newTemplateId);
+    setTemplateChangeConfirm({ show: false, newTemplateId: "" });
+    
+    const templateName = purchasedTemplates.find((t) => t.id === newTemplateId)?.name || newTemplateId;
+    showNotification(
+      "success",
+      `Template zu "${templateName}" gewechselt. ${selectedMediaIds.size - newSelectedIds.size} nicht kompatible Medien wurden abgewählt.`
+    );
+  };
+
+  // Cancel template change
+  const cancelTemplateChange = () => {
+    setTemplateChangeConfirm({ show: false, newTemplateId: "" });
   };
 
   // Music selection handler
@@ -362,6 +492,33 @@ function AlbumPageContent() {
 
     if (!selectedTemplateId) {
       showNotification("error", "Bitte wählen Sie ein Template aus");
+      return;
+    }
+
+    // Validate media types against template restrictions
+    const restriction = getTemplateMediaRestriction(selectedTemplateId);
+    const selectedMediaObjects = uploadedMedia.filter((media) =>
+      selectedMediaIds.has(media._id)
+    );
+    
+    const videoCount = selectedMediaObjects.filter((m) => m.mediaType === "video").length;
+    const imageCount = selectedMediaObjects.filter((m) => m.mediaType !== "video").length;
+    const templateName = purchasedTemplates.find((t) => t.id === selectedTemplateId)?.name || selectedTemplateId;
+
+    // Check for incompatible media
+    if (!restriction.videosAllowed && videoCount > 0) {
+      showNotification(
+        "error",
+        `Das Template "${templateName}" unterstützt nur Bilder. Sie haben ${videoCount} Video(s) ausgewählt. Bitte entfernen Sie die Videos aus Ihrer Auswahl.`
+      );
+      return;
+    }
+
+    if (!restriction.imagesAllowed && imageCount > 0) {
+      showNotification(
+        "error",
+        `Das Template "${templateName}" unterstützt nur Videos. Sie haben ${imageCount} Bild(er) ausgewählt. Bitte entfernen Sie die Bilder aus Ihrer Auswahl.`
+      );
       return;
     }
 
@@ -772,12 +929,34 @@ function AlbumPageContent() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="w-full max-w-6xl mb-12"
           >
-            <h2 className="text-2xl font-bold text-white mb-6 text-center">
+            <h2 className="text-2xl font-bold text-white mb-4 text-center">
               {activeTab === "all" 
                 ? `Alle Fotos & Videos (${uploadedMedia.length})`
                 : `${purchasedTemplates.find(t => t.id === activeTab)?.name || "Galerie"} (${uploadedMedia.length})`
               }
             </h2>
+            
+            {/* Template Media Restriction Indicator */}
+            {selectedTemplateId && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex justify-center mb-6"
+              >
+                <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full backdrop-blur-sm border ${
+                  getTemplateMediaRestriction(selectedTemplateId).videosAllowed && getTemplateMediaRestriction(selectedTemplateId).imagesAllowed
+                    ? "bg-green-500/20 border-green-400/50 text-green-200"
+                    : getTemplateMediaRestriction(selectedTemplateId).videosAllowed
+                    ? "bg-blue-500/20 border-blue-400/50 text-blue-200"
+                    : "bg-amber-500/20 border-amber-400/50 text-amber-200"
+                }`}>
+                  <HiPhotograph className="text-lg" />
+                  <span className="text-sm font-medium">
+                    Template "{purchasedTemplates.find(t => t.id === selectedTemplateId)?.name}": {getTemplateMediaRestriction(selectedTemplateId).label}
+                  </span>
+                </div>
+              </motion.div>
+            )}
             
             {/* Selection Controls */}
             {uploadedMedia.length > 0 && (
@@ -815,19 +994,23 @@ function AlbumPageContent() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-4">
                   {uploadedMedia.slice(0, 8).map((media) => {
                     const isSelected = selectedMediaIds.has(media._id);
+                    const isAllowed = isMediaAllowedForTemplate(media, selectedTemplateId);
+                    const isVideo = media.mediaType === "video";
                     return (
                       <motion.div
                         key={media._id}
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="relative group aspect-square rounded-lg overflow-hidden cursor-pointer"
-                        onClick={() => toggleMediaSelection(media._id)}
+                        className={`relative group aspect-square rounded-lg overflow-hidden ${
+                          isAllowed ? "cursor-pointer" : "cursor-not-allowed"
+                        }`}
+                        onClick={() => isAllowed && toggleMediaSelection(media._id)}
                       >
                         {media.mediaType === "video" ? (
                           <video
                             src={media.mediaPath || media.imagePath}
                             className={`w-full h-full object-cover transition duration-300 ${
-                              isSelected ? "scale-95" : "group-hover:scale-110"
+                              !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                             }`}
                             muted
                           />
@@ -838,27 +1021,41 @@ function AlbumPageContent() {
                             width={200}
                             height={200}
                             className={`w-full h-full object-cover transition duration-300 ${
-                              isSelected ? "scale-95" : "group-hover:scale-110"
+                              !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                             }`}
                           />
                         )}
                         
-                        {/* Selection Checkbox */}
-                        <div className="absolute top-2 left-2 z-20">
-                          <motion.div
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
-                              isSelected
-                                ? "bg-amber-500 border-amber-500"
-                                : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
-                            }`}
-                          >
-                            {isSelected && (
-                              <HiCheckCircle className="text-white text-xl" />
-                            )}
-                          </motion.div>
-                        </div>
+                        {/* Disabled Overlay with Message */}
+                        {!isAllowed && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                            <div className="text-center px-2">
+                              <HiExclamationCircle className="text-2xl text-red-400 mx-auto mb-1" />
+                              <p className="text-white text-xs font-medium">
+                                {isVideo ? "Videos nicht erlaubt" : "Bilder nicht erlaubt"}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Selection Checkbox - Only show if allowed */}
+                        {isAllowed && (
+                          <div className="absolute top-2 left-2 z-20">
+                            <motion.div
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                                isSelected
+                                  ? "bg-amber-500 border-amber-500"
+                                  : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
+                              }`}
+                            >
+                              {isSelected && (
+                                <HiCheckCircle className="text-white text-xl" />
+                              )}
+                            </motion.div>
+                          </div>
+                        )}
 
                         {/* Action Buttons */}
                         <div className="absolute top-2 right-2 flex gap-2 z-20">
@@ -884,13 +1081,15 @@ function AlbumPageContent() {
                         </div>
 
                         {/* Selection Overlay */}
-                        <div
-                          className={`absolute inset-0 transition-all duration-300 rounded-lg ${
-                            isSelected
-                              ? "border-4 border-amber-500"
-                              : "bg-black/20 opacity-0 group-hover:opacity-100"
-                          }`}
-                        />
+                        {isAllowed && (
+                          <div
+                            className={`absolute inset-0 transition-all duration-300 rounded-lg ${
+                              isSelected
+                                ? "border-4 border-amber-500"
+                                : "bg-black/20 opacity-0 group-hover:opacity-100"
+                            }`}
+                          />
+                        )}
                       </motion.div>
                     );
                   })}
@@ -958,14 +1157,17 @@ function AlbumPageContent() {
                 </div>
                 <select
                   value={selectedTemplateId}
-                  onChange={(e) => setSelectedTemplateId(e.target.value)}
+                  onChange={(e) => handleTemplateChange(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
-                  {purchasedTemplates.map((template) => (
-                    <option key={template.id} value={template.id} className="text-gray-800">
-                      {template.name}
-                    </option>
-                  ))}
+                  {purchasedTemplates.map((template) => {
+                    const restriction = getTemplateMediaRestriction(template.id);
+                    return (
+                      <option key={template.id} value={template.id} className="text-gray-800">
+                        {template.name} ({restriction.label})
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -1378,6 +1580,63 @@ function AlbumPageContent() {
           )}
         </AnimatePresence>
 
+        {/* Template Change Confirmation Modal */}
+        <AnimatePresence>
+          {templateChangeConfirm.show && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={cancelTemplateChange}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <HiExclamationCircle className="text-amber-600 text-3xl" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    Template wechseln?
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-4">
+                    Sie haben bereits Medien ausgewählt. Das neue Template "{purchasedTemplates.find(t => t.id === templateChangeConfirm.newTemplateId)?.name}" 
+                    hat andere Medienanforderungen ({getTemplateMediaRestriction(templateChangeConfirm.newTemplateId).label}).
+                  </p>
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-6">
+                    <p className="text-amber-800 text-sm">
+                      <strong>Hinweis:</strong> Nicht kompatible Medien werden automatisch aus Ihrer Auswahl entfernt.
+                    </p>
+                  </div>
+                  <div className="flex space-x-3">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={cancelTemplateChange}
+                      className="flex-1 py-3 px-4 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-colors"
+                    >
+                      Abbrechen
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={confirmTemplateChange}
+                      className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold hover:from-amber-600 hover:to-orange-600 transition-colors"
+                    >
+                      Fortfahren
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* All Media Modal */}
         <AnimatePresence>
           {showAllMediaModal && (
@@ -1413,19 +1672,23 @@ function AlbumPageContent() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     {uploadedMedia.map((media) => {
                       const isSelected = selectedMediaIds.has(media._id);
+                      const isAllowed = isMediaAllowedForTemplate(media, selectedTemplateId);
+                      const isVideo = media.mediaType === "video";
                       return (
                         <motion.div
                           key={media._id}
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="relative group aspect-square rounded-lg overflow-hidden cursor-pointer"
-                          onClick={() => toggleMediaSelection(media._id)}
+                          className={`relative group aspect-square rounded-lg overflow-hidden ${
+                            isAllowed ? "cursor-pointer" : "cursor-not-allowed"
+                          }`}
+                          onClick={() => isAllowed && toggleMediaSelection(media._id)}
                         >
                           {media.mediaType === "video" ? (
                             <video
                               src={media.mediaPath || media.imagePath}
                               className={`w-full h-full object-cover transition duration-300 ${
-                                isSelected ? "scale-95" : "group-hover:scale-110"
+                                !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                               }`}
                               muted
                             />
@@ -1436,27 +1699,41 @@ function AlbumPageContent() {
                               width={200}
                               height={200}
                               className={`w-full h-full object-cover transition duration-300 ${
-                                isSelected ? "scale-95" : "group-hover:scale-110"
+                                !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                               }`}
                             />
                           )}
                           
-                          {/* Selection Checkbox */}
-                          <div className="absolute top-2 left-2 z-20">
-                            <motion.div
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                              className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
-                                isSelected
-                                  ? "bg-amber-500 border-amber-500"
-                                  : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
-                              }`}
-                            >
-                              {isSelected && (
-                                <HiCheckCircle className="text-white text-xl" />
-                              )}
-                            </motion.div>
-                          </div>
+                          {/* Disabled Overlay with Message */}
+                          {!isAllowed && (
+                            <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                              <div className="text-center px-2">
+                                <HiExclamationCircle className="text-2xl text-red-400 mx-auto mb-1" />
+                                <p className="text-white text-xs font-medium">
+                                  {isVideo ? "Videos nicht erlaubt" : "Bilder nicht erlaubt"}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Selection Checkbox - Only show if allowed */}
+                          {isAllowed && (
+                            <div className="absolute top-2 left-2 z-20">
+                              <motion.div
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                                  isSelected
+                                    ? "bg-amber-500 border-amber-500"
+                                    : "bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30"
+                                }`}
+                              >
+                                {isSelected && (
+                                  <HiCheckCircle className="text-white text-xl" />
+                                )}
+                              </motion.div>
+                            </div>
+                          )}
 
                           {/* Action Buttons */}
                           <div className="absolute top-2 right-2 flex gap-2 z-20">
@@ -1482,13 +1759,15 @@ function AlbumPageContent() {
                           </div>
 
                           {/* Selection Overlay */}
-                          <div
-                            className={`absolute inset-0 transition-all duration-300 rounded-lg ${
-                              isSelected
-                                ? "border-4 border-amber-500"
-                                : "bg-black/20 opacity-0 group-hover:opacity-100"
-                            }`}
-                          />
+                          {isAllowed && (
+                            <div
+                              className={`absolute inset-0 transition-all duration-300 rounded-lg ${
+                                isSelected
+                                  ? "border-4 border-amber-500"
+                                  : "bg-black/20 opacity-0 group-hover:opacity-100"
+                              }`}
+                            />
+                          )}
                         </motion.div>
                       );
                     })}

@@ -9,6 +9,7 @@ import {
   HiCheckCircle,
   HiX,
   HiVideoCamera,
+  HiExclamationCircle,
 } from "react-icons/hi";
 import { withLayout } from "../../components/withLayout";
 
@@ -19,12 +20,68 @@ function UploadPhotosContent() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [notification, setNotification] = useState<{
+    type: "success" | "error" | null;
+    message: string;
+  }>({ type: null, message: "" });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const templateId = searchParams.get("templateId") || localStorage.getItem("templateId") || "defaultTemplate";
   const userId = searchParams.get("userId") || localStorage.getItem("userId") || "";
+
+  // Helper function to get allowed media types for each template
+  const getTemplateMediaRestriction = (templateId: string): { 
+    imagesAllowed: boolean; 
+    videosAllowed: boolean; 
+    label: string;
+    templateName: string;
+    acceptTypes: string;
+  } => {
+    switch (templateId) {
+      case "slideshow": // Basic - Images only
+        return { 
+          imagesAllowed: true, 
+          videosAllowed: false, 
+          label: "Nur Bilder",
+          templateName: "Basic",
+          acceptTypes: "image/*"
+        };
+      case "promo": // Classic - Videos only
+        return { 
+          imagesAllowed: false, 
+          videosAllowed: true, 
+          label: "Nur Videos",
+          templateName: "Classic",
+          acceptTypes: "video/*"
+        };
+      case "textOverlay": // Premium - Both
+        return { 
+          imagesAllowed: true, 
+          videosAllowed: true, 
+          label: "Bilder & Videos",
+          templateName: "Premium",
+          acceptTypes: "image/*,video/*"
+        };
+      default:
+        return { 
+          imagesAllowed: true, 
+          videosAllowed: true, 
+          label: "Bilder & Videos",
+          templateName: "Standard",
+          acceptTypes: "image/*,video/*"
+        };
+    }
+  };
+
+  const restriction = getTemplateMediaRestriction(templateId);
+
+  // Show notification
+  const showNotification = (type: "success" | "error", message: string) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification({ type: null, message: "" }), 5000);
+  };
 
   useEffect(() => {
     if (templateId) localStorage.setItem("templateId", templateId);
@@ -33,17 +90,74 @@ function UploadPhotosContent() {
     }
   }, [templateId, userId]);
 
-  /** File selection handlers */
+  /** File selection handlers with template restrictions */
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files?.length) return;
     const files = Array.from(event.target.files);
-    setSelectedFiles((prev) => [...prev, ...files]);
+    
+    // Filter files based on template restrictions
+    const allowedFiles: File[] = [];
+    const rejectedImages: number[] = [];
+    const rejectedVideos: number[] = [];
+    
+    files.forEach((file, index) => {
+      const isVideo = file.type.startsWith("video/");
+      const isImage = file.type.startsWith("image/");
+      
+      if (isVideo && !restriction.videosAllowed) {
+        rejectedVideos.push(index);
+      } else if (isImage && !restriction.imagesAllowed) {
+        rejectedImages.push(index);
+      } else {
+        allowedFiles.push(file);
+      }
+    });
+    
+    // Show notification if some files were rejected
+    if (rejectedVideos.length > 0 || rejectedImages.length > 0) {
+      const rejectedCount = rejectedVideos.length + rejectedImages.length;
+      showNotification(
+        "error",
+        `${rejectedCount} Datei(en) nicht erlaubt. Das Template "${restriction.templateName}" unterstützt ${restriction.label}.`
+      );
+    }
+    
+    if (allowedFiles.length > 0) {
+      setSelectedFiles((prev) => [...prev, ...allowedFiles]);
+    }
   };
 
   const handleCameraCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files?.length) return;
     const files = Array.from(event.target.files);
-    setSelectedFiles((prev) => [...prev, ...files]);
+    
+    // Filter files based on template restrictions
+    const allowedFiles: File[] = [];
+    let rejected = false;
+    
+    files.forEach((file) => {
+      const isVideo = file.type.startsWith("video/");
+      const isImage = file.type.startsWith("image/");
+      
+      if (isVideo && !restriction.videosAllowed) {
+        rejected = true;
+      } else if (isImage && !restriction.imagesAllowed) {
+        rejected = true;
+      } else {
+        allowedFiles.push(file);
+      }
+    });
+    
+    if (rejected) {
+      showNotification(
+        "error",
+        `Dieser Medientyp ist nicht erlaubt. Das Template "${restriction.templateName}" unterstützt ${restriction.label}.`
+      );
+    }
+    
+    if (allowedFiles.length > 0) {
+      setSelectedFiles((prev) => [...prev, ...allowedFiles]);
+    }
   };
 
   const removeFile = (index: number) => {
@@ -126,7 +240,12 @@ function UploadPhotosContent() {
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.3 }}
           >
-            Foto- & Video-Upload ✨
+            {restriction.videosAllowed && restriction.imagesAllowed 
+              ? "Foto- & Video-Upload ✨"
+              : restriction.videosAllowed 
+              ? "Video-Upload 🎬"
+              : "Foto-Upload 📸"
+            }
           </motion.h1>
           <motion.p
             className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed px-4 drop-shadow-lg"
@@ -134,9 +253,53 @@ function UploadPhotosContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Teile deine schönsten Hochzeitsfotos und Videos mit der Braut und dem
-            Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto oder Video!
+            {restriction.videosAllowed && restriction.imagesAllowed 
+              ? "Teile deine schönsten Hochzeitsfotos und Videos mit der Braut und dem Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto oder Video!"
+              : restriction.videosAllowed 
+              ? "Teile deine schönsten Hochzeitsvideos mit der Braut und dem Bräutigam. Wähle aus deiner Galerie oder nimm ein neues Video auf!"
+              : "Teile deine schönsten Hochzeitsfotos mit der Braut und dem Bräutigam. Wähle aus deiner Galerie oder mache ein neues Foto!"
+            }
           </motion.p>
+          
+          {/* Media Type Restriction Badge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="mt-4 inline-flex items-center space-x-2 px-4 py-2 rounded-full backdrop-blur-sm border"
+            style={{
+              backgroundColor: restriction.videosAllowed && restriction.imagesAllowed 
+                ? "rgba(34, 197, 94, 0.2)" 
+                : restriction.videosAllowed 
+                ? "rgba(59, 130, 246, 0.2)"
+                : "rgba(245, 158, 11, 0.2)",
+              borderColor: restriction.videosAllowed && restriction.imagesAllowed 
+                ? "rgba(34, 197, 94, 0.5)" 
+                : restriction.videosAllowed 
+                ? "rgba(59, 130, 246, 0.5)"
+                : "rgba(245, 158, 11, 0.5)",
+            }}
+          >
+            {restriction.videosAllowed && restriction.imagesAllowed ? (
+              <>
+                <HiPhotograph className="text-green-300 text-lg" />
+                <HiVideoCamera className="text-green-300 text-lg" />
+              </>
+            ) : restriction.videosAllowed ? (
+              <HiVideoCamera className="text-blue-300 text-lg" />
+            ) : (
+              <HiPhotograph className="text-amber-300 text-lg" />
+            )}
+            <span className={`text-sm font-medium ${
+              restriction.videosAllowed && restriction.imagesAllowed 
+                ? "text-green-200" 
+                : restriction.videosAllowed 
+                ? "text-blue-200"
+                : "text-amber-200"
+            }`}>
+              {restriction.label} erlaubt
+            </span>
+          </motion.div>
         </motion.div>
 
         {/* Upload Options */}
@@ -155,18 +318,33 @@ function UploadPhotosContent() {
           >
             <div className="relative flex items-center space-x-5 sm:space-x-6">
               <motion.div
-                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300"
+                className={`w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br ${
+                  restriction.videosAllowed && restriction.imagesAllowed 
+                    ? "from-amber-500 to-orange-600"
+                    : restriction.videosAllowed 
+                    ? "from-blue-500 to-indigo-600"
+                    : "from-amber-500 to-orange-600"
+                } rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300`}
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.6 }}
               >
-                <HiPhotograph className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                {restriction.videosAllowed && !restriction.imagesAllowed ? (
+                  <HiVideoCamera className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                ) : (
+                  <HiPhotograph className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                )}
               </motion.div>
               <div className="flex-1">
                 <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
                   Aus Galerie auswählen
                 </h3>
                 <p className="text-white/90 text-base sm:text-lg">
-                  Wähle Fotos und Videos aus deiner Galerie aus
+                  {restriction.videosAllowed && restriction.imagesAllowed 
+                    ? "Wähle Fotos und Videos aus deiner Galerie aus"
+                    : restriction.videosAllowed 
+                    ? "Wähle Videos aus deiner Galerie aus"
+                    : "Wähle Fotos aus deiner Galerie aus"
+                  }
                 </p>
               </div>
             </div>
@@ -177,21 +355,49 @@ function UploadPhotosContent() {
             whileHover={{ scale: 1.03, y: -2 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleCameraClick}
-            className="group bg-gradient-to-r from-blue-500/20 to-teal-500/20 backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-blue-300/30 cursor-pointer"
+            className={`group bg-gradient-to-r ${
+              restriction.videosAllowed && !restriction.imagesAllowed 
+                ? "from-blue-500/20 to-indigo-500/20 border-blue-300/30"
+                : restriction.imagesAllowed && !restriction.videosAllowed
+                ? "from-amber-500/20 to-orange-500/20 border-amber-300/30"
+                : "from-blue-500/20 to-teal-500/20 border-blue-300/30"
+            } backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-lg border-2 cursor-pointer`}
           >
             <div className="flex items-center space-x-4">
               <motion.div
-                className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 to-teal-600 rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300"
+                className={`w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br ${
+                  restriction.videosAllowed && !restriction.imagesAllowed 
+                    ? "from-blue-500 to-indigo-600"
+                    : restriction.imagesAllowed && !restriction.videosAllowed
+                    ? "from-amber-500 to-orange-600"
+                    : "from-blue-500 to-teal-600"
+                } rounded-full flex items-center justify-center border-2 border-white/40 shadow-lg group-hover:shadow-xl transition-all duration-300`}
                 whileHover={{ scale: 1.1, rotate: -5 }}
                 transition={{ duration: 0.3 }}
               >
-                <HiVideoCamera className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                {restriction.imagesAllowed && !restriction.videosAllowed ? (
+                  <HiCamera className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                ) : (
+                  <HiVideoCamera className="text-3xl sm:text-4xl text-white drop-shadow-lg" />
+                )}
               </motion.div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white mb-1">
-                  Foto/Video aufnehmen
+                  {restriction.videosAllowed && restriction.imagesAllowed 
+                    ? "Foto/Video aufnehmen"
+                    : restriction.videosAllowed 
+                    ? "Video aufnehmen"
+                    : "Foto aufnehmen"
+                  }
                 </h3>
-                <p className="text-white/90 text-sm">Mache ein neues Foto oder Video mit deiner Kamera</p>
+                <p className="text-white/90 text-sm">
+                  {restriction.videosAllowed && restriction.imagesAllowed 
+                    ? "Mache ein neues Foto oder Video mit deiner Kamera"
+                    : restriction.videosAllowed 
+                    ? "Nimm ein neues Video mit deiner Kamera auf"
+                    : "Mache ein neues Foto mit deiner Kamera"
+                  }
+                </p>
               </div>
             </div>
           </motion.div>
@@ -205,7 +411,12 @@ function UploadPhotosContent() {
             className="w-full max-w-4xl mt-8"
           >
             <h3 className="text-xl font-semibold text-white mb-4 text-center">
-              Ausgewählte Fotos und Videos ({selectedFiles.length})
+              {restriction.videosAllowed && restriction.imagesAllowed 
+                ? `Ausgewählte Fotos und Videos (${selectedFiles.length})`
+                : restriction.videosAllowed 
+                ? `Ausgewählte Videos (${selectedFiles.length})`
+                : `Ausgewählte Fotos (${selectedFiles.length})`
+              }
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -250,15 +461,22 @@ function UploadPhotosContent() {
               disabled={isUploading}
               className="w-full mt-6 py-4 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white text-lg font-semibold rounded-2xl shadow-lg"
             >
-              {isUploading ? "Wird hochgeladen..." : "Fotos und Videos hochladen"}
+              {isUploading 
+                ? "Wird hochgeladen..." 
+                : restriction.videosAllowed && restriction.imagesAllowed 
+                  ? "Fotos und Videos hochladen"
+                  : restriction.videosAllowed 
+                  ? "Videos hochladen"
+                  : "Fotos hochladen"
+              }
             </motion.button>
           </motion.div>
         )}
 
-        {/* Hidden Inputs */}
+        {/* Hidden Inputs - Accept types based on template restrictions */}
         <input
           type="file"
-          accept="image/*,video/*"
+          accept={restriction.acceptTypes}
           multiple
           ref={fileInputRef}
           onChange={handleFileChange}
@@ -266,13 +484,40 @@ function UploadPhotosContent() {
         />
         <input
           type="file"
-          accept="image/*,video/*"
+          accept={restriction.acceptTypes}
           capture="environment"
           ref={cameraInputRef}
           onChange={handleCameraCapture}
           style={{ display: "none" }}
         />
       </div>
+
+      {/* Notifications */}
+      <AnimatePresence>
+        {notification.type && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4"
+          >
+            <div
+              className={`flex items-center space-x-3 px-6 py-4 rounded-xl shadow-lg backdrop-blur-sm border ${
+                notification.type === "success"
+                  ? "bg-green-500/90 border-green-400"
+                  : "bg-red-500/90 border-red-400"
+              } text-white`}
+            >
+              {notification.type === "success" ? (
+                <HiCheckCircle className="text-xl flex-shrink-0" />
+              ) : (
+                <HiExclamationCircle className="text-xl flex-shrink-0" />
+              )}
+              <span className="font-medium">{notification.message}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Success Message */}
       <AnimatePresence>
@@ -285,7 +530,12 @@ function UploadPhotosContent() {
           >
             <HiCheckCircle className="text-xl" />
             <span className="font-medium">
-              Fotos und Videos erfolgreich hochgeladen!
+              {restriction.videosAllowed && restriction.imagesAllowed 
+                ? "Fotos und Videos erfolgreich hochgeladen!"
+                : restriction.videosAllowed 
+                ? "Videos erfolgreich hochgeladen!"
+                : "Fotos erfolgreich hochgeladen!"
+              }
             </span>
           </motion.div>
         )}
