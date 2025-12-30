@@ -16,7 +16,17 @@ function formatDateGerman(date: Date): string {
   return new Date(date).toLocaleDateString("de-DE", options);
 }
 
-// Generate wedding image using Cloudinary transformations
+// Helper function to escape XML special characters for SVG
+function escapeXml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+// Generate wedding image using SVG with embedded text
 async function generateWeddingImage(
   brideName: string,
   groomName: string,
@@ -26,231 +36,74 @@ async function generateWeddingImage(
   const formattedDate = formatDateGerman(date);
   
   // Create a unique public ID for this image
-  const publicId = `wedding-info/${Date.now()}-${brideName}-${groomName}`.replace(/\s+/g, "-");
+  const timestamp = Date.now();
+  const publicId = `wedding-info-images/wedding-${timestamp}`;
   
-  // Use Cloudinary's text overlay feature to create the image
-  // We'll create a base image and add text overlays
-  const baseImageUrl = cloudinary.url("wedding-app/wedding-bg", {
-    transformation: [
-      { width: 1920, height: 1080, crop: "fill", gravity: "center" },
-      { effect: "brightness:-10" },
-      // Decorative overlay
-      {
-        overlay: {
-          font_family: "Playfair Display",
-          font_size: 80,
-          font_weight: "bold",
-          text: `${brideName}`,
-        },
-        color: "#FFFFFF",
-        gravity: "center",
-        y: -120,
-      },
-      // Heart symbol
-      {
-        overlay: {
-          font_family: "Arial",
-          font_size: 60,
-          text: "♥",
-        },
-        color: "#F59E0B",
-        gravity: "center",
-        y: -20,
-      },
-      // Groom name
-      {
-        overlay: {
-          font_family: "Playfair Display",
-          font_size: 80,
-          font_weight: "bold",
-          text: `${groomName}`,
-        },
-        color: "#FFFFFF",
-        gravity: "center",
-        y: 80,
-      },
-      // Date
-      {
-        overlay: {
-          font_family: "Lato",
-          font_size: 40,
-          text: formattedDate,
-        },
-        color: "#FCD34D",
-        gravity: "center",
-        y: 200,
-      },
-      // Place (if not too long)
-      {
-        overlay: {
-          font_family: "Lato",
-          font_size: 30,
-          text: place.length > 50 ? place.substring(0, 47) + "..." : place,
-        },
-        color: "#E5E7EB",
-        gravity: "center",
-        y: 260,
-      },
-    ],
-  });
+  // Escape text for XML/SVG
+  const safeBrideName = escapeXml(brideName);
+  const safeGroomName = escapeXml(groomName);
+  const safeDate = escapeXml(formattedDate);
+  const truncatedPlace = place.length > 40 ? place.substring(0, 37) + "..." : place;
+  const safePlace = escapeXml(truncatedPlace);
+  
+  // Create SVG with wedding info text
+  const svgBackground = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+      <defs>
+        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
+          <stop offset="50%" style="stop-color:#16213e;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#0f3460;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grad)"/>
+      <circle cx="960" cy="540" r="400" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.3"/>
+      <circle cx="960" cy="540" r="350" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.2"/>
+      
+      <!-- Decorative line top -->
+      <line x1="660" y1="300" x2="1260" y2="300" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+      
+      <!-- Bride Name -->
+      <text x="960" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="bold" fill="#FFFFFF">${safeBrideName}</text>
+      
+      <!-- Ampersand with hearts -->
+      <text x="960" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="60" font-style="italic" fill="#F59E0B">&#x2665;</text>
+      
+      <!-- Groom Name -->
+      <text x="960" y="600" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="bold" fill="#FFFFFF">${safeGroomName}</text>
+      
+      <!-- Decorative line middle -->
+      <line x1="760" y1="660" x2="1160" y2="660" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+      
+      <!-- Date -->
+      <text x="960" y="730" text-anchor="middle" font-family="Arial, sans-serif" font-size="45" fill="#FCD34D">${safeDate}</text>
+      
+      <!-- Place -->
+      <text x="960" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#D1D5DB">${safePlace}</text>
+      
+      <!-- Decorative line bottom -->
+      <line x1="660" y1="840" x2="1260" y2="840" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+    </svg>
+  `.trim();
 
-  // Since we can't directly upload a generated URL, we'll use a different approach
-  // Upload a generated image using Cloudinary's upload with transformations
-  
+  const svgDataUrl = "data:image/svg+xml;base64," + Buffer.from(svgBackground).toString("base64");
+
   try {
-    // First, check if there's a base wedding background, if not use a gradient
-    const result = await cloudinary.uploader.upload(
-      `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/v1/wedding-app/wedding-bg.jpg`,
-      {
-        public_id: publicId,
-        transformation: [
-          { width: 1920, height: 1080, crop: "fill" },
-          { effect: "colorize:80", color: "#1a1a2e" },
-          {
-            overlay: {
-              font_family: "Playfair Display",
-              font_size: 90,
-              font_weight: "bold",
-              text: brideName,
-            },
-            color: "#FFFFFF",
-            gravity: "center",
-            y: -150,
-          },
-          {
-            overlay: {
-              font_family: "Sacramento",
-              font_size: 70,
-              text: "&",
-            },
-            color: "#F59E0B",
-            gravity: "center",
-            y: -30,
-          },
-          {
-            overlay: {
-              font_family: "Playfair Display",
-              font_size: 90,
-              font_weight: "bold",
-              text: groomName,
-            },
-            color: "#FFFFFF",
-            gravity: "center",
-            y: 90,
-          },
-          {
-            overlay: {
-              font_family: "Lato",
-              font_size: 45,
-              text: formattedDate,
-            },
-            color: "#FCD34D",
-            gravity: "center",
-            y: 230,
-          },
-          {
-            overlay: {
-              font_family: "Lato",
-              font_size: 35,
-              text: place.length > 40 ? place.substring(0, 37) + "..." : place,
-            },
-            color: "#D1D5DB",
-            gravity: "center",
-            y: 300,
-          },
-        ],
-        folder: "wedding-info-images",
-      }
-    );
-
-    return {
-      url: result.secure_url,
-      publicId: result.public_id,
-    };
-  } catch (error) {
-    // If the base image doesn't exist, create one with a solid color background
-    console.log("Creating image with solid background...");
-    
-    // Use a data URL for a gradient background
-    const gradientDataUrl = "data:image/svg+xml;base64," + Buffer.from(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
-        <defs>
-          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
-            <stop offset="50%" style="stop-color:#16213e;stop-opacity:1" />
-            <stop offset="100%" style="stop-color:#0f3460;stop-opacity:1" />
-          </linearGradient>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#grad)"/>
-        <circle cx="960" cy="540" r="400" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.3"/>
-        <circle cx="960" cy="540" r="350" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.2"/>
-      </svg>
-    `).toString("base64");
-
-    const result = await cloudinary.uploader.upload(gradientDataUrl, {
+    const result = await cloudinary.uploader.upload(svgDataUrl, {
       public_id: publicId,
+      format: "png",
       transformation: [
-        { width: 1920, height: 1080 },
-        {
-          overlay: {
-            font_family: "Playfair Display",
-            font_size: 90,
-            font_weight: "bold",
-            text: brideName,
-          },
-          color: "#FFFFFF",
-          gravity: "center",
-          y: -150,
-        },
-        {
-          overlay: {
-            font_family: "Sacramento",
-            font_size: 70,
-            text: "&",
-          },
-          color: "#F59E0B",
-          gravity: "center",
-          y: -30,
-        },
-        {
-          overlay: {
-            font_family: "Playfair Display",
-            font_size: 90,
-            font_weight: "bold",
-            text: groomName,
-          },
-          color: "#FFFFFF",
-          gravity: "center",
-          y: 90,
-        },
-        {
-          overlay: {
-            font_family: "Lato",
-            font_size: 45,
-            text: formattedDate,
-          },
-          color: "#FCD34D",
-          gravity: "center",
-          y: 230,
-        },
-        {
-          overlay: {
-            font_family: "Lato",
-            font_size: 35,
-            text: place.length > 40 ? place.substring(0, 37) + "..." : place,
-          },
-          color: "#D1D5DB",
-          gravity: "center",
-          y: 300,
-        },
+        { width: 1920, height: 1080 }
       ],
-      folder: "wedding-info-images",
     });
 
     return {
       url: result.secure_url,
       publicId: result.public_id,
     };
+  } catch (error) {
+    console.error("Error uploading to Cloudinary:", error);
+    throw error;
   }
 }
 

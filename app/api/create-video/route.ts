@@ -1,14 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../lib/mongodb";
 import User from "../../../models/User";
+import Marriage from "../../../models/Marriage";
 import { localTemplates } from "../../../public/json/templates";
 import VideoRender from "../../../models/VideoRenderer";
+
+// Helper function to get transition based on animation type
+function getTransition(animation: string): { in: string; out: string } | undefined {
+  switch (animation) {
+    case "fade":
+      return { in: "fade", out: "fade" };
+    case "slide":
+      return { in: "slideLeft", out: "slideRight" };
+    case "none":
+      return undefined;
+    default:
+      return { in: "fade", out: "fade" };
+  }
+}
+
+// Helper function to get effect based on animation type
+function getEffect(animation: string): string | undefined {
+  switch (animation) {
+    case "fade":
+      return "zoomIn";
+    case "slide":
+      return "slideRight";
+    case "none":
+      return undefined;
+    default:
+      return "zoomIn";
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
     await connectMongoDB();
 
-    const { files, templateId, userId, ratio, musicUrl, musicTrimStart, musicTrimEnd, customTitle, customQuote, customQuoteAuthor } = await req.json();
+    const { files, templateId, userId, ratio, animation, musicUrl, musicTrimStart, musicTrimEnd, customTitle, customQuote, customQuoteAuthor } = await req.json();
 
     if (!userId) {
       return NextResponse.json(
@@ -24,6 +53,10 @@ export async function POST(req: NextRequest) {
         { status: 404 }
       );
     }
+
+    // Fetch marriage info for wedding image
+    const marriage = await Marriage.findOne({ userId: user._id });
+    const weddingImageUrl = marriage?.weddingImageUrl || null;
 
     if (!templateId) {
       return NextResponse.json(
@@ -48,12 +81,18 @@ export async function POST(req: NextRequest) {
     }
 
     console.log("Received files:", JSON.stringify(files, null, 2));
+    console.log("Animation type:", animation);
+    console.log("Wedding image URL:", weddingImageUrl);
 
     const domain = process.env.NEXT_PUBLIC_BASE_URL;
     const payload = JSON.parse(JSON.stringify(template.data));
     payload.timeline.tracks = [];
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
+    
+    // Get transition and effect based on animation selection
+    const selectedTransition = getTransition(animation || "fade");
+    const selectedEffect = getEffect(animation || "fade");
 
     // Normalize files - support both old format (string URLs) and new format (objects)
     const normalizedFiles = files.map((f: any) => {
@@ -71,49 +110,115 @@ export async function POST(req: NextRequest) {
 
     console.log("Normalized files:", JSON.stringify(normalizedFiles, null, 2));
 
+    // Calculate clip durations
+    const introOutroDuration = 4; // Duration for intro/outro wedding image
+    const clipDuration = 3; // Duration for each media clip
+    const videoDuration = 5; // Duration for video clips
+
+    // Build all clips array
+    const allClips: any[] = [];
+    let currentStart = 0;
+
+    // Add intro clip with wedding image if available
+    if (weddingImageUrl) {
+      const introClip: any = {
+        asset: {
+          type: "image",
+          src: weddingImageUrl,
+        },
+        start: currentStart,
+        length: introOutroDuration,
+        fit: "contain",
+        position: "center",
+        scale: 1,
+      };
+      
+      if (selectedTransition) {
+        introClip.transition = selectedTransition;
+      }
+      if (selectedEffect) {
+        introClip.effect = selectedEffect;
+      }
+      
+      allClips.push(introClip);
+      currentStart += introOutroDuration;
+    }
+
     // Add media clips
-    const clips = normalizedFiles
+    const mediaClips = normalizedFiles
       .filter((f: any) => f?.mediaPath) // ensure mediaPath exists
-      .map((fileObj: any, index: number) => {
+      .map((fileObj: any) => {
         const { mediaPath, mediaType } = fileObj;
+        const duration = mediaType === "video" ? videoDuration : clipDuration;
 
-        const templateClip = template.data.timeline.tracks.find((t: any) =>
-          t.clips.some((clip: any) => clip.asset.type === mediaType)
-        )?.clips[0] || {
-          length: mediaType === "image" ? 3 : 5,
-          transition: { in: "fade", out: "fade" },
-          effect: "zoomIn",
-        };
-
-        return {
+        const clip: any = {
           asset: {
             type: mediaType,
             src: mediaPath.startsWith("http")
               ? mediaPath
               : `${domain}${mediaPath}`,
           },
-          start: index * (templateClip.length || (mediaType === "image" ? 3 : 5)),
-          length: templateClip.length || (mediaType === "image" ? 3 : 5),
-          transition: templateClip.transition || { in: "fade", out: "fade" },
-          effect: templateClip.effect || "zoomIn",
-          fit: templateClip.fit || "cover",
-          position: templateClip.position || "center",
-          scale: templateClip.scale || 1,
+          start: currentStart,
+          length: duration,
+          fit: "cover",
+          position: "center",
+          scale: 1,
         };
+        
+        if (selectedTransition) {
+          clip.transition = selectedTransition;
+        }
+        if (selectedEffect) {
+          clip.effect = selectedEffect;
+        }
+
+        currentStart += duration;
+        return clip;
       });
 
-    console.log("Generated clips:", clips.length);
+    allClips.push(...mediaClips);
 
-    if (clips.length === 0) {
+    // Add outro clip with wedding image if available
+    if (weddingImageUrl) {
+      const outroClip: any = {
+        asset: {
+          type: "image",
+          src: weddingImageUrl,
+        },
+        start: currentStart,
+        length: introOutroDuration,
+        fit: "contain",
+        position: "center",
+        scale: 1,
+      };
+      
+      if (selectedTransition) {
+        outroClip.transition = selectedTransition;
+      }
+      if (selectedEffect) {
+        outroClip.effect = selectedEffect;
+      }
+      
+      allClips.push(outroClip);
+      currentStart += introOutroDuration;
+    }
+
+    console.log("Generated clips:", allClips.length);
+
+    if (allClips.length === 0) {
       return NextResponse.json(
         { success: false, message: "No valid media files to process" },
         { status: 400 }
       );
     }
 
-    payload.timeline.tracks.push({ clips });
+    payload.timeline.tracks.push({ clips: allClips });
+    
+    // Store total video duration for audio calculations
+    const totalVideoDuration = currentStart;
 
     // Title track - handle both textOverlay (single title) and quote (title + author)
+    // Note: Title tracks are currently disabled as we removed the title feature from templates
     const titleTrackTemplate = template.data.timeline.tracks.find((t: any) =>
       t.clips.some((clip: any) => clip.asset.type === "title")
     );
@@ -121,30 +226,8 @@ export async function POST(req: NextRequest) {
     if (titleTrackTemplate) {
       const clipTemplate = titleTrackTemplate.clips[0];
       
-      // For textOverlay template, use customTitle if provided
-      if (templateId === "textOverlay" && customTitle) {
-        payload.timeline.tracks.push({
-          clips: [
-            {
-              asset: {
-                type: "title",
-                text: customTitle,
-                style: clipTemplate.asset.style,
-                size: clipTemplate.asset.size,
-                color: clipTemplate.asset.color,
-              },
-              start: 0,
-              length: files.length * (clipTemplate.length || 3),
-              transition: clipTemplate.transition || { in: "fade", out: "fade" },
-              position: clipTemplate.position || "center",
-              effect: clipTemplate.effect || "zoomIn",
-              scale: clipTemplate.scale || 1,
-            },
-          ],
-        });
-      }
       // For quote template, use customQuote and customQuoteAuthor
-      else if (templateId === "quote" && customQuote) {
+      if (templateId === "quote" && customQuote) {
         const quoteClips: any[] = [];
         
         // Main quote text
@@ -157,10 +240,10 @@ export async function POST(req: NextRequest) {
             color: clipTemplate.asset.color,
           },
           start: 0,
-          length: files.length * (clipTemplate.length || 3),
-          transition: clipTemplate.transition || { in: "fade", out: "fade" },
+          length: totalVideoDuration,
+          transition: selectedTransition || { in: "fade", out: "fade" },
           position: clipTemplate.position || "center",
-          effect: clipTemplate.effect || "zoomIn",
+          effect: selectedEffect || "zoomIn",
           scale: clipTemplate.scale || 1,
         });
 
@@ -177,7 +260,7 @@ export async function POST(req: NextRequest) {
             },
             start: authorClipTemplate.start || 3,
             length: authorClipTemplate.length || 2,
-            transition: authorClipTemplate.transition || { in: "fade", out: "fade" },
+            transition: { in: "fade", out: "fade" },
             position: authorClipTemplate.position || "bottomRight",
           });
         } else if (customQuoteAuthor) {
@@ -201,33 +284,10 @@ export async function POST(req: NextRequest) {
           clips: quoteClips,
         });
       }
-      // Default: use template's hardcoded text
-      else {
-        payload.timeline.tracks.push({
-          clips: [
-            {
-              asset: {
-                type: "title",
-                text: clipTemplate.asset.text,
-                style: clipTemplate.asset.style,
-                size: clipTemplate.asset.size,
-                color: clipTemplate.asset.color,
-              },
-              start: 0,
-              length: files.length * (clipTemplate.length || 3),
-              transition: clipTemplate.transition || { in: "fade", out: "fade" },
-              position: clipTemplate.position || "center",
-              effect: clipTemplate.effect || "zoomIn",
-              scale: clipTemplate.scale || 1,
-            },
-          ],
-        });
-      }
     }
 
     // Add background music if provided
     if (musicUrl) {
-      const videoLength = files.length * 3; // Total video duration
       const trimDuration = musicTrimEnd && musicTrimStart !== undefined 
         ? musicTrimEnd - musicTrimStart 
         : null;
@@ -239,13 +299,13 @@ export async function POST(req: NextRequest) {
           volume: 0.5, // 50% volume so it doesn't overpower
         },
         start: 0,
-        length: trimDuration || videoLength,
+        length: trimDuration || totalVideoDuration,
       };
 
       // Add trim parameters if provided
       if (musicTrimStart !== undefined && musicTrimEnd) {
         audioClip.asset.trim = musicTrimStart; // Start position in the audio file
-        audioClip.length = Math.min(trimDuration || videoLength, videoLength); // Don't exceed video length
+        audioClip.length = Math.min(trimDuration || totalVideoDuration, totalVideoDuration); // Don't exceed video length
       }
 
       payload.timeline.tracks.push({
