@@ -12,7 +12,7 @@ export const localTemplates: Template[] = [
   {
     id: "slideshow",
     name: "Basic",
-    description: "A dynamic image slideshow with zoom and fade transitions.",
+    description: "Dynamische Bilder-Slideshow mit wählbaren Animationen. Nur Bilder erlaubt.",
     img: "/templates/template1.jpg",
     price: 69,
     previewVideoUrl: "/vidoes/Basic.mp4",
@@ -28,8 +28,6 @@ export const localTemplates: Template[] = [
                 },
                 start: 0,
                 length: 3,
-                transition: { in: "fade", out: "fade" },
-                effect: "zoomIn",
                 position: "center",
                 scale: 1,
               },
@@ -45,7 +43,7 @@ export const localTemplates: Template[] = [
     name: "Classic",
     price: 99,
     description:
-      "Promo-style template with sliding images and smooth transitions.",
+      "Promo-Style Template mit wählbaren Animationen und modernem Look. Nur Videos erlaubt.",
     img: "/templates/template2.jpg",
     previewVideoUrl: "/vidoes/Classic.mp4",
     data: {
@@ -60,8 +58,6 @@ export const localTemplates: Template[] = [
                 },
                 start: 0,
                 length: 4,
-                transition: { in: "slideLeft", out: "slideRight" },
-                effect: "slideRight",
                 position: "center",
                 scale: 1,
               },
@@ -75,7 +71,7 @@ export const localTemplates: Template[] = [
   {
     id: "textOverlay",
     name: "Premium",
-    description: "Image slideshow with an animated text title overlay.",
+    description: "Professionelle Slideshow mit wählbaren Animationen. Bilder & Videos erlaubt.",
     img: "/templates/template3.jpg",
     price: 129,
     previewVideoUrl: "/vidoes/Premium.mp4",
@@ -87,16 +83,10 @@ export const localTemplates: Template[] = [
             clips: [
               {
                 asset: {
-                  type: "title",
-                  text: "Your Title Here",
-                  style: "minimal",
-                  size: "large",
-                  color: "#ffffff",
+                  type: "image",
                 },
                 start: 0,
-                length: 5,
-                transition: { in: "fade", out: "fade" },
-                effect: "zoomIn",
+                length: 4,
                 position: "center",
                 scale: 1,
               },

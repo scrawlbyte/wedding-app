@@ -34,12 +34,12 @@ function AlbumPageContent() {
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
+  const [selectedAnimation, setSelectedAnimation] = useState<"fade" | "slide" | "none">("fade");
   const [renderingProgress, setRenderingProgress] = useState<string>("");
   const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
   const [showMusicPicker, setShowMusicPicker] = useState(false);
   const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
   const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
-  const [customTitle, setCustomTitle] = useState<string>(""); // For Premium (textOverlay) template
   const [customQuote, setCustomQuote] = useState<string>(""); // For Deluxe (quote) template
   const [customQuoteAuthor, setCustomQuoteAuthor] = useState<string>(""); // For Deluxe (quote) template author
   const [notification, setNotification] = useState<{
@@ -110,9 +110,6 @@ function AlbumPageContent() {
 
   // Reset custom inputs when template changes
   useEffect(() => {
-    if (selectedTemplateId !== "textOverlay") {
-      setCustomTitle("");
-    }
     if (selectedTemplateId !== "quote") {
       setCustomQuote("");
       setCustomQuoteAuthor("");
@@ -523,11 +520,6 @@ function AlbumPageContent() {
     }
 
     // Validate custom inputs for specific templates
-    if (selectedTemplateId === "textOverlay" && !customTitle.trim()) {
-      showNotification("error", "Bitte geben Sie einen Titel ein");
-      return;
-    }
-
     if (selectedTemplateId === "quote" && !customQuote.trim()) {
       showNotification("error", "Bitte geben Sie ein Zitat ein");
       return;
@@ -559,11 +551,11 @@ function AlbumPageContent() {
           files,
           templateId: selectedTemplateId,
           ratio: aspectRatio,
+          animation: selectedAnimation,
           userId,
           musicUrl: selectedMusic?.audio || selectedMusic?.audiodownload || null,
           musicTrimStart: musicTrimStart,
           musicTrimEnd: musicTrimEnd,
-          customTitle: selectedTemplateId === "textOverlay" ? customTitle : null,
           customQuote: selectedTemplateId === "quote" ? customQuote : null,
           customQuoteAuthor: selectedTemplateId === "quote" ? customQuoteAuthor : null,
         }),
@@ -1171,30 +1163,6 @@ function AlbumPageContent() {
                 </select>
               </div>
 
-              {/* Custom Title Input for Premium (textOverlay) Template */}
-              {selectedTemplateId === "textOverlay" && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-6"
-                >
-                  <label className="block text-white font-semibold mb-2">
-                    Titel eingeben <span className="text-amber-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={customTitle}
-                    onChange={(e) => setCustomTitle(e.target.value)}
-                    placeholder="z.B. Unsere Hochzeit 2025"
-                    maxLength={100}
-                    className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-                  <p className="text-white/60 text-xs mt-1">
-                    {customTitle.length}/100 Zeichen
-                  </p>
-                </motion.div>
-              )}
-
               {/* Custom Quote Input for Deluxe (quote) Template */}
               {selectedTemplateId === "quote" && (
                 <motion.div
@@ -1259,6 +1227,40 @@ function AlbumPageContent() {
                     </motion.button>
                   ))}
                 </div>
+              </div>
+
+              {/* Animation Selection */}
+              <div className="mb-6">
+                <label className="block text-white font-semibold mb-2">
+                  Übergangsanimation
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { id: "fade", label: "Einblenden", icon: "✨" },
+                    { id: "slide", label: "Schieben", icon: "➡️" },
+                    { id: "none", label: "Keine", icon: "⚡" },
+                  ].map((animation) => (
+                    <motion.button
+                      key={animation.id}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "none")}
+                      className={`px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md flex items-center gap-2 ${
+                        selectedAnimation === animation.id
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
+                          : "bg-white/20 text-white/70 hover:bg-white/30"
+                      }`}
+                    >
+                      <span>{animation.icon}</span>
+                      <span>{animation.label}</span>
+                    </motion.button>
+                  ))}
+                </div>
+                <p className="text-white/60 text-xs mt-2">
+                  {selectedAnimation === "fade" && "Sanfter Übergang mit Ein- und Ausblendeffekt"}
+                  {selectedAnimation === "slide" && "Dynamischer Übergang mit Schiebebewegung"}
+                  {selectedAnimation === "none" && "Direkter Übergang ohne Animation"}
+                </p>
               </div>
 
               {/* Music Selection */}

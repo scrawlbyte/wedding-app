@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import { withLayout } from "../../components/withLayout";
-import { motion } from "framer-motion";
-import { HiCalendar, HiMapPin, HiUser, HiHeart } from "react-icons/hi2";
+import { motion, AnimatePresence } from "framer-motion";
+import { HiCalendar, HiMapPin, HiUser, HiHeart, HiPhoto, HiEye, HiArrowPath, HiXMark } from "react-icons/hi2";
 import Image from "next/image";
 
 function MarriageInfo() {
@@ -18,10 +18,13 @@ function MarriageInfo() {
     place: "",
     brideName: "",
     groomName: "",
+    weddingImageUrl: "",
   });
 
   const [exists, setExists] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const [showImagePreview, setShowImagePreview] = useState(false);
 
   useEffect(() => {
     if (status === "authenticated" && session) {
@@ -89,6 +92,7 @@ function MarriageInfo() {
           place: "",
           brideName: "",
           groomName: "",
+          weddingImageUrl: "",
         });
         setExists(false);
       } else {
@@ -96,6 +100,31 @@ function MarriageInfo() {
       }
     } catch (err: any) {
       setErrorMessage(err.response?.data?.message || "Fehler beim Löschen.");
+    }
+  };
+
+  const handleGenerateImage = async () => {
+    setGeneratingImage(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const res = await axios.post("/api/user/marriage/generate-image");
+      if (res.data.success) {
+        setMarriageData((prev) => ({
+          ...prev,
+          weddingImageUrl: res.data.data.weddingImageUrl,
+        }));
+        setSuccessMessage("Hochzeitsbild wurde erfolgreich erstellt!");
+      } else {
+        setErrorMessage(res.data.message);
+      }
+    } catch (err: any) {
+      setErrorMessage(
+        err.response?.data?.message || "Fehler beim Erstellen des Bildes."
+      );
+    } finally {
+      setGeneratingImage(false);
     }
   };
 
@@ -329,9 +358,148 @@ function MarriageInfo() {
                 )}
               </motion.div>
             </form>
+
+            {/* Wedding Image Section */}
+            {exists && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.1, duration: 0.5 }}
+                className="mt-8 pt-8 border-t border-amber-200"
+              >
+                <div className="text-center mb-4">
+                  <h3 className="font-poiret text-xl font-bold text-amber-800 mb-2">
+                    Hochzeitsbild für Videos
+                  </h3>
+                  <p className="text-amber-600 text-sm">
+                    Dieses Bild wird am Anfang und Ende Ihrer Videos angezeigt
+                  </p>
+                </div>
+
+                {marriageData.weddingImageUrl ? (
+                  <div className="space-y-4">
+                    {/* Image Preview Thumbnail */}
+                    <motion.div
+                      whileHover={{ scale: 1.02 }}
+                      className="relative w-full aspect-video rounded-xl overflow-hidden shadow-lg cursor-pointer group"
+                      onClick={() => setShowImagePreview(true)}
+                    >
+                      <Image
+                        src={marriageData.weddingImageUrl}
+                        alt="Wedding Info Image"
+                        fill
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
+                        <HiEye className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      </div>
+                    </motion.div>
+
+                    {/* Action Buttons */}
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                      <motion.button
+                        type="button"
+                        onClick={() => setShowImagePreview(true)}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-300"
+                      >
+                        <HiEye className="w-5 h-5" />
+                        Vorschau anzeigen
+                      </motion.button>
+
+                      <motion.button
+                        type="button"
+                        onClick={handleGenerateImage}
+                        disabled={generatingImage}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <HiArrowPath className={`w-5 h-5 ${generatingImage ? "animate-spin" : ""}`} />
+                        {generatingImage ? "Wird erstellt..." : "Neu erstellen"}
+                      </motion.button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center">
+                    <div className="w-full aspect-video rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 flex flex-col items-center justify-center mb-4 border-2 border-dashed border-amber-300">
+                      <HiPhoto className="w-16 h-16 text-amber-400 mb-3" />
+                      <p className="text-amber-600 text-sm">
+                        Noch kein Hochzeitsbild erstellt
+                      </p>
+                    </div>
+
+                    <motion.button
+                      type="button"
+                      onClick={handleGenerateImage}
+                      disabled={generatingImage}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="flex items-center justify-center gap-2 mx-auto px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl shadow-lg hover:from-purple-600 hover:to-pink-600 transition-all duration-300 font-poiret text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <HiPhoto className={`w-6 h-6 ${generatingImage ? "animate-pulse" : ""}`} />
+                      {generatingImage ? "Bild wird erstellt..." : "Hochzeitsbild erstellen"}
+                    </motion.button>
+                  </div>
+                )}
+              </motion.div>
+            )}
           </motion.div>
         </motion.div>
       </div>
+
+      {/* Image Preview Modal */}
+      <AnimatePresence>
+        {showImagePreview && marriageData.weddingImageUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
+            onClick={() => setShowImagePreview(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="relative w-full max-w-5xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Close Button */}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setShowImagePreview(false)}
+                className="absolute -top-12 right-0 p-2 text-white hover:text-amber-400 transition-colors"
+              >
+                <HiXMark className="w-8 h-8" />
+              </motion.button>
+
+              {/* Image */}
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-2xl">
+                <Image
+                  src={marriageData.weddingImageUrl}
+                  alt="Wedding Info Image Preview"
+                  fill
+                  className="object-contain bg-black"
+                  priority
+                />
+              </div>
+
+              {/* Info Text */}
+              <div className="text-center mt-4">
+                <p className="text-white/80 text-sm">
+                  Dieses Bild wird am Anfang und Ende Ihrer Videos angezeigt
+                </p>
+                <p className="text-amber-400 text-xs mt-1">
+                  Klicken Sie außerhalb des Bildes oder auf X, um zu schließen
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

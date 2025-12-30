@@ -24,6 +24,14 @@ const marriageSchema = new Schema(
       type: String,
       required: true,
     },
+    weddingImageUrl: {
+      type: String,
+      default: null,
+    },
+    weddingImagePublicId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );

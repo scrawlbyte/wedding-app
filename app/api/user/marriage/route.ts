@@ -4,6 +4,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import Marriage from "../../../../models/Marriage";
+import cloudinary from "../../../../lib/cloudinary";
+
+// Delete wedding image from Cloudinary
+async function deleteWeddingImage(publicId: string): Promise<void> {
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error("Error deleting wedding image:", error);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -81,9 +91,25 @@ export async function PUT(req: NextRequest) {
         { status: 404 }
       );
 
+    // First find the existing marriage to get old image public ID
+    const existingMarriage = await Marriage.findOne({ userId: user._id });
+    
+    // Delete old wedding image if exists (since info is changing)
+    if (existingMarriage?.weddingImagePublicId) {
+      await deleteWeddingImage(existingMarriage.weddingImagePublicId);
+    }
+
+    // Update marriage info and clear the image fields (user needs to regenerate)
     const updated = await Marriage.findOneAndUpdate(
       { userId: user._id },
-      { date, place, brideName, groomName },
+      { 
+        date, 
+        place, 
+        brideName, 
+        groomName,
+        weddingImageUrl: null,
+        weddingImagePublicId: null,
+      },
       { new: true, runValidators: true }
     );
 
@@ -95,7 +121,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Marriage info updated",
+      message: "Marriage info updated. Please regenerate the wedding image.",
       data: updated,
     });
   } catch (err: any) {
@@ -123,13 +149,22 @@ export async function DELETE(req: NextRequest) {
         { status: 404 }
       );
 
-    const deleted = await Marriage.findOneAndDelete({ userId: user._id });
-
-    if (!deleted)
+    // First find the marriage to get the image public ID
+    const marriage = await Marriage.findOne({ userId: user._id });
+    
+    if (!marriage)
       return NextResponse.json(
         { success: false, message: "No marriage info to delete" },
         { status: 404 }
       );
+
+    // Delete the wedding image from Cloudinary if exists
+    if (marriage.weddingImagePublicId) {
+      await deleteWeddingImage(marriage.weddingImagePublicId);
+    }
+
+    // Now delete the marriage record
+    await Marriage.findOneAndDelete({ userId: user._id });
 
     return NextResponse.json({
       success: true,
