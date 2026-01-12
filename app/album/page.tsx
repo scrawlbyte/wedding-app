@@ -832,12 +832,12 @@ function AlbumPageContent() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-8"
+          className="text-center mb-4 sm:mb-8 px-2"
         >
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-poiret font-bold text-white mb-6 drop-shadow-2xl" style={{ fontFamily: "'Poiret One', cursive" }}>
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-poiret font-bold text-white mb-3 sm:mb-6 drop-shadow-2xl" style={{ fontFamily: "'Poiret One', cursive" }}>
             Euer Hochzeitsalbum
           </h1>
-          <p className="text-lg sm:text-xl lg:text-2xl text-white/90 max-w-4xl mx-auto leading-relaxed drop-shadow-lg mb-8">
+          <p className="text-sm sm:text-lg lg:text-xl text-white/90 max-w-4xl mx-auto leading-relaxed drop-shadow-lg mb-4 sm:mb-8">
             Spart euch den Fotografen – eure Gäste halten die schönsten Momente fest, 
             per QR Code vereint in einer einzigartigen Erinnerung und ein unvergessliches Videoclip
           </p>
@@ -848,23 +848,24 @@ function AlbumPageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="w-full max-w-6xl mb-8"
+              className="w-full max-w-6xl mb-4 sm:mb-8 px-2"
             >
-              <div className="flex flex-wrap gap-3 justify-center">
+              <div className="flex flex-wrap gap-1.5 sm:gap-3 justify-center">
                 {/* All Photos & Videos Tab */}
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setActiveTab("all")}
-                  className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                  className={`px-3 py-1.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-base font-medium sm:font-semibold transition-all duration-300 ${
                     activeTab === "all"
-                      ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                      : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                      ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md sm:shadow-lg"
+                      : "bg-white/15 backdrop-blur-sm text-white/80 hover:bg-white/25 border border-white/20"
                   }`}
                 >
-                  <span>Alle Fotos & Videos</span>
+                  <span className="hidden sm:inline">Alle Fotos & Videos</span>
+                  <span className="sm:hidden">Alle</span>
                   {activeTab === "all" && uploadedMedia.length > 0 && (
-                    <span className="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-sm">
+                    <span className="ml-1 sm:ml-2 bg-white/20 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-sm">
                       {uploadedMedia.length}
                     </span>
                   )}
@@ -877,18 +878,18 @@ function AlbumPageContent() {
                   return (
                     <motion.button
                       key={template.id}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => setActiveTab(template.id)}
-                      className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-md ${
+                      className={`px-3 py-1.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-base font-medium sm:font-semibold transition-all duration-300 ${
                         activeTab === template.id
-                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
-                          : "bg-white/20 backdrop-blur-sm text-white/70 hover:bg-white/30"
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md sm:shadow-lg"
+                          : "bg-white/15 backdrop-blur-sm text-white/80 hover:bg-white/25 border border-white/20"
                       }`}
                     >
                       <span>{template.name}</span>
                       {mediaCount > 0 && (
-                        <span className="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-sm">
+                        <span className="ml-1 sm:ml-2 bg-white/20 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-sm">
                           {mediaCount}
                         </span>
                       )}
@@ -904,18 +905,19 @@ function AlbumPageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-center mb-8 w-full max-w-4xl"
+            className="text-center mb-4 sm:mb-8 w-full max-w-4xl px-2"
           >
             {/* Single Upload Button */}
             <motion.button
               onClick={handleGalleryClick}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-xl px-12 py-5 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-4 mx-auto mb-6"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-sm sm:text-xl px-6 py-3 sm:px-12 sm:py-5 rounded-xl sm:rounded-2xl transition-all duration-300 shadow-lg hover:shadow-2xl flex items-center space-x-2 sm:space-x-4 mx-auto mb-4 sm:mb-6"
             >
-              <HiUpload className="text-2xl group-hover:rotate-12 transition-transform duration-300" />
-              <span>Fotos und Videos hochladen</span>
-              <HiPhotograph className="text-2xl group-hover:scale-110 transition-transform duration-300" />
+              <HiUpload className="text-lg sm:text-2xl group-hover:rotate-12 transition-transform duration-300" />
+              <span className="hidden sm:inline">Fotos und Videos hochladen</span>
+              <span className="sm:hidden">Fotos & Videos hochladen</span>
+              <HiPhotograph className="text-lg sm:text-2xl group-hover:scale-110 transition-transform duration-300" />
             </motion.button>
 
             {/* Selected Files Preview */}
@@ -992,9 +994,9 @@ function AlbumPageContent() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="w-full max-w-6xl mb-12"
+            className="w-full max-w-6xl mb-8 sm:mb-12 px-2"
           >
-            <h2 className="text-2xl font-bold text-white mb-4 text-center">
+            <h2 className="text-lg sm:text-2xl font-bold text-white mb-3 sm:mb-4 text-center">
               {activeTab === "all" 
                 ? `Alle Fotos & Videos (${uploadedMedia.length})`
                 : `${purchasedTemplates.find(t => t.id === activeTab)?.name || "Galerie"} (${uploadedMedia.length})`
@@ -1025,27 +1027,27 @@ function AlbumPageContent() {
             
             {/* Selection Controls */}
             {uploadedMedia.length > 0 && (
-              <div className="flex items-center gap-4 flex-wrap justify-center mb-4">
-                <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
-                  <span className="text-white font-semibold">
-                    {selectedMediaIds.size} von {uploadedMedia.length} Medien ausgewählt
+              <div className="flex items-center gap-2 sm:gap-4 flex-wrap justify-center mb-3 sm:mb-4 px-2">
+                <div className="bg-white/10 backdrop-blur-sm px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/20">
+                  <span className="text-white font-medium sm:font-semibold text-xs sm:text-base">
+                    {selectedMediaIds.size}/{uploadedMedia.length} ausgewählt
                   </span>
                 </div>
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={selectAllMedia}
-                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+                  className="px-2.5 py-1.5 sm:px-4 sm:py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-xs sm:text-sm font-medium"
                 >
-                  Alle auswählen
+                  Alle
                 </motion.button>
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={deselectAllMedia}
-                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-sm font-medium"
+                  className="px-2.5 py-1.5 sm:px-4 sm:py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-colors text-xs sm:text-sm font-medium"
                 >
-                  Alle abwählen
+                  Keine
                 </motion.button>
               </div>
             )}
@@ -1175,11 +1177,11 @@ function AlbumPageContent() {
                   <div className="text-center">
                     <motion.button
                       onClick={() => setShowAllMediaModal(true)}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="bg-white/20 hover:bg-white/30 text-white font-semibold px-6 py-3 rounded-xl backdrop-blur-sm border border-white/30 transition-all"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="bg-white/20 hover:bg-white/30 text-white font-medium sm:font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl backdrop-blur-sm border border-white/30 transition-all text-sm sm:text-base"
                     >
-                      Alle anzeigen ({uploadedMedia.length})
+                      Alle ({uploadedMedia.length})
                     </motion.button>
                   </div>
                 )}
@@ -1199,17 +1201,17 @@ function AlbumPageContent() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
-            className="w-full max-w-4xl mb-12"
+            className="w-full max-w-4xl mb-8 sm:mb-12 px-2"
           >
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-              <h2 className="text-2xl font-bold text-white mb-6 text-center">
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-white/20">
+              <h2 className="text-lg sm:text-2xl font-bold text-white mb-4 sm:mb-6 text-center">
                 Video erstellen
               </h2>
 
               {/* Template Selection */}
-              <div className="mb-6">
+              <div className="mb-4 sm:mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-white font-semibold">
+                  <label className="block text-white font-medium sm:font-semibold text-sm sm:text-base">
                     Template auswählen
                   </label>
                   {selectedTemplateId && (() => {
@@ -1320,18 +1322,18 @@ function AlbumPageContent() {
               )}
 
               {/* Aspect Ratio Selection */}
-              <div className="mb-6">
-                <label className="block text-white font-semibold mb-2">
+              <div className="mb-4 sm:mb-6">
+                <label className="block text-white font-medium sm:font-semibold mb-2 text-sm sm:text-base">
                   Seitenverhältnis
                 </label>
-                <div className="flex space-x-4">
+                <div className="flex space-x-2 sm:space-x-4">
                   {["16:9", "9:16"].map((ratio) => (
                     <motion.button
                       key={ratio}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => setAspectRatio(ratio as "16:9" | "9:16")}
-                      className={`px-6 py-2 rounded-xl font-semibold text-sm shadow-md ${
+                      className={`px-4 py-1.5 sm:px-6 sm:py-2 rounded-lg sm:rounded-xl font-medium sm:font-semibold text-xs sm:text-sm shadow-md ${
                         aspectRatio === ratio
                           ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
                           : "bg-white/20 text-white/70 hover:bg-white/30"
@@ -1344,11 +1346,11 @@ function AlbumPageContent() {
               </div>
 
               {/* Animation Selection */}
-              <div className="mb-6">
-                <label className="block text-white font-semibold mb-2">
+              <div className="mb-4 sm:mb-6">
+                <label className="block text-white font-medium sm:font-semibold mb-2 text-sm sm:text-base">
                   Übergangsanimation
                 </label>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2 sm:gap-3">
                   {[
                     { id: "fade", label: "Einblenden", icon: "✨" },
                     { id: "slide", label: "Schieben", icon: "➡️" },
@@ -1356,21 +1358,21 @@ function AlbumPageContent() {
                   ].map((animation) => (
                     <motion.button
                       key={animation.id}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "none")}
-                      className={`px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md flex items-center gap-2 ${
+                      className={`px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl font-medium sm:font-semibold text-xs sm:text-sm shadow-md flex items-center gap-1 sm:gap-2 ${
                         selectedAnimation === animation.id
                           ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
                           : "bg-white/20 text-white/70 hover:bg-white/30"
                       }`}
                     >
-                      <span>{animation.icon}</span>
+                      <span className="text-sm sm:text-base">{animation.icon}</span>
                       <span>{animation.label}</span>
                     </motion.button>
                   ))}
                 </div>
-                <p className="text-white/60 text-xs mt-2">
+                <p className="text-white/60 text-[10px] sm:text-xs mt-2">
                   {selectedAnimation === "fade" && "Sanfter Übergang mit Ein- und Ausblendeffekt"}
                   {selectedAnimation === "slide" && "Dynamischer Übergang mit Schiebebewegung"}
                   {selectedAnimation === "none" && "Direkter Übergang ohne Animation"}
@@ -1500,19 +1502,22 @@ function AlbumPageContent() {
                 whileTap={{ scale: 0.98 }}
                 onClick={handleCreateVideo}
                 disabled={rendering || selectedMediaIds.size === 0 || !selectedTemplateId}
-                className={`w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl shadow-lg transition-all font-semibold text-lg ${
+                className={`w-full py-3 sm:py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg sm:rounded-xl shadow-lg transition-all font-semibold text-sm sm:text-lg ${
                   rendering || selectedMediaIds.size === 0 || !selectedTemplateId
                     ? "opacity-50 cursor-not-allowed"
                     : "hover:scale-105 hover:shadow-xl"
                 }`}
               >
                 {rendering ? (
-                  <div className="flex items-center justify-center space-x-3">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    <span>Generiere Video...</span>
+                  <div className="flex items-center justify-center space-x-2 sm:space-x-3">
+                    <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-white"></div>
+                    <span>Generiere...</span>
                   </div>
                 ) : (
-                  `Generiere Video (${selectedMediaIds.size} ${selectedMediaIds.size === 1 ? "Medium" : "Medien"})`
+                  <span>
+                    <span className="hidden sm:inline">Generiere Video ({selectedMediaIds.size} {selectedMediaIds.size === 1 ? "Medium" : "Medien"})</span>
+                    <span className="sm:hidden">Video ({selectedMediaIds.size})</span>
+                  </span>
                 )}
               </motion.button>
 
@@ -2128,19 +2133,19 @@ function AlbumPageContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 100 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+              className="fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/95 to-black/80 backdrop-blur-md border-t border-white/20 px-3 pt-2.5 pb-[4.5rem] sm:px-6 sm:pt-4 sm:pb-20"
             >
-              <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+              <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                 {/* Media Counter */}
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
-                    <span className="text-white font-bold text-lg sm:text-xl">{selectedMediaIds.size}</span>
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white font-bold text-sm sm:text-xl">{selectedMediaIds.size}</span>
                   </div>
                   <div className="text-white">
-                    <p className="font-semibold text-sm sm:text-base">
-                      {selectedMediaIds.size} {selectedMediaIds.size === 1 ? "Medium" : "Medien"} ausgewählt
+                    <p className="font-medium sm:font-semibold text-xs sm:text-base">
+                      {selectedMediaIds.size} ausgewählt
                     </p>
-                    <p className="text-white/70 text-xs sm:text-sm">
+                    <p className="text-white/70 text-[10px] sm:text-sm hidden sm:block">
                       Bereit zur Video-Erstellung
                     </p>
                   </div>
@@ -2148,20 +2153,22 @@ function AlbumPageContent() {
 
                 {/* Generate Video Button */}
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={handleCreateVideo}
                   disabled={rendering || !selectedTemplateId}
-                  className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-amber-400 disabled:to-orange-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+                  className="flex items-center space-x-1.5 sm:space-x-2 px-3 py-2 sm:px-6 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-amber-400 disabled:to-orange-400 text-white font-medium sm:font-semibold rounded-lg sm:rounded-xl shadow-lg transition-all duration-200 text-xs sm:text-base"
                 >
                   {rendering ? (
                     <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-2 border-white border-t-transparent"></div>
+                      <span className="sm:hidden">...</span>
                       <span className="hidden sm:inline">Generiere...</span>
                     </>
                   ) : (
                     <>
-                      <HiSparkles className="text-xl" />
+                      <HiSparkles className="text-base sm:text-xl" />
+                      <span className="sm:hidden">Video</span>
                       <span className="hidden sm:inline">Video erstellen</span>
                     </>
                   )}
@@ -2179,19 +2186,19 @@ function AlbumPageContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 100 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+              className="fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/95 to-black/80 backdrop-blur-md border-t border-white/20 px-3 pt-2.5 pb-[4.5rem] sm:px-6 sm:pt-4 sm:pb-20"
             >
-              <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+              <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                 {/* File Counter */}
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg">
-                    <span className="text-white font-bold text-lg sm:text-xl">{selectedFiles.length}</span>
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white font-bold text-sm sm:text-xl">{selectedFiles.length}</span>
                   </div>
                   <div className="text-white">
-                    <p className="font-semibold text-sm sm:text-base">
-                      {selectedFiles.length} {selectedFiles.length === 1 ? "Datei" : "Dateien"} ausgewählt
+                    <p className="font-medium sm:font-semibold text-xs sm:text-base">
+                      {selectedFiles.length} {selectedFiles.length === 1 ? "Datei" : "Dateien"}
                     </p>
-                    <p className="text-white/70 text-xs sm:text-sm">
+                    <p className="text-white/70 text-[10px] sm:text-sm hidden sm:block">
                       Bereit zum Hochladen
                     </p>
                   </div>
@@ -2199,20 +2206,22 @@ function AlbumPageContent() {
 
                 {/* Upload Button */}
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={handleUpload}
                   disabled={isUploading}
-                  className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 disabled:from-blue-400 disabled:to-indigo-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+                  className="flex items-center space-x-1.5 sm:space-x-2 px-3 py-2 sm:px-6 sm:py-3 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium sm:font-semibold rounded-lg sm:rounded-xl shadow-lg transition-all duration-200 text-xs sm:text-base"
                 >
                   {isUploading ? (
                     <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-2 border-white border-t-transparent"></div>
+                      <span className="sm:hidden">...</span>
                       <span className="hidden sm:inline">Lädt...</span>
                     </>
                   ) : (
                     <>
-                      <HiUpload className="text-xl" />
+                      <HiUpload className="text-base sm:text-xl" />
+                      <span className="sm:hidden">Upload</span>
                       <span className="hidden sm:inline">Hochladen</span>
                     </>
                   )}
