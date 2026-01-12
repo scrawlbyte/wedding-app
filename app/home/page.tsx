@@ -12,6 +12,7 @@ function HomePage() {
     router.push("/wedding-info");
   };
 
+  const [loading, setLoading] = useState(true); // Don't show warning until we check
   const [exists, setExists] = useState(false); // to track if marriage info exists
   const [marriageData, setMarriageData] = useState({
     date: "",
@@ -19,17 +20,25 @@ function HomePage() {
     brideName: "",
     groomName: "",
   });
+  
   const fetchMarriageData = async () => {
     try {
+      setLoading(true);
       const res = await axios.get("/api/user/marriage");
-      if (res.data.success) {
-        setMarriageData(res.data.data);
-        setExists(true);
-      }
-    } catch (err: any) {
-      if (err?.response?.status === 404) {
+      if (res.data.success && res.data.data) {
+        // Check if we actually have meaningful data (at least bride or groom name)
+        const data = res.data.data;
+        const hasData = data.brideName || data.groomName || data.date || data.place;
+        setMarriageData(data);
+        setExists(hasData);
+      } else {
         setExists(false);
       }
+    } catch (err: any) {
+      // 404 means no marriage info exists yet
+      setExists(false);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,7 +74,8 @@ function HomePage() {
         }}
       />
 
-      {!exists && (
+      {/* Only show warning after loading is complete AND no marriage info exists */}
+      {!loading && !exists && (
         <div className="w-full absolute z-20 top-8 sm:top-16 text-center px-4">
           <div className="bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-sm border border-amber-200 rounded-xl p-4 mx-auto max-w-sm shadow-lg">
             {/* Icon */}

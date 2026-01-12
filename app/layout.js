@@ -9,8 +9,9 @@ const poiretOne = Poiret_One({
   variable: "--font-poiret",
 });
 export const metadata = {
-  title: "Wedding App",
-  description: "Wedding App",
+  title: "Your Wedding Film",
+  description: "Your Wedding Film",
+  // Icons are auto-detected from app/icon.png and app/apple-icon.png
 };
 
 export default function RootLayout({ children }) {
