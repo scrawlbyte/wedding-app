@@ -2133,7 +2133,7 @@ function AlbumPageContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 100 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed bottom-[3.5rem] sm:bottom-[4.5rem] left-0 right-0 z-40 bg-gradient-to-t from-white via-white to-white/95 backdrop-blur-md border-t border-gray-200 shadow-lg px-3 py-3 sm:px-6 sm:py-4 mx-0 sm:mx-4 sm:rounded-t-2xl"
+              className="fixed bottom-[3rem] sm:bottom-[5.5rem] left-0 right-0 z-40 bg-gradient-to-t from-white via-white to-white/95 backdrop-blur-md border-t border-gray-200 shadow-lg px-3 py-3 sm:px-6 sm:py-4 mx-0 sm:mx-4 sm:rounded-2xl"
             >
               <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                 {/* Media Counter */}
@@ -2186,7 +2186,7 @@ function AlbumPageContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 100 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed bottom-[3.5rem] sm:bottom-[4.5rem] left-0 right-0 z-40 bg-gradient-to-t from-white via-white to-white/95 backdrop-blur-md border-t border-gray-200 shadow-lg px-3 py-3 sm:px-6 sm:py-4 mx-0 sm:mx-4 sm:rounded-t-2xl"
+              className="fixed bottom-[3rem] sm:bottom-[5.5rem] left-0 right-0 z-40 bg-gradient-to-t from-white via-white to-white/95 backdrop-blur-md border-t border-gray-200 shadow-lg px-3 py-3 sm:px-6 sm:py-4 mx-0 sm:mx-4 sm:rounded-2xl"
             >
               <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                 {/* File Counter */}

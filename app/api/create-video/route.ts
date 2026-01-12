@@ -288,28 +288,55 @@ export async function POST(req: NextRequest) {
 
     // Add background music if provided
     if (musicUrl) {
-      const trimDuration = musicTrimEnd && musicTrimStart !== undefined 
-        ? musicTrimEnd - musicTrimStart 
-        : null;
+      const audioClips: any[] = [];
       
-      const audioClip: any = {
-        asset: {
-          type: "audio",
-          src: musicUrl,
-          volume: 0.5, // 50% volume so it doesn't overpower
-        },
-        start: 0,
-        length: trimDuration || totalVideoDuration,
-      };
-
-      // Add trim parameters if provided
-      if (musicTrimStart !== undefined && musicTrimEnd) {
-        audioClip.asset.trim = musicTrimStart; // Start position in the audio file
-        audioClip.length = Math.min(trimDuration || totalVideoDuration, totalVideoDuration); // Don't exceed video length
+      // Check if user selected a specific trim range
+      const hasTrimRange = musicTrimStart !== undefined && musicTrimEnd !== undefined && musicTrimEnd > musicTrimStart;
+      const trimDuration = hasTrimRange ? (musicTrimEnd - musicTrimStart) : null;
+      
+      if (hasTrimRange && trimDuration) {
+        // User selected a specific portion - loop it to fill the entire video
+        let currentStart = 0;
+        
+        while (currentStart < totalVideoDuration) {
+          const remainingDuration = totalVideoDuration - currentStart;
+          const clipLength = Math.min(trimDuration, remainingDuration);
+          
+          audioClips.push({
+            asset: {
+              type: "audio",
+              src: musicUrl,
+              volume: 0.5,
+              trim: musicTrimStart, // Start from user's selected point in audio
+            },
+            start: currentStart,
+            length: clipLength,
+          });
+          
+          currentStart += trimDuration;
+        }
+      } else {
+        // No trim range - play music from start (or trim start) for entire video
+        const audioClip: any = {
+          asset: {
+            type: "audio",
+            src: musicUrl,
+            volume: 0.5,
+          },
+          start: 0,
+          length: totalVideoDuration,
+        };
+        
+        // Add trim start if user selected a specific starting point
+        if (musicTrimStart !== undefined && musicTrimStart > 0) {
+          audioClip.asset.trim = musicTrimStart;
+        }
+        
+        audioClips.push(audioClip);
       }
 
       payload.timeline.tracks.push({
-        clips: [audioClip],
+        clips: audioClips,
       });
     }
 

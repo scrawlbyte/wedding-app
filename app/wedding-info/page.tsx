@@ -71,6 +71,7 @@ function MarriageInfo() {
       const res = await axios[method]("/api/user/marriage", marriageData);
       if (res.data.success) {
         setSuccessMessage(res.data.message);
+        await handleGenerateImage();
         setExists(true);
       } else {
         setErrorMessage(res.data.message);
