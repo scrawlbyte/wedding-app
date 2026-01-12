@@ -145,10 +145,10 @@ export function withLayout<T extends object>(
               stiffness: 100,
               delay: 0.1,
             }}
-            className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-2 z-40"
+            className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-1.5 sm:py-2 z-50"
           >
-            <div className="flex justify-around px-4">
-              {icons.map(({ path, icon, label, activeIcon }) => {
+            <div className="flex justify-around px-2 sm:px-4">
+              {icons.map(({ path, icon, label }) => {
                 const isActive = pathname === path;
                 return (
                   <motion.button
@@ -156,13 +156,15 @@ export function withLayout<T extends object>(
                     onClick={() => router.push(path)}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.98 }}
-                    className={`flex flex-col items-center text-xs p-2 transition-all duration-200 relative group min-w-[70px]`}
+                    className={`flex flex-col items-center text-xs p-1.5 sm:p-2 transition-all duration-200 relative group min-w-[50px] sm:min-w-[70px] ${
+                      isActive ? "bg-amber-100/50 rounded-xl" : ""
+                    }`}
                   >
-                    {/* Active indicator dot */}
+                    {/* Active indicator dot - only on desktop */}
                     {isActive && (
                       <motion.div
                         layoutId="activeTab"
-                        className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-amber-500 rounded-full"
+                        className="absolute -top-0.5 sm:-top-1 left-1/2 transform -translate-x-1/2 w-1 h-1 sm:w-1.5 sm:h-1.5 bg-amber-500 rounded-full"
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ duration: 0.2 }}
@@ -172,10 +174,10 @@ export function withLayout<T extends object>(
                     {/* Icon */}
                     <motion.div
                       animate={{
-                        scale: isActive ? 1.1 : 1,
+                        scale: isActive ? 1.15 : 1,
                       }}
                       transition={{ duration: 0.2 }}
-                      className={`text-2xl transition-colors duration-200 ${
+                      className={`text-xl sm:text-2xl transition-colors duration-200 ${
                         isActive
                           ? "text-amber-500"
                           : "text-gray-500 group-hover:text-gray-700"
@@ -184,9 +186,9 @@ export function withLayout<T extends object>(
                       {icon}
                     </motion.div>
 
-                    {/* Label */}
+                    {/* Label - Hidden on mobile, visible on sm+ */}
                     <motion.span
-                      className={`mt-1.5 font-medium transition-colors duration-200 ${
+                      className={`mt-0.5 sm:mt-1.5 text-[10px] sm:text-xs font-medium transition-colors duration-200 ${
                         isActive
                           ? "text-amber-500 font-semibold"
                           : "text-gray-500 group-hover:text-gray-700"

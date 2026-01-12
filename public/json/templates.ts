@@ -12,7 +12,7 @@ export const localTemplates: Template[] = [
   {
     id: "slideshow",
     name: "Basic",
-    description: "Dynamische Bilder-Slideshow mit wählbaren Animationen. Nur Bilder erlaubt.",
+    description: "Elegante Foto-Slideshow mit sanften Übergängen. Perfekt für Ihre schönsten Hochzeitsmomente. Unterstützt nur Bilder.",
     img: "/templates/template1.jpg",
     price: 69,
     previewVideoUrl: "/vidoes/Basic.mp4",
@@ -43,7 +43,7 @@ export const localTemplates: Template[] = [
     name: "Classic",
     price: 99,
     description:
-      "Promo-Style Template mit wählbaren Animationen und modernem Look. Nur Videos erlaubt.",
+      "Modernes Video-Template im cinematischen Stil. Ideal für bewegte Aufnahmen Ihrer Hochzeit. Unterstützt nur Videos.",
     img: "/templates/template2.jpg",
     previewVideoUrl: "/vidoes/Classic.mp4",
     data: {
@@ -71,7 +71,7 @@ export const localTemplates: Template[] = [
   {
     id: "textOverlay",
     name: "Premium",
-    description: "Professionelle Slideshow mit wählbaren Animationen. Bilder & Videos erlaubt.",
+    description: "Unser bestes Template! Professionelle Produktion mit cinematischen Effekten. Kombinieren Sie Fotos & Videos für ein einzigartiges Hochzeitsvideo.",
     img: "/templates/template3.jpg",
     price: 129,
     previewVideoUrl: "/vidoes/Premium.mp4",

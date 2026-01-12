@@ -4,13 +4,18 @@ import { useSearchParams } from "next/navigation";
 import { withLayout } from "../../components/withLayout";
 import TemplatePicker from "../videos/components/TemplatePicker";
 import TermsModal from "../../components/modals/TermsModal";
-import { motion } from "framer-motion";
-import { HiSparkles, HiHeart, HiStar, HiCheckCircle } from "react-icons/hi";
+import { motion, AnimatePresence } from "framer-motion";
+import { HiSparkles, HiHeart, HiStar, HiCheckCircle, HiCreditCard } from "react-icons/hi";
+import { localTemplates } from "../../public/json/templates";
 
 function TemplatePageContent() {
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
+  // Default to Premium (textOverlay) template
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("textOverlay");
+  const [selectedPrice, setSelectedPrice] = useState<number>(129);
+  const [selectedTemplateName, setSelectedTemplateName] = useState<string>("Premium");
   const [userId, setUserId] = useState<string>("");
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -27,27 +32,41 @@ function TemplatePageContent() {
   }, [searchParams]);
 
   const handleTemplateSelect = (templateId: string, price: number) => {
+    const template = localTemplates.find(t => t.id === templateId);
     setSelectedTemplate(templateId);
     setSelectedPrice(price);
+    setSelectedTemplateName(template?.name || templateId);
+  };
+
+  const handlePayClick = () => {
+    setShowTermsModal(true);
   };
 
   const handleConfirm = async () => {
-    const res = await fetch("/api/payment", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        templateId: selectedTemplate,
-        price: selectedPrice,
-      }),
-    });
+    setIsProcessing(true);
+    try {
+      const res = await fetch("/api/payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          templateId: selectedTemplate,
+          price: selectedPrice,
+        }),
+      });
 
-    const data = await res.json();
-    if (data.url) {
-      window.location.href = data.url;
-    } else {
-      alert("Something went wrong");
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert("Something went wrong");
+      }
+    } catch (error) {
+      alert("Payment error. Please try again.");
+    } finally {
+      setIsProcessing(false);
+      setShowTermsModal(false);
     }
   };
 
@@ -62,48 +81,49 @@ function TemplatePageContent() {
       </div>
       
       {/* Content */}
-      <div className="relative z-10 w-full min-h-screen p-6">
-        {/* Header Section */}
+      <div className="relative z-10 w-full min-h-screen p-3 sm:p-4 md:p-6">
+        {/* Header Section - Compact on mobile */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="text-center mb-4 sm:mb-8 md:mb-12"
         >
-          <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-8 py-4 rounded-2xl shadow-lg mb-6">
-            <HiSparkles className="text-2xl" />
-            <h1 className="text-3xl sm:text-4xl font-poiret font-bold" style={{ fontFamily: "'Poiret One', cursive" }}>
-              Templates / Vorlagen
+          <div className="inline-flex items-center space-x-1.5 sm:space-x-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 sm:px-6 md:px-8 py-1.5 sm:py-3 md:py-4 rounded-lg sm:rounded-2xl shadow-lg mb-2 sm:mb-6">
+            <HiSparkles className="text-sm sm:text-xl md:text-2xl" />
+            <h1 className="text-base sm:text-2xl md:text-4xl font-poiret font-bold" style={{ fontFamily: "'Poiret One', cursive" }}>
+              Templates
             </h1>
-            <HiSparkles className="text-2xl" />
+            <HiSparkles className="text-sm sm:text-xl md:text-2xl" />
           </div>
           
-          <p className="text-lg sm:text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
-            Wählt aus unseren wunderschönen Hochzeitsvideo-Vorlagen und erstellt ein einzigartiges Erinnerungsstück
+          <p className="text-sm sm:text-base md:text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed px-2">
+            Wählt eure perfekte Hochzeitsvideo-Vorlage
           </p>
         </motion.div>
 
         {/* Features Section */}
+        {/* Features - Compact on mobile */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto"
+          className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 mb-6 sm:mb-12 max-w-4xl mx-auto"
         >
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-amber-200/50 shadow-lg">
-            <HiHeart className="text-3xl text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">Professionell</h3>
-            <p className="text-gray-600 text-sm">Von Experten gestaltete Vorlagen</p>
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 md:p-6 text-center border border-amber-200/50 shadow-md sm:shadow-lg">
+            <HiHeart className="text-xl sm:text-2xl md:text-3xl text-amber-500 mx-auto mb-1 sm:mb-3" />
+            <h3 className="text-xs sm:text-sm md:text-lg font-semibold text-gray-800 mb-0.5 sm:mb-2">Professionell</h3>
+            <p className="text-gray-600 text-[10px] sm:text-xs md:text-sm hidden sm:block">Von Experten gestaltete Vorlagen</p>
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-amber-200/50 shadow-lg">
-            <HiStar className="text-3xl text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">Anpassbar</h3>
-            <p className="text-gray-600 text-sm">Personalisierung nach euren Wünschen</p>
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 md:p-6 text-center border border-amber-200/50 shadow-md sm:shadow-lg">
+            <HiStar className="text-xl sm:text-2xl md:text-3xl text-amber-500 mx-auto mb-1 sm:mb-3" />
+            <h3 className="text-xs sm:text-sm md:text-lg font-semibold text-gray-800 mb-0.5 sm:mb-2">Anpassbar</h3>
+            <p className="text-gray-600 text-[10px] sm:text-xs md:text-sm hidden sm:block">Personalisierung nach euren Wünschen</p>
           </div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-amber-200/50 shadow-lg">
-            <HiCheckCircle className="text-3xl text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">Qualität</h3>
-            <p className="text-gray-600 text-sm">Hochwertige Ausgabe in 4K</p>
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2 sm:p-4 md:p-6 text-center border border-amber-200/50 shadow-md sm:shadow-lg">
+            <HiCheckCircle className="text-xl sm:text-2xl md:text-3xl text-amber-500 mx-auto mb-1 sm:mb-3" />
+            <h3 className="text-xs sm:text-sm md:text-lg font-semibold text-gray-800 mb-0.5 sm:mb-2">Qualität</h3>
+            <p className="text-gray-600 text-[10px] sm:text-xs md:text-sm hidden sm:block">Hochwertige Ausgabe in 4K</p>
           </div>
         </motion.div>
 
@@ -112,37 +132,82 @@ function TemplatePageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="w-full max-w-6xl mx-auto"
+          className="w-full max-w-6xl mx-auto pb-32" // Added padding for sticky bar
         >
-          <TemplatePicker onSelect={handleTemplateSelect} userId={userId} />
+          <TemplatePicker 
+            onSelect={handleTemplateSelect} 
+            userId={userId} 
+            defaultSelected={selectedTemplate}
+          />
         </motion.div>
+      </div>
 
-        {/* Selection Info */}
+      {/* Sticky Payment Bar at Bottom */}
+      <AnimatePresence>
         {selectedTemplate && selectedPrice && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            className="text-center mt-8"
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-white via-white to-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl px-3 pt-2.5 pb-[5rem] sm:px-6 sm:pt-4 sm:pb-24 mx-0 sm:mx-0"
           >
-            <div className="inline-flex items-center space-x-2 bg-green-100 text-green-700 px-6 py-3 rounded-full">
-              <HiCheckCircle className="text-xl" />
-              <span className="font-medium">
-                Template ausgewählt! Price: ${selectedPrice} - Click on the template for more details.
-              </span>
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+              {/* Selected Template Info */}
+              <div className="flex items-center space-x-2 sm:space-x-4">
+                <div className={`w-9 h-9 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center shadow-md sm:shadow-lg ${
+                  selectedTemplate === "textOverlay" 
+                    ? "bg-gradient-to-br from-purple-500 to-pink-500" 
+                    : "bg-gradient-to-br from-amber-500 to-orange-500"
+                }`}>
+                  <HiCheckCircle className="text-white text-lg sm:text-3xl" />
+                </div>
+                <div>
+                  <p className="text-gray-500 text-[10px] sm:text-sm font-medium">Template</p>
+                  <p className="text-gray-900 font-bold text-sm sm:text-xl flex items-center gap-1 sm:gap-2">
+                    {selectedTemplateName}
+                    {selectedTemplate === "textOverlay" && (
+                      <span className="text-[9px] sm:text-xs bg-purple-100 text-purple-700 px-1.5 sm:px-2 py-0.5 rounded-full">Empfohlen</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              {/* Price & Pay Button */}
+              <div className="flex items-center gap-2 sm:gap-4">
+                <div className="text-right hidden sm:block">
+                  <p className="text-gray-500 text-xs font-medium">Preis</p>
+                  <p className="text-2xl font-bold text-green-600">€{selectedPrice}</p>
+                </div>
+                
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handlePayClick}
+                  disabled={isProcessing}
+                  className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-8 sm:py-4 rounded-lg sm:rounded-xl font-bold text-white shadow-md sm:shadow-lg transition-all duration-200 text-sm sm:text-base ${
+                    selectedTemplate === "textOverlay"
+                      ? "bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600"
+                      : "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
+                  }`}
+                >
+                  <HiCreditCard className="text-base sm:text-2xl" />
+                  <span className="text-xs sm:text-lg">
+                    <span className="sm:hidden">€{selectedPrice}</span>
+                    <span className="hidden sm:inline">Jetzt kaufen</span>
+                  </span>
+                </motion.button>
+              </div>
             </div>
           </motion.div>
         )}
-      </div>
+      </AnimatePresence>
 
       {/* Terms Modal */}
-      {selectedTemplate && (
+      {showTermsModal && (
         <TermsModal
-          onClose={() => setSelectedTemplate(null)}
-          onConfirm={() => {
-            handleConfirm();
-            setSelectedTemplate(null);
-          }}
+          onClose={() => setShowTermsModal(false)}
+          onConfirm={handleConfirm}
         />
       )}
     </div>

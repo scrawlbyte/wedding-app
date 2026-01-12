@@ -126,15 +126,8 @@ function AlbumPageContent() {
     }
   }, [selectedTemplateId]);
 
-  // Set default template when templates are loaded
-  useEffect(() => {
-    if (purchasedTemplates.length > 0) {
-      // Auto-select the first template (whether there's one or multiple)
-      setSelectedTemplateId(purchasedTemplates[0].id);
-    } else {
-      setSelectedTemplateId("");
-    }
-  }, [purchasedTemplates]);
+  // Don't auto-select template - user must choose manually
+  // Template starts as empty string ""
 
   const fetchPurchasedTemplates = async () => {
     if (!userId) return;
@@ -1268,6 +1261,10 @@ function AlbumPageContent() {
                       : "border-white/30"
                   }`}
                 >
+                  {/* Default empty option */}
+                  <option value="" className="text-gray-800">
+                    -- Template auswählen --
+                  </option>
                   {purchasedTemplates.map((template) => {
                     const restriction = getTemplateMediaRestriction(template.id);
                     const hasSelection = mediaSelectionTemplateId === template.id && selectedMediaIds.size > 0;
@@ -1829,21 +1826,28 @@ function AlbumPageContent() {
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Modal Header */}
-                <div className="flex items-center justify-between p-6 border-b border-amber-200 bg-white/50 backdrop-blur-sm">
-                  <h2 className="text-2xl font-bold text-gray-800">
-                    Alle Medien ({uploadedMedia.length})
-                  </h2>
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-amber-200 bg-white/50 backdrop-blur-sm">
+                  <div>
+                    <h2 className="text-lg sm:text-2xl font-bold text-gray-800">
+                      Alle Medien ({uploadedMedia.length})
+                    </h2>
+                    {selectedMediaIds.size > 0 && (
+                      <p className="text-xs sm:text-sm text-amber-600 font-medium mt-0.5">
+                        {selectedMediaIds.size} ausgewählt
+                      </p>
+                    )}
+                  </div>
                   <button
                     onClick={() => setShowAllMediaModal(false)}
                     className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
                   >
-                    <HiX className="text-2xl text-gray-600" />
+                    <HiX className="text-xl sm:text-2xl text-gray-600" />
                   </button>
                 </div>
 
                 {/* Modal Content */}
-                <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className={`p-4 sm:p-6 overflow-y-auto ${selectedMediaIds.size > 0 ? "max-h-[calc(90vh-180px)] sm:max-h-[calc(90vh-160px)]" : "max-h-[calc(90vh-100px)] sm:max-h-[calc(90vh-120px)]"}`}>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                     {uploadedMedia.map((media) => {
                       const isSelected = selectedMediaIds.has(media._id);
                       const isAllowed = isMediaAllowedForTemplate(media, selectedTemplateId);
@@ -1959,6 +1963,29 @@ function AlbumPageContent() {
                     })}
                   </div>
                 </div>
+
+                {/* Selection Footer - Shows when items are selected */}
+                {selectedMediaIds.size > 0 && (
+                  <div className="border-t border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-3 sm:p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-amber-500 rounded-lg flex items-center justify-center">
+                          <HiCheckCircle className="text-white text-lg sm:text-xl" />
+                        </div>
+                        <div>
+                          <p className="text-xs sm:text-sm text-gray-500 font-medium">Ausgewählt</p>
+                          <p className="text-sm sm:text-lg font-bold text-gray-800">{selectedMediaIds.size} Medien</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setShowAllMediaModal(false)}
+                        className="px-4 py-2 sm:px-6 sm:py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold text-sm sm:text-base transition-colors shadow-md"
+                      >
+                        Fertig
+                      </button>
+                    </div>
+                  </div>
+                )}
               </motion.div>
             </motion.div>
           )}
