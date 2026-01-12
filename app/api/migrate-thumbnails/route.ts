@@ -4,10 +4,9 @@ import mongoose from "mongoose";
 
 // Schema for uploaded media (matches the one in gallery routes)
 const MediaSchema = new mongoose.Schema({
-  userId: String,
-  templateId: String,
-  imagePath: String,
-  mediaPath: String,
+  userId: { type: String, required: true },
+  templateId: { type: String, required: true },
+  mediaPath: { type: String, required: true },
   mediaType: { type: String, default: "image" },
   thumbnailPath: String,
   inviterUserId: String,
@@ -50,10 +49,10 @@ export async function POST(req: Request) {
     await connectMongoDB();
 
     // Get or create the model
-    const Upload = mongoose.models.Upload || mongoose.model("Upload", MediaSchema);
+    const Media = mongoose.models.Media || mongoose.model("Media", MediaSchema);
 
     // Find all media without thumbnails
-    const mediaWithoutThumbnails = await Upload.find({
+    const mediaWithoutThumbnails = await Media.find({
       $or: [
         { thumbnailPath: { $exists: false } },
         { thumbnailPath: null },
@@ -71,9 +70,9 @@ export async function POST(req: Request) {
         totalFound: mediaWithoutThumbnails.length,
         preview: mediaWithoutThumbnails.slice(0, 5).map((m: any) => ({
           id: m._id,
-          mediaPath: m.mediaPath || m.imagePath,
+          mediaPath: m.mediaPath,
           mediaType: m.mediaType || "image",
-          wouldGenerateThumbnail: generateThumbnailUrl(m.mediaPath || m.imagePath, m.mediaType || "image")
+          wouldGenerateThumbnail: generateThumbnailUrl(m.mediaPath, m.mediaType || "image")
         }))
       });
     }
@@ -85,7 +84,7 @@ export async function POST(req: Request) {
 
     for (const media of mediaWithoutThumbnails) {
       try {
-        const mediaPath = media.mediaPath || media.imagePath;
+        const mediaPath = media.mediaPath;
         const mediaType = media.mediaType || "image";
         
         if (!mediaPath) {
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
 
         const thumbnailPath = generateThumbnailUrl(mediaPath, mediaType);
 
-        await Upload.updateOne(
+        await Media.updateOne(
           { _id: media._id },
           { $set: { thumbnailPath } }
         );
@@ -131,13 +130,13 @@ export async function GET(req: Request) {
   try {
     await connectMongoDB();
 
-    const Upload = mongoose.models.Upload || mongoose.model("Upload", MediaSchema);
+    const Media = mongoose.models.Media || mongoose.model("Media", MediaSchema);
 
-    const totalMedia = await Upload.countDocuments();
-    const withThumbnails = await Upload.countDocuments({
+    const totalMedia = await Media.countDocuments();
+    const withThumbnails = await Media.countDocuments({
       thumbnailPath: { $exists: true, $nin: [null, ""] }
     });
-    const withoutThumbnails = await Upload.countDocuments({
+    const withoutThumbnails = await Media.countDocuments({
       $or: [
         { thumbnailPath: { $exists: false } },
         { thumbnailPath: null },
