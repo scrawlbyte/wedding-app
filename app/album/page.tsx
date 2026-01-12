@@ -55,6 +55,16 @@ function AlbumPageContent() {
     newTemplateId: string;
   }>({ show: false, newTemplateId: "" });
 
+  // Track which template the current media selections belong to
+  const [mediaSelectionTemplateId, setMediaSelectionTemplateId] = useState<string>("");
+  
+  // Confirmation for selecting media from a different template
+  const [selectionConflictConfirm, setSelectionConflictConfirm] = useState<{
+    show: boolean;
+    mediaId: string;
+    newTemplateId: string;
+  }>({ show: false, mediaId: "", newTemplateId: "" });
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLDivElement>(null);
 
@@ -361,19 +371,74 @@ function AlbumPageContent() {
       return;
     }
 
+    // Check if we're deselecting
+    if (selectedMediaIds.has(mediaId)) {
+      setSelectedMediaIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(mediaId);
+        // If no more selections, clear the selection template
+        if (newSet.size === 0) {
+          setMediaSelectionTemplateId("");
+        }
+        return newSet;
+      });
+      return;
+    }
+
+    // We're trying to add a new selection
+    // Check if we have existing selections from a DIFFERENT template
+    if (selectedMediaIds.size > 0 && mediaSelectionTemplateId && mediaSelectionTemplateId !== selectedTemplateId) {
+      // Show conflict confirmation
+      setSelectionConflictConfirm({
+        show: true,
+        mediaId,
+        newTemplateId: selectedTemplateId,
+      });
+      return;
+    }
+
+    // No conflict - proceed with selection
     setSelectedMediaIds((prev) => {
       const newSet = new Set(prev);
-      if (newSet.has(mediaId)) {
-        newSet.delete(mediaId);
-      } else {
-        newSet.add(mediaId);
-      }
+      newSet.add(mediaId);
       return newSet;
     });
+    
+    // Track which template these selections belong to
+    if (!mediaSelectionTemplateId) {
+      setMediaSelectionTemplateId(selectedTemplateId);
+    }
+  };
+
+  // Confirm selection from different template - clear old selections and start fresh
+  const confirmSelectionConflict = () => {
+    const { mediaId, newTemplateId } = selectionConflictConfirm;
+    
+    // Clear old selections
+    setSelectedMediaIds(new Set([mediaId]));
+    setMediaSelectionTemplateId(newTemplateId);
+    setSelectionConflictConfirm({ show: false, mediaId: "", newTemplateId: "" });
+    
+    const templateName = purchasedTemplates.find((t) => t.id === newTemplateId)?.name || newTemplateId;
+    showNotification("success", `Auswahl zurückgesetzt. Medien jetzt für "${templateName}" Template.`);
+  };
+
+  // Cancel selection conflict - keep old selections
+  const cancelSelectionConflict = () => {
+    setSelectionConflictConfirm({ show: false, mediaId: "", newTemplateId: "" });
   };
 
   // Select all media in current view (only allowed types for the template)
   const selectAllMedia = () => {
+    // Check if we have existing selections from a different template
+    if (selectedMediaIds.size > 0 && mediaSelectionTemplateId && mediaSelectionTemplateId !== selectedTemplateId) {
+      showNotification(
+        "error",
+        `Sie haben bereits Medien für ein anderes Template ausgewählt. Bitte deselektieren Sie diese zuerst oder wählen Sie ein Medium aus, um die Auswahl zu wechseln.`
+      );
+      return;
+    }
+
     const newSet = new Set(selectedMediaIds);
     let addedCount = 0;
     let skippedCount = 0;
@@ -389,6 +454,11 @@ function AlbumPageContent() {
     
     setSelectedMediaIds(newSet);
     
+    // Track which template these selections belong to
+    if (newSet.size > 0) {
+      setMediaSelectionTemplateId(selectedTemplateId);
+    }
+    
     if (skippedCount > 0) {
       const restriction = getTemplateMediaRestriction(selectedTemplateId);
       showNotification(
@@ -403,6 +473,7 @@ function AlbumPageContent() {
   // Deselect all media
   const deselectAllMedia = () => {
     setSelectedMediaIds(new Set());
+    setMediaSelectionTemplateId("");  // Clear the template tracking
     showNotification("success", "Alle Medien abgewählt");
   };
 
@@ -410,8 +481,8 @@ function AlbumPageContent() {
   const handleTemplateChange = (newTemplateId: string) => {
     if (newTemplateId === selectedTemplateId) return;
 
-    // If media is already selected, check if we need to show confirmation
-    if (selectedMediaIds.size > 0) {
+    // If media is already selected for a DIFFERENT template, show warning about switching
+    if (selectedMediaIds.size > 0 && mediaSelectionTemplateId && mediaSelectionTemplateId !== newTemplateId) {
       // Check if any selected media is incompatible with the new template
       const restriction = getTemplateMediaRestriction(newTemplateId);
       const selectedMediaObjects = uploadedMedia.filter((media) =>
@@ -426,13 +497,13 @@ function AlbumPageContent() {
       });
 
       if (hasIncompatibleMedia) {
-        // Show confirmation dialog
+        // Show confirmation dialog - incompatible media
         setTemplateChangeConfirm({ show: true, newTemplateId });
         return;
       }
     }
 
-    // No conflicts, just change the template
+    // No conflicts, just change the template for viewing/selection
     setSelectedTemplateId(newTemplateId);
   };
 
@@ -455,14 +526,23 @@ function AlbumPageContent() {
       }
     });
 
+    const removedCount = selectedMediaIds.size - newSelectedIds.size;
     setSelectedMediaIds(newSelectedIds);
     setSelectedTemplateId(newTemplateId);
+    
+    // Update the media selection template if we still have selections
+    if (newSelectedIds.size > 0) {
+      setMediaSelectionTemplateId(newTemplateId);
+    } else {
+      setMediaSelectionTemplateId("");
+    }
+    
     setTemplateChangeConfirm({ show: false, newTemplateId: "" });
     
     const templateName = purchasedTemplates.find((t) => t.id === newTemplateId)?.name || newTemplateId;
     showNotification(
       "success",
-      `Template zu "${templateName}" gewechselt. ${selectedMediaIds.size - newSelectedIds.size} nicht kompatible Medien wurden abgewählt.`
+      `Template zu "${templateName}" gewechselt. ${removedCount} nicht kompatible Medien wurden abgewählt.`
     );
   };
 
@@ -999,22 +1079,34 @@ function AlbumPageContent() {
                         onClick={() => isAllowed && toggleMediaSelection(media._id)}
                       >
                         {media.mediaType === "video" ? (
-                          <video
-                            src={media.mediaPath || media.imagePath}
-                            className={`w-full h-full object-cover transition duration-300 ${
-                              !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
-                            }`}
-                            muted
-                          />
+                          // Use poster image for video thumbnail for faster loading
+                          <div className="relative w-full h-full">
+                            <Image
+                              src={media.thumbnailPath || (media.mediaPath || media.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,so_0/').replace(/\.[^.]+$/, '.jpg')}
+                              alt="Video thumbnail"
+                              width={200}
+                              height={200}
+                              className={`w-full h-full object-cover transition duration-300 ${
+                                !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
+                              }`}
+                            />
+                            {/* Video play indicator */}
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                                <HiPlay className="text-white text-lg ml-0.5" />
+                              </div>
+                            </div>
+                          </div>
                         ) : (
                           <Image
-                            src={media.mediaPath || media.imagePath}
+                            src={media.thumbnailPath || (media.mediaPath || media.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto:low,f_auto/')}
                             alt="Gallery media"
                             width={200}
                             height={200}
                             className={`w-full h-full object-cover transition duration-300 ${
                               !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                             }`}
+                            loading="lazy"
                           />
                         )}
                         
@@ -1147,16 +1239,41 @@ function AlbumPageContent() {
                     );
                   })()}
                 </div>
+                
+                {/* Show active selection indicator */}
+                {selectedMediaIds.size > 0 && mediaSelectionTemplateId && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-3 flex items-center gap-2 px-3 py-2 bg-amber-500/20 border border-amber-400/50 rounded-lg"
+                  >
+                    <div className="w-3 h-3 bg-amber-400 rounded-full animate-pulse"></div>
+                    <span className="text-amber-200 text-sm">
+                      <strong>{selectedMediaIds.size} Medien</strong> für &quot;{purchasedTemplates.find(t => t.id === mediaSelectionTemplateId)?.name || mediaSelectionTemplateId}&quot; ausgewählt
+                    </span>
+                    {mediaSelectionTemplateId !== selectedTemplateId && (
+                      <span className="text-amber-400 text-xs ml-auto">
+                        (anderes Template!)
+                      </span>
+                    )}
+                  </motion.div>
+                )}
+                
                 <select
                   value={selectedTemplateId}
                   onChange={(e) => handleTemplateChange(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/20 backdrop-blur-sm border-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                    mediaSelectionTemplateId && mediaSelectionTemplateId !== selectedTemplateId
+                      ? "border-orange-400/50"
+                      : "border-white/30"
+                  }`}
                 >
                   {purchasedTemplates.map((template) => {
                     const restriction = getTemplateMediaRestriction(template.id);
+                    const hasSelection = mediaSelectionTemplateId === template.id && selectedMediaIds.size > 0;
                     return (
                       <option key={template.id} value={template.id} className="text-gray-800">
-                        {template.name} ({restriction.label})
+                        {template.name} ({restriction.label}){hasSelection ? ` ✓ ${selectedMediaIds.size} ausgewählt` : ""}
                       </option>
                     );
                   })}
@@ -1638,6 +1755,62 @@ function AlbumPageContent() {
           )}
         </AnimatePresence>
 
+        {/* Selection Conflict Confirmation Modal */}
+        <AnimatePresence>
+          {selectionConflictConfirm.show && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={cancelSelectionConflict}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <HiExclamationCircle className="text-orange-600 text-3xl" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    Auswahl wechseln?
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-4">
+                    Sie haben bereits <strong>{selectedMediaIds.size} Medien</strong> für das Template &quot;{purchasedTemplates.find(t => t.id === mediaSelectionTemplateId)?.name || mediaSelectionTemplateId}&quot; ausgewählt.
+                  </p>
+                  <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-6">
+                    <p className="text-orange-800 text-sm">
+                      <strong>Möchten Sie die vorherige Auswahl löschen</strong> und mit der Auswahl für &quot;{purchasedTemplates.find(t => t.id === selectionConflictConfirm.newTemplateId)?.name || selectionConflictConfirm.newTemplateId}&quot; beginnen?
+                    </p>
+                  </div>
+                  <div className="flex space-x-3">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={cancelSelectionConflict}
+                      className="flex-1 py-3 px-4 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-colors"
+                    >
+                      Abbrechen
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={confirmSelectionConflict}
+                      className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold hover:from-orange-600 hover:to-red-600 transition-colors"
+                    >
+                      Neu starten
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* All Media Modal */}
         <AnimatePresence>
           {showAllMediaModal && (
@@ -1686,22 +1859,34 @@ function AlbumPageContent() {
                           onClick={() => isAllowed && toggleMediaSelection(media._id)}
                         >
                           {media.mediaType === "video" ? (
-                            <video
-                              src={media.mediaPath || media.imagePath}
-                              className={`w-full h-full object-cover transition duration-300 ${
-                                !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
-                              }`}
-                              muted
-                            />
+                            // Use poster image for video thumbnail for faster loading
+                            <div className="relative w-full h-full">
+                              <Image
+                                src={media.thumbnailPath || (media.mediaPath || media.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,so_0/').replace(/\.[^.]+$/, '.jpg')}
+                                alt="Video thumbnail"
+                                width={200}
+                                height={200}
+                                className={`w-full h-full object-cover transition duration-300 ${
+                                  !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
+                                }`}
+                              />
+                              {/* Video play indicator */}
+                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                                  <HiPlay className="text-white text-lg ml-0.5" />
+                                </div>
+                              </div>
+                            </div>
                           ) : (
                             <Image
-                              src={media.mediaPath || media.imagePath}
+                              src={media.thumbnailPath || (media.mediaPath || media.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto:low,f_auto/')}
                               alt="Gallery media"
                               width={200}
                               height={200}
                               className={`w-full h-full object-cover transition duration-300 ${
                                 !isAllowed ? "grayscale opacity-50" : isSelected ? "scale-95" : "group-hover:scale-110"
                               }`}
+                              loading="lazy"
                             />
                           )}
                           
@@ -1907,6 +2092,108 @@ function AlbumPageContent() {
         >
           <HiSparkles className="text-2xl animate-pulse" />
         </motion.div>
+
+        {/* Fixed Bottom Counter Bar - For Selected Media (Video Generation) */}
+        <AnimatePresence>
+          {selectedMediaIds.size > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 100 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                {/* Media Counter */}
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white font-bold text-lg sm:text-xl">{selectedMediaIds.size}</span>
+                  </div>
+                  <div className="text-white">
+                    <p className="font-semibold text-sm sm:text-base">
+                      {selectedMediaIds.size} {selectedMediaIds.size === 1 ? "Medium" : "Medien"} ausgewählt
+                    </p>
+                    <p className="text-white/70 text-xs sm:text-sm">
+                      Bereit zur Video-Erstellung
+                    </p>
+                  </div>
+                </div>
+
+                {/* Generate Video Button */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleCreateVideo}
+                  disabled={rendering || !selectedTemplateId}
+                  className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-amber-400 disabled:to-orange-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+                >
+                  {rendering ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                      <span className="hidden sm:inline">Generiere...</span>
+                    </>
+                  ) : (
+                    <>
+                      <HiSparkles className="text-xl" />
+                      <span className="hidden sm:inline">Video erstellen</span>
+                    </>
+                  )}
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Fixed Bottom Counter Bar - For File Upload */}
+        <AnimatePresence>
+          {selectedFiles.length > 0 && selectedMediaIds.size === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 100 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                {/* File Counter */}
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white font-bold text-lg sm:text-xl">{selectedFiles.length}</span>
+                  </div>
+                  <div className="text-white">
+                    <p className="font-semibold text-sm sm:text-base">
+                      {selectedFiles.length} {selectedFiles.length === 1 ? "Datei" : "Dateien"} ausgewählt
+                    </p>
+                    <p className="text-white/70 text-xs sm:text-sm">
+                      Bereit zum Hochladen
+                    </p>
+                  </div>
+                </div>
+
+                {/* Upload Button */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleUpload}
+                  disabled={isUploading}
+                  className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 disabled:from-blue-400 disabled:to-indigo-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+                >
+                  {isUploading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                      <span className="hidden sm:inline">Lädt...</span>
+                    </>
+                  ) : (
+                    <>
+                      <HiUpload className="text-xl" />
+                      <span className="hidden sm:inline">Hochladen</span>
+                    </>
+                  )}
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

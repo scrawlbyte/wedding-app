@@ -7,6 +7,7 @@ const MediaSchema = new Schema(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     templateId: { type: String, required: true },
     mediaPath: { type: String, required: true },
+    thumbnailPath: { type: String, required: false }, // Optimized thumbnail for fast loading
     mediaType: { type: String, enum: ["image", "video"], required: true },
     inviterUserId: { type: Schema.Types.ObjectId, ref: "User", required: false },
   },
@@ -63,13 +64,32 @@ export async function GET(
       })));
     }
 
-    // Convert to plain objects with string IDs and include timestamps
+    // Helper function to generate optimized thumbnail URL from Cloudinary URL
+    const generateThumbnailUrl = (url: string, mediaType: string) => {
+      if (!url || !url.includes('cloudinary')) return url;
+      if (mediaType === 'video') {
+        // For videos, generate a poster image from the first frame
+        return url.replace('/upload/', '/upload/w_400,h_400,c_fill,so_0/').replace(/\.[^.]+$/, '.jpg');
+      }
+      // For images, generate optimized thumbnail
+      return url.replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto:low,f_auto/');
+    };
+
+    // Helper function to generate optimized display URL
+    const generateOptimizedUrl = (url: string, mediaType: string) => {
+      if (!url || !url.includes('cloudinary') || mediaType === 'video') return url;
+      // For images, add auto quality and format for optimal delivery
+      return url.replace('/upload/', '/upload/q_auto,f_auto/');
+    };
+
+    // Convert to plain objects with string IDs and include timestamps + thumbnails
     const mediaWithStringId = media.map((item) => ({
       _id: item._id.toString(),
       userId: item.userId.toString(),
       templateId: item.templateId,
-      imagePath: item.mediaPath, // Keep as imagePath for backwards compatibility
-      mediaPath: item.mediaPath,
+      imagePath: generateOptimizedUrl(item.mediaPath, item.mediaType), // Keep as imagePath for backwards compatibility
+      mediaPath: generateOptimizedUrl(item.mediaPath, item.mediaType),
+      thumbnailPath: item.thumbnailPath || generateThumbnailUrl(item.mediaPath, item.mediaType),
       mediaType: item.mediaType,
       inviterUserId: item.inviterUserId ? item.inviterUserId.toString() : null,
       createdAt: item.createdAt,

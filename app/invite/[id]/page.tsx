@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Loader from "../../loader/page";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { HiArrowLeft } from "react-icons/hi";
+import { HiArrowLeft, HiUpload, HiCheckCircle } from "react-icons/hi";
+import { motion, AnimatePresence } from "framer-motion";
 import path from "path";
 import VideosGallery from "../../videos/page";
 import TemplatePicker from "../../videos/components/TemplatePicker";
@@ -396,6 +397,67 @@ export default function InviteUpload() {
           }
 
         </div>
+
+        {/* Fixed Bottom Counter Bar */}
+        <AnimatePresence>
+          {files.length > 0 && !isRendering && !videoUrl && (
+            <motion.div
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 100 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+            >
+              <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                {/* File Counter */}
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white font-bold text-lg sm:text-xl">{files.length}</span>
+                  </div>
+                  <div className="text-white">
+                    <p className="font-semibold text-sm sm:text-base">
+                      {files.length} {files.length === 1 ? "File" : "Files"} selected
+                    </p>
+                    <p className="text-white/70 text-xs sm:text-sm">
+                      Ready to upload
+                    </p>
+                  </div>
+                </div>
+
+                {/* Upload Button */}
+                {!isUploaded && (
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={uploadFiles}
+                    disabled={isUploading}
+                    className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 disabled:from-blue-400 disabled:to-indigo-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+                  >
+                    {isUploading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                        <span className="hidden sm:inline">Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <HiUpload className="text-xl" />
+                        <span className="hidden sm:inline">Upload</span>
+                      </>
+                    )}
+                  </motion.button>
+                )}
+
+                {/* Uploaded Success Badge */}
+                {isUploaded && (
+                  <div className="flex items-center space-x-2 px-4 py-2 bg-green-500/20 border border-green-400/50 rounded-xl">
+                    <HiCheckCircle className="text-green-400 text-xl" />
+                    <span className="text-green-300 font-medium text-sm sm:text-base">Uploaded!</span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
 

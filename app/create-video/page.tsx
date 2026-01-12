@@ -12,6 +12,7 @@ import {
   HiX,
   HiUpload,
   HiMail,
+  HiPlay,
 } from "react-icons/hi";
 import Image from "next/image";
 
@@ -19,6 +20,7 @@ type GalleryMedia = {
   _id: string;
   imagePath: string;
   mediaPath?: string;
+  thumbnailPath?: string;  // Optimized thumbnail for fast loading
   mediaType?: "image" | "video";
   userId?: string;
   templateId?: string;
@@ -417,18 +419,30 @@ function CreateVideoContent() {
                       className="relative rounded-xl overflow-hidden shadow-lg group"
                     >
                       {(img.mediaType === "video" || (!img.mediaType && img.imagePath?.includes("video"))) ? (
-                        <video
-                          src={img.mediaPath || img.imagePath}
-                          className="w-full h-48 object-cover transition duration-300 group-hover:scale-110"
-                          muted
-                        />
+                        // Use poster image for video thumbnail for faster loading
+                        <div className="relative w-full h-48">
+                          <Image
+                            src={img.thumbnailPath || (img.mediaPath || img.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,so_0/').replace(/\.[^.]+$/, '.jpg')}
+                            alt="Video thumbnail"
+                            width={300}
+                            height={192}
+                            className="w-full h-48 object-cover transition duration-300 group-hover:scale-110"
+                          />
+                          {/* Video play indicator */}
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-12 h-12 bg-black/50 rounded-full flex items-center justify-center">
+                              <HiPlay className="text-white text-xl ml-0.5" />
+                            </div>
+                          </div>
+                        </div>
                       ) : (
                         <Image
-                          src={img.mediaPath || img.imagePath}
+                          src={img.thumbnailPath || (img.mediaPath || img.imagePath).replace('/upload/', '/upload/w_400,h_400,c_fill,q_auto:low,f_auto/')}
                           alt={`gallery-${(img.mediaPath || img.imagePath).split("/").pop()}`}
                           width={300}
                           height={192}
                           className="w-full h-48 object-cover transition duration-300 group-hover:scale-110"
+                          loading="lazy"
                         />
                       )}
 
@@ -598,6 +612,57 @@ function CreateVideoContent() {
         </motion.div>
       </div>
 
+
+      {/* Fixed Bottom Counter Bar */}
+      <AnimatePresence>
+        {selectedFiles.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black/90 to-black/70 backdrop-blur-md border-t border-white/20 px-4 py-4 sm:px-6 sm:py-5"
+          >
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+              {/* File Counter */}
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
+                  <span className="text-white font-bold text-lg sm:text-xl">{selectedFiles.length}</span>
+                </div>
+                <div className="text-white">
+                  <p className="font-semibold text-sm sm:text-base">
+                    {selectedFiles.length} {selectedFiles.length === 1 ? "Datei" : "Dateien"} ausgewählt
+                  </p>
+                  <p className="text-white/70 text-xs sm:text-sm">
+                    Bereit zum Hochladen
+                  </p>
+                </div>
+              </div>
+
+              {/* Upload Button */}
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleUpload}
+                disabled={isUploading}
+                className="flex items-center space-x-2 px-5 py-3 sm:px-6 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-amber-400 disabled:to-orange-400 text-white font-semibold rounded-xl shadow-lg transition-all duration-200"
+              >
+                {isUploading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                    <span className="hidden sm:inline">Lädt...</span>
+                  </>
+                ) : (
+                  <>
+                    <HiUpload className="text-xl" />
+                    <span className="hidden sm:inline">Hochladen</span>
+                  </>
+                )}
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
