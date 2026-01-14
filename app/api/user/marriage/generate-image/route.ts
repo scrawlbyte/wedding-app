@@ -26,7 +26,7 @@ function escapeXml(text: string): string {
     .replace(/'/g, "&apos;");
 }
 
-// Generate wedding image using SVG with embedded text
+// Generate wedding image using SVG with embedded text (transparent background)
 async function generateWeddingImage(
   brideName: string,
   groomName: string,
@@ -43,46 +43,56 @@ async function generateWeddingImage(
   const safeBrideName = escapeXml(brideName);
   const safeGroomName = escapeXml(groomName);
   const safeDate = escapeXml(formattedDate);
-  const truncatedPlace = place.length > 40 ? place.substring(0, 37) + "..." : place;
+  const truncatedPlace = place.length > 50 ? place.substring(0, 47) + "..." : place;
   const safePlace = escapeXml(truncatedPlace);
   
-  // Create SVG with wedding info text
+  // Create SVG with transparent background - elegant warm color scheme
+  // Using 1080x1920 (9:16) to match vertical video format
   const svgBackground = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">
       <defs>
-        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
-          <stop offset="50%" style="stop-color:#16213e;stop-opacity:1" />
-          <stop offset="100%" style="stop-color:#0f3460;stop-opacity:1" />
+        <!-- Warm gold gradient for names -->
+        <linearGradient id="nameGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#B45309;stop-opacity:1" />
+          <stop offset="50%" style="stop-color:#D97706;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#B45309;stop-opacity:1" />
         </linearGradient>
+        
+        <!-- Soft shadow for depth -->
+        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#78350F" flood-opacity="0.4"/>
+        </filter>
       </defs>
-      <rect width="100%" height="100%" fill="url(#grad)"/>
-      <circle cx="960" cy="540" r="400" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.3"/>
-      <circle cx="960" cy="540" r="350" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.2"/>
       
-      <!-- Decorative line top -->
-      <line x1="660" y1="300" x2="1260" y2="300" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+      <!-- Transparent background -->
       
-      <!-- Bride Name -->
-      <text x="960" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="bold" fill="#FFFFFF">${safeBrideName}</text>
+      <!-- Decorative top element -->
+      <line x1="390" y1="830" x2="690" y2="830" stroke="#D97706" stroke-width="2"/>
+      <circle cx="540" cy="830" r="5" fill="#F59E0B"/>
       
-      <!-- Ampersand with hearts -->
-      <text x="960" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="60" font-style="italic" fill="#F59E0B">&#x2665;</text>
+      <!-- Bride Name - Deep Amber -->
+      <text x="540" y="920" text-anchor="middle" font-family="Georgia, serif" font-size="74" font-weight="bold" fill="#92400E" filter="url(#softShadow)">${safeBrideName}</text>
       
-      <!-- Groom Name -->
-      <text x="960" y="600" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="bold" fill="#FFFFFF">${safeGroomName}</text>
+      <!-- Heart symbol - Warm Orange -->
+      <text x="540" y="1000" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#EA580C">♥</text>
       
-      <!-- Decorative line middle -->
-      <line x1="760" y1="660" x2="1160" y2="660" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+      <!-- Groom Name - Deep Amber -->
+      <text x="540" y="1080" text-anchor="middle" font-family="Georgia, serif" font-size="74" font-weight="bold" fill="#92400E" filter="url(#softShadow)">${safeGroomName}</text>
       
-      <!-- Date -->
-      <text x="960" y="730" text-anchor="middle" font-family="Arial, sans-serif" font-size="45" fill="#FCD34D">${safeDate}</text>
+      <!-- Decorative middle element -->
+      <line x1="420" y1="1130" x2="510" y2="1130" stroke="#D97706" stroke-width="1.5"/>
+      <circle cx="540" cy="1130" r="4" fill="#F59E0B"/>
+      <line x1="570" y1="1130" x2="660" y2="1130" stroke="#D97706" stroke-width="1.5"/>
       
-      <!-- Place -->
-      <text x="960" y="790" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#D1D5DB">${safePlace}</text>
+      <!-- Date - Golden Amber -->
+      <text x="540" y="1195" text-anchor="middle" font-family="Georgia, serif" font-size="36" font-style="italic" fill="#B45309" filter="url(#softShadow)">${safeDate}</text>
       
-      <!-- Decorative line bottom -->
-      <line x1="660" y1="840" x2="1260" y2="840" stroke="#F59E0B" stroke-width="1" opacity="0.5"/>
+      <!-- Place - Soft Brown -->
+      <text x="540" y="1250" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#78350F" opacity="0.9">${safePlace}</text>
+      
+      <!-- Decorative bottom element -->
+      <line x1="390" y1="1300" x2="690" y2="1300" stroke="#D97706" stroke-width="2"/>
+      <circle cx="540" cy="1300" r="5" fill="#F59E0B"/>
     </svg>
   `.trim();
 
@@ -93,7 +103,7 @@ async function generateWeddingImage(
       public_id: publicId,
       format: "png",
       transformation: [
-        { width: 1920, height: 1080 }
+        { width: 1080, height: 1920 }
       ],
     });
 
