@@ -147,22 +147,24 @@ export default function TemplatePicker({
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleTemplateSelect(template.id);
-                        }}
-                        className="bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2 transition-colors duration-200"
+                        onClick={(e) => handlePreviewVideo(template.id, e)}
+                        className="bg-white/90 hover:bg-white text-gray-800 px-6 py-3 rounded-full font-semibold flex items-center space-x-2 transition-colors duration-200 shadow-lg"
                       >
-                        <HiPlay className="text-lg" />
-                        <span>Auswählen</span>
+                        <HiPlay className="text-lg text-amber-600" />
+                        <span>Vorschau</span>
                       </motion.button>
 
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        className="bg-white/20 backdrop-blur-sm text-white px-4 py-3 rounded-full hover:bg-white/30 transition-colors duration-200"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleTemplateSelect(template.id);
+                        }}
+                        className="bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2 transition-colors duration-200 shadow-lg"
                       >
-                        <HiEye className="text-lg" />
+                        <HiCheckCircle className="text-lg" />
+                        <span>Auswählen</span>
                       </motion.button>
                     </motion.div>
                   )}

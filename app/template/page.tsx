@@ -9,14 +9,89 @@ import { HiSparkles, HiHeart, HiStar, HiCheckCircle, HiCreditCard } from "react-
 import { localTemplates } from "../../public/json/templates";
 
 function TemplatePageContent() {
-  // Default to Premium (textOverlay) template
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("textOverlay");
-  const [selectedPrice, setSelectedPrice] = useState<number>(129);
-  const [selectedTemplateName, setSelectedTemplateName] = useState<string>("Premium");
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [selectedPrice, setSelectedPrice] = useState<number>(0);
+  const [selectedTemplateName, setSelectedTemplateName] = useState<string>("");
   const [userId, setUserId] = useState<string>("");
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [purchasedTemplateIds, setPurchasedTemplateIds] = useState<string[]>([]);
+  const [loadingPurchases, setLoadingPurchases] = useState(true);
   const searchParams = useSearchParams();
+
+  // Fetch purchased templates
+  useEffect(() => {
+    const fetchPurchasedTemplates = async () => {
+      if (!userId) {
+        setLoadingPurchases(false);
+        return;
+      }
+      
+      try {
+        setLoadingPurchases(true);
+        const res = await fetch(`/api/purchases/${userId}`);
+        const data = await res.json();
+        if (data.success && data.templates) {
+          const purchasedIds = data.templates.map((t: any) => t.id);
+          setPurchasedTemplateIds(purchasedIds);
+        }
+      } catch (err) {
+        console.error("Error fetching purchased templates:", err);
+      } finally {
+        setLoadingPurchases(false);
+      }
+    };
+
+    fetchPurchasedTemplates();
+  }, [userId]);
+
+  // Determine default template based on purchases
+  useEffect(() => {
+    if (loadingPurchases) return;
+
+    const isPremiumPaid = purchasedTemplateIds.includes("textOverlay");
+    const isClassicPaid = purchasedTemplateIds.includes("promo");
+    const isBasicPaid = purchasedTemplateIds.includes("slideshow");
+    
+    let defaultTemplateId = "";
+    
+    // Logic for default selection:
+    // 1. If premium paid → show classic
+    // 2. If premium AND classic paid → show basic
+    // 3. If basic OR classic paid (but not premium) → show premium
+    // 4. If all paid → no selection needed
+    
+    if (isPremiumPaid && isClassicPaid && isBasicPaid) {
+      // All templates paid - no default selection
+      defaultTemplateId = "";
+    } else if (isPremiumPaid && isClassicPaid) {
+      // Premium and Classic paid → show Basic
+      defaultTemplateId = "slideshow";
+    } else if (isPremiumPaid) {
+      // Only Premium paid → show Classic
+      defaultTemplateId = "promo";
+    } else if (isBasicPaid || isClassicPaid) {
+      // Basic or Classic paid (but not Premium) → show Premium
+      defaultTemplateId = "textOverlay";
+    } else {
+      // Nothing paid → show Premium by default
+      defaultTemplateId = "textOverlay";
+    }
+
+    if (defaultTemplateId) {
+      const template = localTemplates.find(t => t.id === defaultTemplateId);
+      if (template) {
+        setSelectedTemplate(defaultTemplateId);
+        setSelectedPrice(template.price);
+        setSelectedTemplateName(template.name);
+      }
+    } else {
+      // All templates paid - clear selection
+      setSelectedTemplate("");
+      setSelectedPrice(0);
+      setSelectedTemplateName("");
+    }
+  }, [purchasedTemplateIds, loadingPurchases]);
 
   useEffect(() => {
     // Get userId from searchParams or localStorage
@@ -31,7 +106,21 @@ function TemplatePageContent() {
     }
   }, [searchParams]);
 
+  // Check if all templates are purchased
+  const allTemplatesPurchased = 
+    purchasedTemplateIds.includes("textOverlay") && 
+    purchasedTemplateIds.includes("promo") && 
+    purchasedTemplateIds.includes("slideshow");
+
+  // Check if selected template is already purchased
+  const isSelectedTemplatePurchased = purchasedTemplateIds.includes(selectedTemplate);
+
   const handleTemplateSelect = (templateId: string, price: number) => {
+    // Don't allow selecting already purchased templates
+    if (purchasedTemplateIds.includes(templateId)) {
+      return;
+    }
+    
     const template = localTemplates.find(t => t.id === templateId);
     setSelectedTemplate(templateId);
     setSelectedPrice(price);
@@ -127,12 +216,29 @@ function TemplatePageContent() {
           </div>
         </motion.div>
 
+        {/* All Templates Purchased Message */}
+        {!loadingPurchases && allTemplatesPurchased && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-2xl mx-auto mb-6 sm:mb-8 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center"
+          >
+            <HiCheckCircle className="text-3xl sm:text-4xl text-green-500 mx-auto mb-2 sm:mb-3" />
+            <h3 className="text-base sm:text-xl font-bold text-green-800 mb-1 sm:mb-2">
+              Alle Templates freigeschaltet! 🎉
+            </h3>
+            <p className="text-sm sm:text-base text-green-700">
+              Sie haben bereits alle verfügbaren Templates gekauft. Viel Spaß beim Erstellen Ihrer Videos!
+            </p>
+          </motion.div>
+        )}
+
         {/* Template Picker */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="w-full max-w-6xl mx-auto pb-32" // Added padding for sticky bar
+          className={`w-full max-w-6xl mx-auto ${allTemplatesPurchased ? 'pb-8' : 'pb-32'}`}
         >
           <TemplatePicker 
             onSelect={handleTemplateSelect} 
@@ -142,9 +248,9 @@ function TemplatePageContent() {
         </motion.div>
       </div>
 
-      {/* Sticky Payment Bar at Bottom */}
+      {/* Sticky Payment Bar at Bottom - Hidden if all templates purchased or selected is already paid */}
       <AnimatePresence>
-        {selectedTemplate && selectedPrice && (
+        {selectedTemplate && selectedPrice > 0 && !allTemplatesPurchased && !isSelectedTemplatePurchased && (
           <motion.div
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
