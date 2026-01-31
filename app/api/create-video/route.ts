@@ -90,6 +90,9 @@ export async function POST(req: NextRequest) {
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
     
+    // Set background to white so marriage info image is visible on white background
+    payload.timeline.background = "#ffffff";
+    
     // Get transition and effect based on animation selection
     const selectedTransition = getTransition(animation || "fade");
     const selectedEffect = getEffect(animation || "fade");
