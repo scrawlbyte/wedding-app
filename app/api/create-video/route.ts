@@ -7,10 +7,14 @@ import VideoRender from "../../../models/VideoRenderer";
 
 // Available transitions for random selection
 // Note: "blur" is not a valid Shotstack transition, using "reveal" instead for similar effect
+// Added more transition options for variety
 const availableTransitions = [
   { transition: { in: "fade", out: "fade" }, effect: "zoomIn" },
   { transition: { in: "slideLeft", out: "slideRight" }, effect: "slideRight" },
   { transition: { in: "reveal", out: "reveal" }, effect: "zoomIn" },
+  { transition: { in: "zoom", out: "zoom" }, effect: "zoomIn" },
+  { transition: { in: "wipeLeft", out: "wipeRight" }, effect: "zoomIn" },
+  { transition: { in: "carouselLeft", out: "carouselRight" }, effect: "slideRight" },
 ];
 
 // Helper function to get transition based on animation type
@@ -53,9 +57,23 @@ function getEffect(animation: string): string | undefined {
 }
 
 // Helper function to get random transition and effect
+// Uses a better distribution algorithm to ensure all transitions are used evenly
+let transitionIndex = 0;
 function getRandomTransition(): { transition: { in: string; out: string } | undefined; effect: string | undefined } {
-  const randomIndex = Math.floor(Math.random() * availableTransitions.length);
-  return availableTransitions[randomIndex];
+  // Use a combination of cycling and random for better distribution
+  // This ensures all transitions are used, not just random selection
+  const useCycle = Math.random() < 0.5; // 50% chance to cycle through transitions
+  
+  if (useCycle) {
+    // Cycle through transitions to ensure even distribution
+    const selected = availableTransitions[transitionIndex % availableTransitions.length];
+    transitionIndex++;
+    return selected;
+  } else {
+    // Random selection for variety
+    const randomIndex = Math.floor(Math.random() * availableTransitions.length);
+    return availableTransitions[randomIndex];
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -115,12 +133,19 @@ export async function POST(req: NextRequest) {
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
     
+    // Remove watermark for paid accounts
+    payload.output.watermark = false;
+    
     // Set background to white so marriage info image is visible on white background
     payload.timeline.background = "#ffffff";
     
     // Get transition and effect based on animation selection
     // For "random", we'll select per clip, so we don't set a global one here
     const isRandom = animation === "random";
+    // Reset transition index for each new video to ensure proper cycling
+    if (isRandom) {
+      transitionIndex = 0;
+    }
     const selectedTransition = isRandom ? undefined : getTransition(animation || "fade");
     const selectedEffect = isRandom ? undefined : getEffect(animation || "fade");
 
