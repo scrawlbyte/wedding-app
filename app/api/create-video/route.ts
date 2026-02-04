@@ -10,11 +10,11 @@ import VideoRender from "../../../models/VideoRenderer";
 // Added more transition options for variety
 const availableTransitions = [
   { transition: { in: "fade", out: "fade" }, effect: "zoomIn" },
-  { transition: { in: "slideLeft", out: "slideRight" }, effect: "slideRight" },
+  { transition: { in: "slideLeft", out: "slideRight" }, effect: "zoomIn" },
   { transition: { in: "reveal", out: "reveal" }, effect: "zoomIn" },
   { transition: { in: "zoom", out: "zoom" }, effect: "zoomIn" },
   { transition: { in: "wipeLeft", out: "wipeRight" }, effect: "zoomIn" },
-  { transition: { in: "carouselLeft", out: "carouselRight" }, effect: "slideRight" },
+  { transition: { in: "carouselLeft", out: "carouselRight" }, effect: "zoomIn" },
 ];
 
 // Helper function to get transition based on animation type
@@ -38,22 +38,13 @@ function getTransition(animation: string): { in: string; out: string } | undefin
 }
 
 // Helper function to get effect based on animation type
+// All transitions use zoomIn effect for consistency
 function getEffect(animation: string): string | undefined {
-  switch (animation) {
-    case "fade":
-      return "zoomIn";
-    case "slide":
-      return "slideRight";
-    case "blur":
-      return "zoomIn";
-    case "none":
-      return undefined;
-    case "random":
-      // For random, we'll handle it per clip
-      return undefined;
-    default:
-      return "zoomIn";
+  if (animation === "none" || animation === "random") {
+    return undefined;
   }
+  // All other transitions use zoomIn effect
+  return "zoomIn";
 }
 
 // Helper function to get random transition and effect
