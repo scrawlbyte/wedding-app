@@ -6,10 +6,11 @@ import { localTemplates } from "../../../public/json/templates";
 import VideoRender from "../../../models/VideoRenderer";
 
 // Available transitions for random selection
+// Note: "blur" is not a valid Shotstack transition, using "reveal" instead for similar effect
 const availableTransitions = [
   { transition: { in: "fade", out: "fade" }, effect: "zoomIn" },
   { transition: { in: "slideLeft", out: "slideRight" }, effect: "slideRight" },
-  { transition: { in: "blur", out: "blur" }, effect: "zoomIn" },
+  { transition: { in: "reveal", out: "reveal" }, effect: "zoomIn" },
 ];
 
 // Helper function to get transition based on animation type
@@ -20,7 +21,8 @@ function getTransition(animation: string): { in: string; out: string } | undefin
     case "slide":
       return { in: "slideLeft", out: "slideRight" };
     case "blur":
-      return { in: "blur", out: "blur" };
+      // Shotstack doesn't support "blur", using "reveal" for similar visual effect
+      return { in: "reveal", out: "reveal" };
     case "none":
       return undefined;
     case "random":
