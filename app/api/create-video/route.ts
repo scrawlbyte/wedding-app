@@ -5,6 +5,13 @@ import Marriage from "../../../models/Marriage";
 import { localTemplates } from "../../../public/json/templates";
 import VideoRender from "../../../models/VideoRenderer";
 
+// Available transitions for random selection
+const availableTransitions = [
+  { transition: { in: "fade", out: "fade" }, effect: "zoomIn" },
+  { transition: { in: "slideLeft", out: "slideRight" }, effect: "slideRight" },
+  { transition: { in: "blur", out: "blur" }, effect: "zoomIn" },
+];
+
 // Helper function to get transition based on animation type
 function getTransition(animation: string): { in: string; out: string } | undefined {
   switch (animation) {
@@ -12,7 +19,12 @@ function getTransition(animation: string): { in: string; out: string } | undefin
       return { in: "fade", out: "fade" };
     case "slide":
       return { in: "slideLeft", out: "slideRight" };
+    case "blur":
+      return { in: "blur", out: "blur" };
     case "none":
+      return undefined;
+    case "random":
+      // For random, we'll handle it per clip
       return undefined;
     default:
       return { in: "fade", out: "fade" };
@@ -26,11 +38,22 @@ function getEffect(animation: string): string | undefined {
       return "zoomIn";
     case "slide":
       return "slideRight";
+    case "blur":
+      return "zoomIn";
     case "none":
+      return undefined;
+    case "random":
+      // For random, we'll handle it per clip
       return undefined;
     default:
       return "zoomIn";
   }
+}
+
+// Helper function to get random transition and effect
+function getRandomTransition(): { transition: { in: string; out: string } | undefined; effect: string | undefined } {
+  const randomIndex = Math.floor(Math.random() * availableTransitions.length);
+  return availableTransitions[randomIndex];
 }
 
 export async function POST(req: NextRequest) {
@@ -94,8 +117,10 @@ export async function POST(req: NextRequest) {
     payload.timeline.background = "#ffffff";
     
     // Get transition and effect based on animation selection
-    const selectedTransition = getTransition(animation || "fade");
-    const selectedEffect = getEffect(animation || "fade");
+    // For "random", we'll select per clip, so we don't set a global one here
+    const isRandom = animation === "random";
+    const selectedTransition = isRandom ? undefined : getTransition(animation || "fade");
+    const selectedEffect = isRandom ? undefined : getEffect(animation || "fade");
 
     // Normalize files - support both old format (string URLs) and new format (objects)
     const normalizedFiles = files.map((f: any) => {
@@ -136,11 +161,22 @@ export async function POST(req: NextRequest) {
         scale: 1,
       };
       
-      if (selectedTransition) {
-        introClip.transition = selectedTransition;
-      }
-      if (selectedEffect) {
-        introClip.effect = selectedEffect;
+      // For random, select a random transition for this clip
+      if (isRandom) {
+        const random = getRandomTransition();
+        if (random.transition) {
+          introClip.transition = random.transition;
+        }
+        if (random.effect) {
+          introClip.effect = random.effect;
+        }
+      } else {
+        if (selectedTransition) {
+          introClip.transition = selectedTransition;
+        }
+        if (selectedEffect) {
+          introClip.effect = selectedEffect;
+        }
       }
       
       allClips.push(introClip);
@@ -168,11 +204,22 @@ export async function POST(req: NextRequest) {
           scale: 1,
         };
         
-        if (selectedTransition) {
-          clip.transition = selectedTransition;
-        }
-        if (selectedEffect) {
-          clip.effect = selectedEffect;
+        // For random, select a random transition for each clip
+        if (isRandom) {
+          const random = getRandomTransition();
+          if (random.transition) {
+            clip.transition = random.transition;
+          }
+          if (random.effect) {
+            clip.effect = random.effect;
+          }
+        } else {
+          if (selectedTransition) {
+            clip.transition = selectedTransition;
+          }
+          if (selectedEffect) {
+            clip.effect = selectedEffect;
+          }
         }
 
         currentStart += duration;
@@ -195,11 +242,22 @@ export async function POST(req: NextRequest) {
         scale: 1,
       };
       
-      if (selectedTransition) {
-        outroClip.transition = selectedTransition;
-      }
-      if (selectedEffect) {
-        outroClip.effect = selectedEffect;
+      // For random, select a random transition for this clip
+      if (isRandom) {
+        const random = getRandomTransition();
+        if (random.transition) {
+          outroClip.transition = random.transition;
+        }
+        if (random.effect) {
+          outroClip.effect = random.effect;
+        }
+      } else {
+        if (selectedTransition) {
+          outroClip.transition = selectedTransition;
+        }
+        if (selectedEffect) {
+          outroClip.effect = selectedEffect;
+        }
       }
       
       allClips.push(outroClip);
@@ -244,9 +302,9 @@ export async function POST(req: NextRequest) {
           },
           start: 0,
           length: totalVideoDuration,
-          transition: selectedTransition || { in: "fade", out: "fade" },
+          transition: isRandom ? getRandomTransition().transition || { in: "fade", out: "fade" } : (selectedTransition || { in: "fade", out: "fade" }),
           position: clipTemplate.position || "center",
-          effect: selectedEffect || "zoomIn",
+          effect: isRandom ? getRandomTransition().effect || "zoomIn" : (selectedEffect || "zoomIn"),
           scale: clipTemplate.scale || 1,
         });
 

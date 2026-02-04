@@ -34,9 +34,18 @@ function AlbumPageContent() {
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
-  const [selectedAnimation, setSelectedAnimation] = useState<"fade" | "slide" | "none">("fade");
+  const [selectedAnimation, setSelectedAnimation] = useState<"fade" | "slide" | "blur" | "none" | "random">("fade");
   const [renderingProgress, setRenderingProgress] = useState<string>("");
   const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
+
+  // Transition options array - stored in variable as requested
+  const transitionOptions = [
+    { id: "fade", label: "Einblenden", icon: "✨" },
+    { id: "slide", label: "Schieben", icon: "➡️" },
+    { id: "blur", label: "Unschärfe", icon: "🌫️" },
+    { id: "none", label: "Keine", icon: "⚡" },
+    { id: "random", label: "Zufällig (Alle)", icon: "🎲" },
+  ];
   const [showMusicPicker, setShowMusicPicker] = useState(false);
   const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
   const [musicTrimEnd, setMusicTrimEnd] = useState<number>(0);
@@ -1351,31 +1360,29 @@ function AlbumPageContent() {
                   Übergangsanimation
                 </label>
                 <div className="flex flex-wrap gap-2 sm:gap-3">
-                  {[
-                    { id: "fade", label: "Einblenden", icon: "✨" },
-                    { id: "slide", label: "Schieben", icon: "➡️" },
-                    { id: "none", label: "Keine", icon: "⚡" },
-                  ].map((animation) => (
-                    <motion.button
-                      key={animation.id}
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "none")}
-                      className={`px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl font-medium sm:font-semibold text-xs sm:text-sm shadow-md flex items-center gap-1 sm:gap-2 ${
-                        selectedAnimation === animation.id
-                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
-                          : "bg-white/20 text-white/70 hover:bg-white/30"
-                      }`}
-                    >
-                      <span className="text-sm sm:text-base">{animation.icon}</span>
-                      <span>{animation.label}</span>
-                    </motion.button>
-                  ))}
+                  {transitionOptions.map((animation) => (
+                      <motion.button
+                        key={animation.id}
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "blur" | "none" | "random")}
+                        className={`px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl font-medium sm:font-semibold text-xs sm:text-sm shadow-md flex items-center gap-1 sm:gap-2 ${
+                          selectedAnimation === animation.id
+                            ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
+                            : "bg-white/20 text-white/70 hover:bg-white/30"
+                        }`}
+                      >
+                        <span className="text-sm sm:text-base">{animation.icon}</span>
+                        <span>{animation.label}</span>
+                      </motion.button>
+                    ))}
                 </div>
                 <p className="text-white/60 text-[10px] sm:text-xs mt-2">
                   {selectedAnimation === "fade" && "Sanfter Übergang mit Ein- und Ausblendeffekt"}
                   {selectedAnimation === "slide" && "Dynamischer Übergang mit Schiebebewegung"}
+                  {selectedAnimation === "blur" && "Weicher Übergang mit Unschärfeeffekt"}
                   {selectedAnimation === "none" && "Direkter Übergang ohne Animation"}
+                  {selectedAnimation === "random" && "Zufällige Übergänge für jeden Clip - alle Effekte werden verwendet"}
                 </p>
               </div>
 
