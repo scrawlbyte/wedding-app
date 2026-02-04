@@ -49,32 +49,32 @@ function TemplatePageContent() {
   useEffect(() => {
     if (loadingPurchases) return;
 
-    const isPremiumPaid = purchasedTemplateIds.includes("textOverlay");
-    const isClassicPaid = purchasedTemplateIds.includes("promo");
-    const isBasicPaid = purchasedTemplateIds.includes("slideshow");
+    const isDeluxePaid = purchasedTemplateIds.includes("textOverlay");
+    const isPremiumPaid = purchasedTemplateIds.includes("promo");
+    const isStandardPaid = purchasedTemplateIds.includes("slideshow");
     
     let defaultTemplateId = "";
     
     // Logic for default selection:
-    // 1. If premium paid → show classic
-    // 2. If premium AND classic paid → show basic
-    // 3. If basic OR classic paid (but not premium) → show premium
+    // 1. If Deluxe paid → show Premium
+    // 2. If Deluxe AND Premium paid → show Standard
+    // 3. If Standard OR Premium paid (but not Deluxe) → show Deluxe
     // 4. If all paid → no selection needed
     
-    if (isPremiumPaid && isClassicPaid && isBasicPaid) {
+    if (isDeluxePaid && isPremiumPaid && isStandardPaid) {
       // All templates paid - no default selection
       defaultTemplateId = "";
-    } else if (isPremiumPaid && isClassicPaid) {
-      // Premium and Classic paid → show Basic
+    } else if (isDeluxePaid && isPremiumPaid) {
+      // Deluxe and Premium paid → show Standard
       defaultTemplateId = "slideshow";
-    } else if (isPremiumPaid) {
-      // Only Premium paid → show Classic
+    } else if (isDeluxePaid) {
+      // Only Deluxe paid → show Premium
       defaultTemplateId = "promo";
-    } else if (isBasicPaid || isClassicPaid) {
-      // Basic or Classic paid (but not Premium) → show Premium
+    } else if (isStandardPaid || isPremiumPaid) {
+      // Standard or Premium paid (but not Deluxe) → show Deluxe
       defaultTemplateId = "textOverlay";
     } else {
-      // Nothing paid → show Premium by default
+      // Nothing paid → show Deluxe by default
       defaultTemplateId = "textOverlay";
     }
 

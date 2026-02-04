@@ -11,7 +11,7 @@ export type Template = {
 export const localTemplates: Template[] = [
   {
     id: "slideshow",
-    name: "Basic",
+    name: "Standard",
     description: "Elegante Foto-Slideshow mit sanften Übergängen. Perfekt für Ihre schönsten Hochzeitsmomente. Unterstützt nur Bilder.",
     img: "/templates/template1.jpg",
     price: 69,
@@ -40,7 +40,7 @@ export const localTemplates: Template[] = [
   },
   {
     id: "promo",
-    name: "Classic",
+    name: "Premium",
     price: 99,
     description:
       "Modernes Video-Template im cinematischen Stil. Ideal für bewegte Aufnahmen Ihrer Hochzeit. Unterstützt nur Videos.",
@@ -70,7 +70,7 @@ export const localTemplates: Template[] = [
   },
   {
     id: "textOverlay",
-    name: "Premium",
+    name: "Deluxe",
     description: "Unser bestes Template! Professionelle Produktion mit cinematischen Effekten. Kombinieren Sie Fotos & Videos für ein einzigartiges Hochzeitsvideo.",
     img: "/templates/template3.jpg",
     price: 129,

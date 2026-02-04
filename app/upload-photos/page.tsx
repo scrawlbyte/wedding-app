@@ -40,28 +40,28 @@ function UploadPhotosContent() {
     acceptTypes: string;
   } => {
     switch (templateId) {
-      case "slideshow": // Basic - Images only
+      case "slideshow": // Standard - Images only
         return { 
           imagesAllowed: true, 
           videosAllowed: false, 
           label: "Nur Bilder",
-          templateName: "Basic",
+          templateName: "Standard",
           acceptTypes: "image/*"
         };
-      case "promo": // Classic - Videos only
+      case "promo": // Premium - Videos only
         return { 
           imagesAllowed: false, 
           videosAllowed: true, 
           label: "Nur Videos",
-          templateName: "Classic",
+          templateName: "Premium",
           acceptTypes: "video/*"
         };
-      case "textOverlay": // Premium - Both
+      case "textOverlay": // Deluxe - Both
         return { 
           imagesAllowed: true, 
           videosAllowed: true, 
           label: "Bilder & Videos",
-          templateName: "Premium",
+          templateName: "Deluxe",
           acceptTypes: "image/*,video/*"
         };
       default:

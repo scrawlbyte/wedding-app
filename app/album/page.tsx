@@ -80,11 +80,11 @@ function AlbumPageContent() {
   // Helper function to get allowed media types for each template
   const getTemplateMediaRestriction = (templateId: string): { imagesAllowed: boolean; videosAllowed: boolean; label: string } => {
     switch (templateId) {
-      case "slideshow": // Basic - Images only
+      case "slideshow": // Standard - Images only
         return { imagesAllowed: true, videosAllowed: false, label: "Nur Bilder" };
-      case "promo": // Classic - Videos only
+      case "promo": // Premium - Videos only
         return { imagesAllowed: false, videosAllowed: true, label: "Nur Videos" };
-      case "textOverlay": // Premium - Both
+      case "textOverlay": // Deluxe - Both
         return { imagesAllowed: true, videosAllowed: true, label: "Bilder & Videos" };
       default:
         return { imagesAllowed: true, videosAllowed: true, label: "Bilder & Videos" };
