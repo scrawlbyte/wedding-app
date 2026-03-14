@@ -124,9 +124,6 @@ export async function POST(req: NextRequest) {
     payload.output = payload.output || {};
     payload.output.aspectRatio = ratio || "16:9";
     
-    // Remove watermark for paid accounts
-    payload.output.watermark = false;
-    
     // Set background to white so marriage info image is visible on white background
     payload.timeline.background = "#ffffff";
     

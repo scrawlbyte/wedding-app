@@ -107,7 +107,7 @@ export default function ChangePassword() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="absolute top-6 left-6 z-20"
+        className="back-button-container"
       >
         <motion.div
           whileHover={{ scale: 1.1 }}

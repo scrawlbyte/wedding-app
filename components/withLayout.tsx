@@ -84,7 +84,8 @@ export function withLayout<T extends object>(
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
-            className="fixed top-0 left-0 w-full flex justify-between items-center p-2 z-40 bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-b border-amber-200/50"
+            className="fixed top-0 left-0 w-full flex justify-between items-center p-2 z-40 bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-b border-amber-200/50 safe-area-top"
+            style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
           >
             {/* Menu Button */}
             <motion.div
@@ -142,6 +143,7 @@ export function withLayout<T extends object>(
               delay: 0.1,
             }}
             className="fixed bottom-0 left-0 w-full bg-gradient-to-r from-amber-50 to-orange-50 backdrop-blur-sm shadow-sm border-t border-amber-200/50 py-2 sm:py-2.5 z-50"
+            style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex justify-around px-4 sm:px-6 max-w-lg mx-auto">
               {icons.map(({ path, icon, label }) => {
