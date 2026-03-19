@@ -258,6 +258,41 @@ body {
   font-family: "Mulish", sans-serif !important;
 }
 
+/* Safe area insets for mobile devices */
+@supports (padding: max(0px)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Safe area for bottom navigation */
+.safe-area-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Safe area for top header */
+.safe-area-top {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+/* Back button positioning - not sticky to left edge */
+.back-button-container {
+  position: absolute;
+  top: 1.5rem;
+  left: 1rem;
+  z-index: 20;
+}
+
+/* On mobile, add safe area inset for back button */
+@supports (padding: max(0px)) {
+  .back-button-container {
+    left: max(1rem, calc(1rem + env(safe-area-inset-left)));
+  }
+}
+
 .log-content {
   font-weight: 500;
   line-height: 50px;

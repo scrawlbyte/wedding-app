@@ -86,6 +86,31 @@ export default async function Home() {
                 </Link>
               </p>
             </div>
+
+            {/* Support / Feedback */}
+            <div className="pt-3">
+              <p className="text-xs md:text-sm text-gray-500">
+                Need help or want to share feedback?{' '}
+                <Link
+                  href="/support?mode=support"
+                  className="text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300 hover:underline"
+                >
+                  Support & Feedback
+                </Link>
+              </p>
+            </div>
+
+            <div className="pt-1">
+              <p className="text-xs md:text-sm text-gray-500">
+                Prefer feedback only?{' '}
+                <Link
+                  href="/support?mode=feedback"
+                  className="text-amber-600 hover:text-amber-700 font-medium transition-colors duration-300 hover:underline"
+                >
+                  Send Feedback
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </div>

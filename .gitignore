@@ -34,3 +34,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Capacitor
+/android
+/ios
+/.capacitor
+
+# Android Keystore (sensitive - never commit!)
+*.keystore
+android/keystore.properties

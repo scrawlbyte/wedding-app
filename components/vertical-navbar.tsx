@@ -55,6 +55,14 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
         onClose();
       },
     },
+    {
+      icon: <HiInformationCircle className="text-xl" />,
+      label: "Support & Feedback",
+      onClick: () => {
+        router.push("/support");
+        onClose();
+      },
+    },
   ];
 
   return (

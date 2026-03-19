@@ -236,6 +236,26 @@ export default function Profile() {
                   <motion.div
                     whileHover={{ scale: 1.02, x: 5 }}
                     whileTap={{ scale: 0.98 }}
+                    onClick={() => router.push("/support")}
+                    className="flex items-center p-4 bg-gray-50 hover:bg-amber-50 rounded-xl cursor-pointer transition-all duration-300 border border-gray-100 hover:border-amber-200"
+                  >
+                    <div className="flex-shrink-0 w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mr-4">
+                      <HiDocumentText className="text-amber-600 text-xl" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-gray-800">
+                        Support & Feedback
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Help and send feedback
+                      </p>
+                    </div>
+                    <HiArrowLeft className="text-gray-400 transform rotate-180" />
+                  </motion.div>
+
+                  <motion.div
+                    whileHover={{ scale: 1.02, x: 5 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => setPopupVisible(true)}
                     className="flex items-center p-4 bg-gray-50 hover:bg-red-50 rounded-xl cursor-pointer transition-all duration-300 border border-gray-100 hover:border-red-200"
                   >
