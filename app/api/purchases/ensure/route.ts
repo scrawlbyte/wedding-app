@@ -5,9 +5,9 @@ import User from "../../../../models/User";
 import mongoose from "mongoose";
 
 /**
- * Ensure purchase exists in database
- * This is a fallback if the webhook didn't fire or failed
- * Can be called from the success page after payment
+ * Web: ensure a Stripe (or manual) purchase exists — fallback if the webhook did not run.
+ * Called from the post-checkout success page with userId + templateId.
+ * Mobile IAP uses POST /api/purchases/iap instead.
  */
 export async function POST(req: NextRequest) {
   try {

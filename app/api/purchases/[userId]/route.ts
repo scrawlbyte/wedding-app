@@ -67,9 +67,27 @@ export async function GET(
 
     console.log("✅ Returning templates:", purchasedTemplates.length);
 
+    const purchaseHistory = purchases.map((p) => {
+      const template = localTemplates.find((t) => t.id === p.templateId);
+      return {
+        id: p._id.toString(),
+        templateId: p.templateId,
+        templateName: template?.name ?? p.templateId,
+        description: template?.description ?? "",
+        img: template?.img ?? null,
+        price: template?.price ?? null,
+        purchasedAt: p.createdAt,
+        paymentMethod: p.paymentMethod ?? "",
+        transactionId: p.transactionId ?? "",
+        email: p.email ?? "",
+        iapProductId: p.iapProductId ?? null,
+      };
+    });
+
     return NextResponse.json({
       success: true,
       templates: purchasedTemplates,
+      purchaseHistory,
       debug: {
         userId,
         purchasesCount: purchases.length,

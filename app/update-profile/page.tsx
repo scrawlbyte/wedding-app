@@ -23,10 +23,40 @@ export default function UserProfile() {
     profile: "",
   });
 
-  const inputRef = useRef<any>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const { data: session, status } = useSession();
   const router = useRouter();
+
+  /** Reset file input so the picker opens again (same file re-select works; fixes return navigation). */
+  const resetFileInput = () => {
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+  };
+
+  const openProfileFilePicker = () => {
+    resetFileInput();
+    inputRef.current?.click();
+  };
+
+  const previewRef = useRef<string | null>(null);
+  useEffect(() => {
+    previewRef.current = preview;
+  }, [preview]);
+
+  useEffect(() => {
+    resetFileInput();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const url = previewRef.current;
+      if (url?.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, []);
 
   // Define userExist function before using it
   const userExist = async () => {
@@ -123,6 +153,7 @@ export default function UserProfile() {
 
       if (!allowedTypes.includes(selectedFile.type)) {
         setErrorMessage("Invalid file type! Only JPG, PNG, and GIF allowed.");
+        resetFileInput();
         return;
       }
       if (selectedFile.size > maxSize) {
@@ -133,14 +164,20 @@ export default function UserProfile() {
             1024
           ).toFixed(2)}MB`
         );
+        resetFileInput();
         return;
       }
 
+      setPreview((prev) => {
+        if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(selectedFile);
+      });
       setFile(selectedFile);
-      setPreview(URL.createObjectURL(selectedFile));
       setErrorMessage(null);
       setSuccessMessage(null);
     }
+    // Allow choosing the same file again next time
+    resetFileInput();
   }
 
   return (
@@ -174,7 +211,7 @@ export default function UserProfile() {
         </motion.div>
       </motion.div>
 
-      {/* Hidden file input */}
+      {/* Hidden file input — no `capture` so mobile can pick from gallery or files */}
       <input
         ref={inputRef}
         className="hidden"
@@ -182,7 +219,7 @@ export default function UserProfile() {
         onChange={uploadProfilePicture}
         name="profilePic"
         id="profilePicInput"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
       />
 
       {/* Main Content */}
@@ -220,33 +257,54 @@ export default function UserProfile() {
               className="text-center mb-8"
             >
               <div className="relative inline-block">
-                <div className="relative w-24 h-24 md:w-28 md:h-28">
+                <button
+                  type="button"
+                  className="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-amber-200 shadow-lg overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                  onClick={openProfileFilePicker}
+                  aria-label="Choose profile picture from files or gallery"
+                >
                   {preview ? (
                     <Image
                       src={preview}
                       alt="Preview"
                       fill
-                      className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
+                      className="object-cover"
+                      sizes="(max-width: 768px) 96px, 112px"
                     />
                   ) : (
                     <Image
-                      className="rounded-full border-4 border-amber-200 object-cover shadow-lg"
+                      className="object-cover"
                       src={user?.profile && user?.profile !== "" ? `${process.env.NEXT_PUBLIC_BASE_URL}${user?.profile}` :  "/user-picture.png"}
                       alt="User Profile"
                       fill
+                      sizes="(max-width: 768px) 96px, 112px"
                     />
                   )}
-                </div>
+                </button>
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  className="absolute -bottom-2 -right-2 w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors duration-300"
-                  onClick={() => inputRef.current.click()}
+                  className="absolute -bottom-2 -right-2 w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors duration-300 z-10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openProfileFilePicker();
+                  }}
+                  aria-label="Change profile picture"
                 >
                   <HiCamera className="text-white text-xl" />
                 </motion.button>
               </div>
-              <p className="text-sm text-gray-500 mt-2">Click camera icon to change picture</p>
+              <p className="text-sm text-gray-500 mt-2">
+                Tap the photo or camera to choose an image from your files or gallery
+              </p>
+              <button
+                type="button"
+                onClick={openProfileFilePicker}
+                className="mt-2 text-sm font-semibold text-amber-700 hover:text-amber-800 underline"
+              >
+                Choose photo from files
+              </button>
             </motion.div>
 
             {/* Messages */}

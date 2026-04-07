@@ -7,6 +7,8 @@ const PurchaseSchema = new Schema(
     templateId: { type: String, required: true },
     transactionId: { type: String, required: true },
     paymentMethod: { type: String, required: true },
+    /** App Store / Play product id when paymentMethod is iap_ios / iap_android */
+    iapProductId: { type: String, required: false },
   },
   { timestamps: true }
 );

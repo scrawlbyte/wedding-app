@@ -20,6 +20,8 @@ export default function RootLayout({ children }) {
     <html lang="en" className={poiretOne.variable}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta name="color-scheme" content="light" />
+        <meta name="theme-color" content="#FEF3C7" />
       </head>
       <body className={inter.className}>
         <StatusBarInit />

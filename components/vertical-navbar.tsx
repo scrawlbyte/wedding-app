@@ -7,6 +7,7 @@ import {
   HiHeart,
   HiLogout,
   HiInformationCircle,
+  HiShoppingBag,
 } from "react-icons/hi";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
@@ -44,6 +45,14 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
       onClick: () => {
         // TODO: Create wedding info form page
         router.push("/wedding-info");
+        onClose();
+      },
+    },
+    {
+      icon: <HiShoppingBag className="text-xl" />,
+      label: "Meine Käufe",
+      onClick: () => {
+        router.push("/purchase-history");
         onClose();
       },
     },
@@ -98,7 +107,7 @@ export default function Navbar({ isVisible, onClose }: NavbarProps) {
                     />
                   </div>
                   <h2 className="text-xl font-bold bg-gradient-to-r from-amber-700 to-orange-700 bg-clip-text text-transparent">
-                    Wedding App
+                    Your Wedding Album
                   </h2>
                 </div>
                 <motion.button
