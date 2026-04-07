@@ -11,6 +11,7 @@ import {
   HiExternalLink,
   HiClipboardCopy,
   HiDownload,
+  HiDocumentText,
 } from "react-icons/hi";
 
 type PurchaseHistoryItem = {
@@ -61,6 +62,7 @@ function PurchaseHistoryContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [pdfLoadingId, setPdfLoadingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -116,6 +118,28 @@ function PurchaseHistoryContent() {
       document.body.removeChild(a);
     } catch {
       setError("QR-Download fehlgeschlagen");
+    }
+  };
+
+  const openInvitePdf = async (templateId: string, itemId: string) => {
+    if (!userId) return;
+    setPdfLoadingId(itemId);
+    setError(null);
+    try {
+      const { data } = await axios.post("/api/guest-invite-pdf/token", {
+        userId,
+        templateId,
+      });
+      if (!data?.success || typeof data.url !== "string") {
+        throw new Error(data?.message || "PDF-Link fehlgeschlagen");
+      }
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    } catch (e: unknown) {
+      setError(
+        e instanceof Error ? e.message : "PDF konnte nicht erstellt werden"
+      );
+    } finally {
+      setPdfLoadingId(null);
     }
   };
 
@@ -258,6 +282,19 @@ function PurchaseHistoryContent() {
                               >
                                 <HiDownload />
                                 QR speichern (PNG)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={pdfLoadingId === item.id}
+                                onClick={() =>
+                                  openInvitePdf(item.templateId, item.id)
+                                }
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-60"
+                              >
+                                <HiDocumentText />
+                                {pdfLoadingId === item.id
+                                  ? "PDF wird vorbereitet…"
+                                  : "Einladungs-PDF (QR)"}
                               </button>
                             </div>
                             <p className="text-xs text-gray-400 break-all">
