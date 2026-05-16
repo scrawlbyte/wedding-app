@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/authOptions";
+import { getAuthUser } from "../../../../lib/getAuthUser";
 import { connectMongoDB } from "../../../../lib/mongodb";
-import User from "../../../../models/User";
 import Purchase from "../../../../models/Purchase";
 import { createPdfDownloadToken } from "../../../../lib/pdfInviteToken";
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
+    const authUser = await getAuthUser(req);
+    if (!authUser) {
       return NextResponse.json(
         { success: false, message: "Not authenticated" },
         { status: 401 }
@@ -27,14 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     await connectMongoDB();
-    const user = await User.findOne({ email: session.user.email });
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User not found" },
-        { status: 404 }
-      );
-    }
-    if (String(user._id) !== String(userId)) {
+    if (String(authUser.id) !== String(userId)) {
       return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 

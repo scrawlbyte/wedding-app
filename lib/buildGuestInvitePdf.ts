@@ -1,7 +1,17 @@
 import fs from "fs";
 import path from "path";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { jsPDF } from "jspdf";
-import qrcode from "qrcode";
+import QRCode from "qrcode";
+import {
+  GUEST_INVITE_PDF_H,
+  GUEST_INVITE_PDF_W,
+  guestInviteFooter,
+  guestInviteHeadline,
+  guestInviteInstructionLines,
+  guestInviteInstructionTitle,
+  guestInviteQrOptions,
+} from "./guestInvitePdfShared";
 
 export type GuestInvitePdfInput = {
   brideName: string;
@@ -11,157 +21,220 @@ export type GuestInvitePdfInput = {
   guestUploadUrl: string;
 };
 
-const MM_W = 210;
-const MM_H = 297;
-const MARGIN = 14;
-
-function drawWrappedText(
-  pdf: jsPDF,
+function wrapLines(
+  ctx: { measureText: (t: string) => { width: number } },
   text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number
-): number {
-  const lines = pdf.splitTextToSize(text, maxWidth);
-  pdf.text(lines, x, y);
-  return y + lines.length * lineHeight;
+  maxWidth: number
+): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width <= maxWidth) {
+      line = test;
+    } else {
+      if (line) {
+        lines.push(line);
+      }
+      line = w;
+    }
+  }
+  if (line) {
+    lines.push(line);
+  }
+  return lines.length ? lines : [""];
 }
 
+/** Renders the same 500×800 layout as `PDFTemplate`, then fits it on A4 like `success/page.tsx` (html2canvas + jsPDF). */
 export async function buildGuestInvitePdfBuffer(
   input: GuestInvitePdfInput
 ): Promise<Buffer> {
-  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const W = GUEST_INVITE_PDF_W;
+  const H = GUEST_INVITE_PDF_H;
+  /** Match success/page.tsx html2canvas `scale: 2` bitmap size for comparable sharpness. */
+  const canvas = createCanvas(W * 2, H * 2);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Canvas 2D context not available");
+  }
+  ctx.scale(2, 2);
 
-  pdf.setFillColor(254, 243, 199);
-  pdf.rect(0, 0, MM_W, MM_H, "F");
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#fef3c7");
+  bg.addColorStop(0.5, "#fed7aa");
+  bg.addColorStop(1, "#fef3c7");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
-  let y = MARGIN + 8;
+  const pad = 15;
+  let y = pad + 12;
+  const cx = 250;
 
-  const logoPath = path.join(process.cwd(), "public", "weddingLogo.png");
+  const logoCy = y + 75;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, logoCy, 75, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#f59e0b";
+  ctx.stroke();
+  ctx.clip();
   try {
+    const logoPath = path.join(process.cwd(), "public", "weddingLogo.png");
     const logoBuf = fs.readFileSync(logoPath);
-    const b64 = logoBuf.toString("base64");
-    const logoW = 36;
-    const logoH = 27;
-    pdf.addImage(
-      `data:image/png;base64,${b64}`,
-      "PNG",
-      (MM_W - logoW) / 2,
-      y,
-      logoW,
-      logoH
-    );
-    y += logoH + 10;
+    const logo = await loadImage(logoBuf);
+    ctx.drawImage(logo, cx - 60, logoCy - 40, 120, 80);
   } catch {
-    y += 4;
+    /* optional asset */
+  }
+  ctx.restore();
+
+  y += 150 + 16;
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = "bold 28px Georgia, serif";
+  ctx.fillStyle = "#1f2937";
+  ctx.fillText(`${input.brideName} & ${input.groomName}`, cx, y + 24);
+  y += 28 + 6 + 16;
+
+  ctx.font = "500 18px Arial, sans-serif";
+  ctx.fillStyle = "#374151";
+  ctx.fillText(input.marriageDate, cx, y + 16);
+  y += 18 + 3;
+
+  if (input.location?.trim()) {
+    ctx.font = "14px Arial, sans-serif";
+    ctx.fillStyle = "#6b7280";
+    const locLines = wrapLines(ctx, input.location.trim(), 430);
+    for (const locLine of locLines) {
+      ctx.fillText(locLine, cx, y + 12);
+      y += 14;
+    }
   }
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
-  pdf.setTextColor(31, 41, 55);
-  pdf.text(`${input.brideName} & ${input.groomName}`, MM_W / 2, y, {
-    align: "center",
+  y += 20;
+
+  const divGrad = ctx.createLinearGradient(cx - 40, y, cx + 40, y);
+  divGrad.addColorStop(0, "#f59e0b");
+  divGrad.addColorStop(1, "#f97316");
+  ctx.fillStyle = divGrad;
+  ctx.fillRect(cx - 40, y, 80, 2);
+  y += 2 + 20;
+
+  ctx.font = "600 16px Arial, sans-serif";
+  ctx.fillStyle = "#1f2937";
+  ctx.fillText(guestInviteHeadline, cx, y + 14);
+  y += 16 + 10;
+
+  const outerX = cx - 86;
+  const outerY = y;
+  const outerSize = 172;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.1)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(outerX, outerY, outerSize, outerSize, 12);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(outerX, outerY, outerSize, outerSize, 12);
+  ctx.stroke();
+
+  const innerX = outerX + 16;
+  const innerY = outerY + 16;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(innerX, innerY, 140, 140, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  const qrPng = await QRCode.toBuffer(input.guestUploadUrl, {
+    ...guestInviteQrOptions,
+    type: "png",
   });
-  y += 10;
+  const qrImg = await loadImage(qrPng);
+  ctx.drawImage(qrImg, innerX + 5, innerY + 5, 130, 130);
 
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(12);
-  pdf.setTextColor(55, 65, 81);
-  pdf.text(input.marriageDate, MM_W / 2, y, { align: "center" });
-  y += 7;
+  y += outerSize + 20;
 
-  if (input.location) {
-    pdf.setFontSize(10);
-    pdf.setTextColor(107, 114, 128);
-    y = drawWrappedText(
-      pdf,
-      input.location,
-      MARGIN,
-      y,
-      MM_W - 2 * MARGIN,
-      5
-    );
-    y += 4;
+  const instrMaxW = 360;
+  const instrX = cx - instrMaxW / 2;
+  const instrPad = 14;
+  const titleLine = 15;
+  const titleBelow = 10;
+  const lineH = 11;
+  const lineGap = 5;
+  const bulletTotalH =
+    guestInviteInstructionLines.length * (lineH + lineGap) - lineGap;
+  const instrH = instrPad * 2 + titleLine + titleBelow + bulletTotalH;
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.6)";
+  ctx.lineWidth = 1;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.1)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+  ctx.beginPath();
+  ctx.roundRect(instrX, y, instrMaxW, instrH, 8);
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.roundRect(instrX, y, instrMaxW, instrH, 8);
+  ctx.stroke();
+
+  let iy = y + instrPad;
+  ctx.font = "600 15px Arial, sans-serif";
+  ctx.fillStyle = "#1f2937";
+  ctx.fillText(guestInviteInstructionTitle, cx, iy + 12);
+  iy += titleLine + titleBelow;
+
+  ctx.textAlign = "left";
+  ctx.font = "11px Arial, sans-serif";
+  ctx.fillStyle = "#374151";
+  const textLeft = instrX + instrPad;
+  for (const line of guestInviteInstructionLines) {
+    ctx.fillText(line, textLeft, iy + 10);
+    iy += lineH + lineGap;
   }
 
-  pdf.setDrawColor(245, 158, 11);
-  pdf.setLineWidth(0.6);
-  pdf.line(MM_W / 2 - 18, y, MM_W / 2 + 18, y);
-  y += 12;
+  ctx.textAlign = "center";
+  ctx.font = "11px Arial, sans-serif";
+  ctx.fillStyle = "#6b7280";
+  ctx.fillText(guestInviteFooter, cx, H - pad - 4);
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.setTextColor(31, 41, 55);
-  pdf.text(
-    "QR-Code für Foto-Upload und Video-Upload",
-    MM_W / 2,
-    y,
-    { align: "center" }
-  );
-  y += 10;
+  const pngBuf = canvas.toBuffer("image/png");
+  const dataUrl = `data:image/png;base64,${pngBuf.toString("base64")}`;
 
-  const qrDataUrl = await qrcode.toDataURL(input.guestUploadUrl, {
-    width: 260,
-    margin: 1,
-    color: { dark: "#000000", light: "#ffffff" },
-    errorCorrectionLevel: "M",
-  });
-
-  const qrMm = 42;
-  const qrX = (MM_W - qrMm) / 2;
-  pdf.setFillColor(255, 255, 255);
-  pdf.roundedRect(qrX - 3, y - 3, qrMm + 6, qrMm + 6, 2, 2, "F");
-  pdf.setDrawColor(245, 158, 11);
-  pdf.setLineWidth(0.4);
-  pdf.roundedRect(qrX - 3, y - 3, qrMm + 6, qrMm + 6, 2, 2, "S");
-  pdf.addImage(qrDataUrl, "PNG", qrX, y, qrMm, qrMm);
-  y += qrMm + 14;
-
-  pdf.setFillColor(255, 255, 255);
-  const boxH = 42;
-  pdf.roundedRect(MARGIN, y, MM_W - 2 * MARGIN, boxH, 2, 2, "F");
-  pdf.setDrawColor(253, 186, 116);
-  strokeSoftInnerBorder(pdf, MARGIN, y, MM_W - 2 * MARGIN, boxH);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10);
-  pdf.setTextColor(31, 41, 55);
-  pdf.text("Anleitung für Gäste", MARGIN + 4, y + 7);
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(8);
-  pdf.setTextColor(55, 65, 81);
-  const bullets = [
-    "• Scanne den QR-Code mit deinem Smartphone",
-    "• Lade deine schönsten Hochzeitsfotos hoch",
-    "• Werde Teil der gemeinsamen Erinnerung",
-    "• Alle Fotos werden automatisch gesammelt",
-  ];
-  let by = y + 13;
-  for (const line of bullets) {
-    pdf.text(line, MARGIN + 4, by);
-    by += 4.2;
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const margin = 10;
+  const maxWidth = pageWidth - 2 * margin;
+  const maxHeight = pageHeight - 2 * margin;
+  let imgWidth = maxWidth;
+  let imgHeight = (H * imgWidth) / W;
+  let finalWidth = imgWidth;
+  let finalHeight = imgHeight;
+  if (imgHeight > maxHeight) {
+    finalHeight = maxHeight;
+    finalWidth = (W * finalHeight) / H;
   }
+  const px = (pageWidth - finalWidth) / 2;
+  const py = (pageHeight - finalHeight) / 2;
+  pdf.addImage(dataUrl, "PNG", px, py, finalWidth, finalHeight);
 
-  y += boxH + 10;
-  pdf.setFontSize(8);
-  pdf.setTextColor(107, 114, 128);
-  pdf.text("Generated by Your Wedding Album", MM_W / 2, MM_H - MARGIN, {
-    align: "center",
-  });
-
-  const out = pdf.output("arraybuffer");
-  return Buffer.from(out);
-}
-
-function strokeSoftInnerBorder(
-  pdf: jsPDF,
-  x: number,
-  y: number,
-  w: number,
-  h: number
-) {
-  pdf.setDrawColor(253, 186, 116);
-  pdf.setLineWidth(0.2);
-  pdf.roundedRect(x + 0.3, y + 0.3, w - 0.6, h - 0.6, 1.8, 1.8, "S");
+  return Buffer.from(pdf.output("arraybuffer"));
 }

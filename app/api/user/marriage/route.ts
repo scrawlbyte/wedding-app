@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/authOptions";
+import { getAuthUser } from "../../../../lib/getAuthUser";
 import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../../lib/mongodb";
 import User from "../../../../models/User";
@@ -17,8 +16,8 @@ async function deleteWeddingImage(publicId: string): Promise<void> {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email)
+    const authUser = await getAuthUser(req);
+    if (!authUser)
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
@@ -32,7 +31,7 @@ export async function POST(req: NextRequest) {
       );
 
     await connectMongoDB();
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findById(authUser.id);
     if (!user)
       return NextResponse.json(
         { success: false, message: "User not found" },
@@ -69,8 +68,8 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email)
+    const authUser = await getAuthUser(req);
+    if (!authUser)
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
@@ -84,7 +83,7 @@ export async function PUT(req: NextRequest) {
       );
 
     await connectMongoDB();
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findById(authUser.id);
     if (!user)
       return NextResponse.json(
         { success: false, message: "User not found" },
@@ -134,15 +133,15 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email)
+    const authUser = await getAuthUser(req);
+    if (!authUser)
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
       );
 
     await connectMongoDB();
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findById(authUser.id);
     if (!user)
       return NextResponse.json(
         { success: false, message: "User not found" },
@@ -180,15 +179,15 @@ export async function DELETE(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email)
+    const authUser = await getAuthUser(req);
+    if (!authUser)
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
       );
 
     await connectMongoDB();
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findById(authUser.id);
     if (!user)
       return NextResponse.json(
         { success: false, message: "User not found" },

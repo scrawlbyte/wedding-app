@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import Link from "next/link";
 import QRCode from "react-qr-code";
 import { withLayout } from "../../components/withLayout";
 import { motion } from "framer-motion";
@@ -151,9 +152,19 @@ function PurchaseHistoryContent() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-10"
         >
-          <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 mb-2 flex items-center justify-center gap-2">
-            <HiShoppingBag className="text-amber-600" />
-            Meine Käufe
+          <h1 className="text-3xl sm:text-4xl font-bold text-amber-900 mb-2 flex items-center justify-center gap-3">
+            <motion.button
+              type="button"
+              onClick={() => load()}
+              title="Käufe aktualisieren"
+              aria-label="Käufe aktualisieren"
+              className="rounded-2xl p-2.5 text-orange-600 bg-amber-100/70 border border-amber-200/80 shadow-sm hover:text-orange-700 hover:bg-amber-200/50 hover:border-amber-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 transition-all active:scale-95"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+            >
+              <HiShoppingBag className="w-8 h-8 sm:w-9 sm:h-9 drop-shadow-sm" />
+            </motion.button>
+            <span className="leading-tight">Meine Käufe</span>
           </h1>
           <p className="text-amber-800/80 text-base sm:text-lg">
             Vorlagen, Kaufdatum und QR-Code für den Gast-Upload pro Vorlage
@@ -175,7 +186,20 @@ function PurchaseHistoryContent() {
             animate={{ opacity: 1 }}
             className="rounded-2xl bg-white/80 border border-amber-200 p-10 text-center shadow-sm"
           >
-            <HiShoppingBag className="text-5xl text-amber-300 mx-auto mb-4" />
+            <Link
+              href="/template"
+              className="inline-flex mx-auto mb-4 rounded-2xl p-4 bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200/90 text-orange-600 shadow-md hover:shadow-lg hover:from-amber-50 hover:to-orange-50 hover:text-orange-700 hover:border-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 transition-all active:scale-95"
+              title="Vorlagen ansehen"
+              aria-label="Zu den Vorlagen"
+            >
+              <motion.span
+                className="inline-block"
+                whileHover={{ scale: 1.08, rotate: -4 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <HiShoppingBag className="w-14 h-14 sm:w-16 sm:h-16 drop-shadow" />
+              </motion.span>
+            </Link>
             <h2 className="text-xl font-bold text-gray-800 mb-2">
               Noch keine Käufe
             </h2>
@@ -235,15 +259,25 @@ function PurchaseHistoryContent() {
                     </div>
 
                     <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-start border-t border-amber-100 pt-6">
-                      <div className="flex flex-col items-center bg-amber-50/80 rounded-2xl p-6 border border-amber-100">
-                        <div className="flex items-center gap-2 text-amber-800 font-semibold mb-4">
-                          <HiQrcode />
-                          Gast-Upload QR
+                      <div className="flex flex-col items-center bg-gradient-to-b from-amber-50/90 to-orange-50/50 rounded-2xl p-6 border border-amber-100 shadow-sm hover:border-amber-200/90 hover:shadow-md transition-shadow">
+                        <div className="flex items-center gap-2.5 text-violet-900 font-semibold mb-4">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600 border border-violet-200/80 shadow-sm">
+                            <HiQrcode className="w-6 h-6" aria-hidden />
+                          </span>
+                          <span>Gast-Upload QR</span>
                         </div>
                         {url ? (
-                          <div className="bg-white p-4 rounded-xl shadow-inner">
+                          <motion.a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Gast-Upload im neuen Tab öffnen"
+                            className="bg-white p-4 rounded-xl shadow-inner ring-2 ring-transparent hover:ring-violet-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 transition-all cursor-pointer block"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
                             <QRCode value={url} size={200} />
-                          </div>
+                          </motion.a>
                         ) : (
                           <p className="text-sm text-gray-500">QR nicht verfügbar</p>
                         )}
@@ -256,46 +290,58 @@ function PurchaseHistoryContent() {
                         {url ? (
                           <>
                             <div className="flex flex-wrap gap-2">
-                              <a
+                              <motion.a
                                 href={url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-medium shadow"
+                                title="Gast-Seite öffnen"
+                                className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-medium shadow-md hover:shadow-lg hover:from-amber-600 hover:to-orange-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 transition-all"
+                                whileHover={{ y: -1 }}
+                                whileTap={{ scale: 0.98 }}
                               >
-                                <HiExternalLink />
+                                <HiExternalLink className="w-5 h-5 text-amber-100 group-hover:text-white transition-colors group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                 Gast-Seite öffnen
-                              </a>
-                              <button
+                              </motion.a>
+                              <motion.button
                                 type="button"
+                                title="Link in die Zwischenablage kopieren"
                                 onClick={() => copyLink(url, item.id)}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-sm font-medium hover:bg-amber-50"
+                                className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-sky-200 text-sky-900 text-sm font-medium hover:bg-sky-50 hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 transition-all shadow-sm hover:shadow"
+                                whileHover={{ y: -1 }}
+                                whileTap={{ scale: 0.98 }}
                               >
-                                <HiClipboardCopy />
+                                <HiClipboardCopy className="w-5 h-5 text-sky-600 group-hover:text-sky-700 group-hover:scale-110 transition-transform" />
                                 {copiedId === item.id ? "Kopiert!" : "Link kopieren"}
-                              </button>
-                              <button
+                              </motion.button>
+                              <motion.button
                                 type="button"
+                                title="QR-Code als PNG speichern"
                                 onClick={() =>
                                   downloadQrPng(url, item.templateName)
                                 }
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
+                                className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 shadow-md hover:shadow-lg transition-all"
+                                whileHover={{ y: -1 }}
+                                whileTap={{ scale: 0.98 }}
                               >
-                                <HiDownload />
+                                <HiDownload className="w-5 h-5 text-emerald-100 group-hover:text-white group-hover:translate-y-0.5 transition-transform" />
                                 QR speichern (PNG)
-                              </button>
-                              <button
+                              </motion.button>
+                              <motion.button
                                 type="button"
+                                title="Einladungs-PDF mit QR herunterladen"
                                 disabled={pdfLoadingId === item.id}
                                 onClick={() =>
                                   openInvitePdf(item.templateId, item.id)
                                 }
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-60"
+                                className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-60 disabled:hover:bg-violet-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 shadow-md hover:shadow-lg transition-all"
+                                whileHover={{ y: pdfLoadingId === item.id ? 0 : -1 }}
+                                whileTap={{ scale: pdfLoadingId === item.id ? 1 : 0.98 }}
                               >
-                                <HiDocumentText />
+                                <HiDocumentText className="w-5 h-5 text-violet-200 group-hover:text-white group-hover:scale-105 transition-transform" />
                                 {pdfLoadingId === item.id
                                   ? "PDF wird vorbereitet…"
                                   : "Einladungs-PDF (QR)"}
-                              </button>
+                              </motion.button>
                             </div>
                             <p className="text-xs text-gray-400 break-all">
                               {url}

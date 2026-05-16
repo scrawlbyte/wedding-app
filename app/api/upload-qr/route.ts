@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectMongoDB } from "../../../lib/mongodb";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getAuthUser } from "../../../lib/getAuthUser";
 import cloudinary from "../../../lib/cloudinary";
 
 export async function POST(request: NextRequest) {
   try {
-    await connectMongoDB();
-    const session = await getServerSession(authOptions);
-    if (!session) {
+    const authUser = await getAuthUser(request);
+    if (!authUser) {
       return NextResponse.json(
         { success: false, error: "Not authenticated" },
         { status: 401 }
       );
     }
+    await connectMongoDB();
 
     const data = await request.formData();
     const qrImage = data.get("qrImage") as File;

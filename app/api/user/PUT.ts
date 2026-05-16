@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import User from "../../../models/User";
 import { connectMongoDB } from "../../../lib/mongodb";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getAuthUser } from "../../../lib/getAuthUser";
 import cloudinary from "../../../lib/cloudinary";
 
 export async function PUT(request: NextRequest) {
   try {
-      // ✅ Authentication Check
-      const session = await getServerSession(authOptions);
-    
-      if (!session) {
+      const authUser = await getAuthUser(request);
+      if (!authUser) {
         return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
       }
      await connectMongoDB();

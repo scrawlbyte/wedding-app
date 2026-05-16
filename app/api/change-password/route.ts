@@ -2,15 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectMongoDB } from "../../../lib/mongodb";
 import User from "../../../models/User";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../auth/[...nextauth]/authOptions";
+import { getAuthUser } from "../../../lib/getAuthUser";
 
 export async function POST(req: NextRequest) {
   try {
-      // ✅ Authentication Check
-      const session = await getServerSession(authOptions);
-    
-      if (!session) {
+      const authUser = await getAuthUser(req);
+      if (!authUser) {
         return NextResponse.json({ success: false, error: "Not authenticated" }, { status: 401 });
       }
       await connectMongoDB();
