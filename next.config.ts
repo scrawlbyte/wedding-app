@@ -21,6 +21,12 @@ const parseBaseUrl = (url: string) => {
 const baseUrlConfig = parseBaseUrl(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000');
 
 const nextConfig: NextConfig = {
+  // Native addon — must load at runtime on the server, not via webpack
+  serverExternalPackages: [
+    '@napi-rs/canvas',
+    '@napi-rs/canvas-linux-x64-gnu',
+    '@napi-rs/canvas-linux-x64-musl',
+  ],
   images: {
     remotePatterns: [
       {
