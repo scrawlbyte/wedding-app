@@ -5,17 +5,14 @@ import User from "../../../../../models/User";
 import Marriage from "../../../../../models/Marriage";
 import cloudinary from "../../../../../lib/cloudinary";
 
-// Helper function to format date in German
 function formatDateGerman(date: Date): string {
-  const options: Intl.DateTimeFormatOptions = {
+  return new Date(date).toLocaleDateString("de-DE", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  };
-  return new Date(date).toLocaleDateString("de-DE", options);
+  });
 }
 
-// Helper function to escape XML special characters for SVG
 function escapeXml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -25,7 +22,17 @@ function escapeXml(text: string): string {
     .replace(/'/g, "&apos;");
 }
 
-// Generate wedding image using SVG with embedded text (transparent background)
+function nameFontSize(name: string): number {
+  const length = name.trim().length;
+  if (length > 18) {
+    return 52;
+  }
+  if (length > 12) {
+    return 62;
+  }
+  return 72;
+}
+
 async function generateWeddingImage(
   brideName: string,
   groomName: string,
@@ -33,65 +40,44 @@ async function generateWeddingImage(
   place: string
 ): Promise<{ url: string; publicId: string }> {
   const formattedDate = formatDateGerman(date);
-  
-  // Create a unique public ID for this image
   const timestamp = Date.now();
   const publicId = `wedding-info-images/wedding-${timestamp}`;
-  
-  // Escape text for XML/SVG
-  const safeBrideName = escapeXml(brideName);
-  const safeGroomName = escapeXml(groomName);
+
+  const safeBrideName = escapeXml(brideName.trim());
+  const safeGroomName = escapeXml(groomName.trim());
   const safeDate = escapeXml(formattedDate);
-  const truncatedPlace = place.length > 50 ? place.substring(0, 47) + "..." : place;
+  const truncatedPlace = place.length > 48 ? `${place.substring(0, 45)}...` : place;
   const safePlace = escapeXml(truncatedPlace);
-  
-  // Create SVG with transparent background - elegant warm color scheme
-  // Using 1080x1920 (9:16) to match vertical video format
+  const brideSize = nameFontSize(brideName);
+  const groomSize = nameFontSize(groomName);
+
+  // 16:9 editorial title card used at the start and end of generated videos.
   const svgBackground = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
       <defs>
-        <!-- Warm gold gradient for names -->
-        <linearGradient id="nameGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" style="stop-color:#B45309;stop-opacity:1" />
-          <stop offset="50%" style="stop-color:#D97706;stop-opacity:1" />
-          <stop offset="100%" style="stop-color:#B45309;stop-opacity:1" />
+        <linearGradient id="cardWash" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F7F1E8"/>
+          <stop offset="55%" stop-color="#F3EBDF"/>
+          <stop offset="100%" stop-color="#EFE4D4"/>
         </linearGradient>
-        
-        <!-- Soft shadow for depth -->
-        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#78350F" flood-opacity="0.4"/>
-        </filter>
       </defs>
-      
-      <!-- Transparent background -->
-      
-      <!-- Decorative top element -->
-      <line x1="390" y1="830" x2="690" y2="830" stroke="#D97706" stroke-width="2"/>
-      <circle cx="540" cy="830" r="5" fill="#F59E0B"/>
-      
-      <!-- Bride Name - Deep Amber -->
-      <text x="540" y="920" text-anchor="middle" font-family="Georgia, serif" font-size="74" font-weight="bold" fill="#92400E" filter="url(#softShadow)">${safeBrideName}</text>
-      
-      <!-- Heart symbol - Warm Orange -->
-      <text x="540" y="1000" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#EA580C">♥</text>
-      
-      <!-- Groom Name - Deep Amber -->
-      <text x="540" y="1080" text-anchor="middle" font-family="Georgia, serif" font-size="74" font-weight="bold" fill="#92400E" filter="url(#softShadow)">${safeGroomName}</text>
-      
-      <!-- Decorative middle element -->
-      <line x1="420" y1="1130" x2="510" y2="1130" stroke="#D97706" stroke-width="1.5"/>
-      <circle cx="540" cy="1130" r="4" fill="#F59E0B"/>
-      <line x1="570" y1="1130" x2="660" y2="1130" stroke="#D97706" stroke-width="1.5"/>
-      
-      <!-- Date - Golden Amber -->
-      <text x="540" y="1195" text-anchor="middle" font-family="Georgia, serif" font-size="36" font-style="italic" fill="#B45309" filter="url(#softShadow)">${safeDate}</text>
-      
-      <!-- Place - Soft Brown -->
-      <text x="540" y="1250" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#78350F" opacity="0.9">${safePlace}</text>
-      
-      <!-- Decorative bottom element -->
-      <line x1="390" y1="1300" x2="690" y2="1300" stroke="#D97706" stroke-width="2"/>
-      <circle cx="540" cy="1300" r="5" fill="#F59E0B"/>
+
+      <rect width="1920" height="1080" fill="url(#cardWash)"/>
+      <rect x="56" y="56" width="1808" height="968" fill="none" stroke="#C4A574" stroke-width="1.25" opacity="0.7"/>
+      <rect x="72" y="72" width="1776" height="936" fill="none" stroke="#D8C4A3" stroke-width="0.6" opacity="0.55"/>
+
+      <text x="960" y="248" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="10" fill="#8A7355">DIE HOCHZEIT VON</text>
+
+      <text x="960" y="430" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${brideSize}" fill="#2C241C">${safeBrideName}</text>
+
+      <text x="960" y="512" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-style="italic" fill="#A0845C">und</text>
+
+      <text x="960" y="620" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${groomSize}" fill="#2C241C">${safeGroomName}</text>
+
+      <line x1="860" y1="690" x2="1060" y2="690" stroke="#C4A574" stroke-width="1"/>
+
+      <text x="960" y="748" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="2" fill="#5C4A38">${safeDate}</text>
+      <text x="960" y="798" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="3" fill="#8A7355">${safePlace}</text>
     </svg>
   `.trim();
 
@@ -101,9 +87,7 @@ async function generateWeddingImage(
     const result = await cloudinary.uploader.upload(svgDataUrl, {
       public_id: publicId,
       format: "png",
-      transformation: [
-        { width: 1080, height: 1920 }
-      ],
+      transformation: [{ width: 1920, height: 1080, crop: "fill" }],
     });
 
     return {
@@ -116,7 +100,6 @@ async function generateWeddingImage(
   }
 }
 
-// Delete old wedding image from Cloudinary
 async function deleteWeddingImage(publicId: string): Promise<void> {
   try {
     await cloudinary.uploader.destroy(publicId);
@@ -152,12 +135,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Delete old image if exists
     if (marriage.weddingImagePublicId) {
       await deleteWeddingImage(marriage.weddingImagePublicId);
     }
 
-    // Generate new wedding image
     const { url, publicId } = await generateWeddingImage(
       marriage.brideName,
       marriage.groomName,
@@ -165,7 +146,6 @@ export async function POST(req: NextRequest) {
       marriage.place
     );
 
-    // Update marriage record with new image URL
     marriage.weddingImageUrl = url;
     marriage.weddingImagePublicId = publicId;
     await marriage.save();
@@ -185,4 +165,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

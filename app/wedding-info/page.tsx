@@ -389,7 +389,7 @@ function MarriageInfo() {
                         src={marriageData.weddingImageUrl}
                         alt="Wedding Info Image"
                         fill
-                        className="object-cover"
+                        className="object-contain bg-[#F4EFE6]"
                       />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
                         <HiEye className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -483,7 +483,7 @@ function MarriageInfo() {
                   src={marriageData.weddingImageUrl}
                   alt="Wedding Info Image Preview"
                   fill
-                  className="object-contain bg-black"
+                  className="object-contain bg-[#F4EFE6]"
                   priority
                 />
               </div>

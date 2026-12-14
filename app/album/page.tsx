@@ -33,8 +33,8 @@ function AlbumPageContent() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [rendering, setRendering] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("16:9");
-  const [selectedAnimation, setSelectedAnimation] = useState<"fade" | "slide" | "blur" | "none" | "random">("fade");
+  const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16">("9:16");
+  const [selectedAnimation, setSelectedAnimation] = useState<"fade" | "slide" | "blur" | "none" | "random" | "cinematic">("none");
   const [renderingProgress, setRenderingProgress] = useState<string>("");
   const [selectedMusic, setSelectedMusic] = useState<JamendoTrack | null>(null);
 
@@ -45,6 +45,7 @@ function AlbumPageContent() {
     { id: "blur", label: "Unschärfe", icon: "🌫️" },
     { id: "none", label: "Keine", icon: "⚡" },
     { id: "random", label: "Zufällig (Alle)", icon: "🎲" },
+    { id: "cinematic", label: "Cinematic", icon: "🎬" },
   ];
   const [showMusicPicker, setShowMusicPicker] = useState(false);
   const [musicTrimStart, setMusicTrimStart] = useState<number>(0);
@@ -1365,7 +1366,7 @@ function AlbumPageContent() {
                         key={animation.id}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
-                        onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "blur" | "none" | "random")}
+                        onClick={() => setSelectedAnimation(animation.id as "fade" | "slide" | "blur" | "none" | "random" | "cinematic")}
                         className={`px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl font-medium sm:font-semibold text-xs sm:text-sm shadow-md flex items-center gap-1 sm:gap-2 ${
                           selectedAnimation === animation.id
                             ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
@@ -1381,8 +1382,9 @@ function AlbumPageContent() {
                   {selectedAnimation === "fade" && "Sanfter Übergang mit Ein- und Ausblendeffekt"}
                   {selectedAnimation === "slide" && "Dynamischer Übergang mit Schiebebewegung"}
                   {selectedAnimation === "blur" && "Weicher Übergang mit Unschärfeeffekt"}
-                  {selectedAnimation === "none" && "Direkter Übergang ohne Animation"}
+                  {selectedAnimation === "none" && "Harter Schnitt, 3 Sekunden pro Medium, Vollbild ohne Einblendung"}
                   {selectedAnimation === "random" && "Zufällige Übergänge für jeden Clip - alle Effekte werden verwendet"}
+                  {selectedAnimation === "cinematic" && "Langsame Ken-Burns-Bewegung mit sanftem Ein- und Ausblenden"}
                 </p>
               </div>
 
