@@ -28,6 +28,8 @@ export type CinematicRecipe = {
   effects: string[];
 };
 
+const TRANSITION_OVERLAP_SECONDS = 1;
+
 const RECIPES: Record<string, CinematicRecipe> = {
   slideshow: {
     id: "slideshow",
@@ -46,7 +48,7 @@ const RECIPES: Record<string, CinematicRecipe> = {
   },
   promo: {
     id: "promo",
-    background: "#F4EFE6",
+    background: "#000000",
     resolution: "hd",
     imageClipDuration: 2.8,
     videoClipDuration: 4.5,
@@ -154,9 +156,16 @@ export function buildCinematicTimeline(options: {
   const cinematic = animation === "cinematic";
   const hardCut = animation === "none";
 
+  const appendClip = (clip: any) => {
+    const shouldOverlap = Boolean(clip.transition) && mediaTrackClips.length > 0;
+    clip.start = shouldOverlap ? Math.max(0, currentStart - TRANSITION_OVERLAP_SECONDS) : currentStart;
+    mediaTrackClips.push(clip);
+    currentStart = clip.start + clip.length;
+  };
+
   if (weddingImageUrl) {
     const introLength = hardCut ? 3 : recipe.introDuration;
-    mediaTrackClips.push(
+    appendClip(
       weddingCardClip({
         src: weddingImageUrl,
         start: currentStart,
@@ -165,7 +174,6 @@ export function buildCinematicTimeline(options: {
         hardCut,
       }),
     );
-    currentStart += introLength;
   }
 
   const mediaFiles = options.files.filter((file) => Boolean(file?.mediaPath));
@@ -197,7 +205,7 @@ export function buildCinematicTimeline(options: {
       effect = undefined;
     }
 
-    mediaTrackClips.push({
+    appendClip({
       asset: {
         type: isVideo ? "video" : "image",
         src: absoluteMediaSrc(file.mediaPath, options.domain),
@@ -210,13 +218,11 @@ export function buildCinematicTimeline(options: {
       ...(transition ? { transition } : {}),
       ...(effect ? { effect } : {}),
     });
-
-    currentStart += duration;
   });
 
   if (weddingImageUrl) {
     const outroLength = hardCut ? 3 : recipe.outroDuration;
-    mediaTrackClips.push(
+    appendClip(
       weddingCardClip({
         src: weddingImageUrl,
         start: currentStart,
@@ -225,7 +231,6 @@ export function buildCinematicTimeline(options: {
         hardCut,
       }),
     );
-    currentStart += outroLength;
   }
 
   payload.timeline.tracks.push({ clips: mediaTrackClips });
